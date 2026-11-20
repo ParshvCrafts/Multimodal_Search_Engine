@@ -1,0 +1,21 @@
+from	to
+documentation/DEPLOYMENT_GUIDE.md	docs/DEPLOYMENT.md
+documentation/prd.md	docs/PRD.md
+documentation/architecture.md	docs/ARCHITECTURE.md
+PROJECT_DOCUMENTATION.md	docs/PROJECT_WRITEUP.md
+docs/superpowers/specs/2026-04-11-interlace-frontend-design.md	docs/DESIGN_SYSTEM.md
+documentation/flow.md	docs/archive/documentation-2026-04/flow.md
+documentation/techstack.md	docs/archive/documentation-2026-04/techstack.md
+documentation/plan.md	docs/archive/documentation-2026-04/plan.md
+documentation/progress.md	docs/archive/documentation-2026-04/progress.md
+documentation/CLAUDE.md	docs/archive/documentation-2026-04/AGENT_CONTEXT.md
+EDA_Visualization.md	docs/archive/notebook-outlines/EDA_Visualization.md
+Preprocessing.md	docs/archive/notebook-outlines/Preprocessing.md
+docs/superpowers/plans	docs/archive/superpowers/plans
+docs/superpowers/specs	docs/archive/superpowers/specs
+ASOS_Search_Engine_v2_corrected.ipynb	research/ASOS_Search_Engine_v2_corrected.ipynb
+finalized_search_engine_full_script.py	research/finalized_search_engine_full_script.py
+sample.png	research/sample.png
+sample_2.png	research/sample_2.png
+frontend/README.md	(deleted: create-next-app boilerplate)
+frontend/public/{file,globe,next,vercel,window}.svg	(deleted: unreferenced create-next-app assets)

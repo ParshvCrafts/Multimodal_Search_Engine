@@ -1,7 +1,7 @@
 """
 engine/nlp.py — Multilingual query handling and spell correction.
 
-Extracted from finalized_search_engine_full_script.py (lines 80-364).
+Extracted from research/finalized_search_engine_full_script.py (lines 80-364).
 Contains:
   - MultilingualHandler: language detection + dictionary-based translation
   - SpellCorrector: Norvig-style spell correction built from the product catalog

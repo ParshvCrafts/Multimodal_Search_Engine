@@ -1,5 +1,7 @@
 # Interlace — Multimodal Fashion Search Engine: Technical Documentation
 
+> Narrative write-up for presentations and interviews (2026-04-19). For current status see [FEATURES.md](FEATURES.md); for decisions see [DECISIONS.md](DECISIONS.md). Correction: the 5% rerank term is an in-stock bonus (`engine/reranker.py:273`); FAISS picks Flat vs IVF by dataset size (`engine/index.py:25`).
+
 **Project name:** Interlace  
 **Stack:** FashionCLIP · FAISS · BM25 · FastAPI · Next.js 15  
 **Deployed at:** HuggingFace Spaces (backend) · Vercel (frontend)  

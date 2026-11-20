@@ -1,5 +1,7 @@
 # Product Requirements Document
 
+> Original product requirements (2026-04). Implementation status lives in [FEATURES.md](FEATURES.md).
+
 ## Product
 Interlace — ASOS Multimodal Fashion Search Engine. Intelligent search over a real ASOS fashion catalog using FashionCLIP + FAISS + BM25.
 
@@ -21,7 +23,9 @@ POST /search/image             → SearchResponse
 GET  /search/similar/{sku}     → SimilarResponse { source, results, total }
 GET  /products/{sku}           → ProductDetail
 GET  /products/{sku}/outfit    → OutfitResponse { source, outfit: {category: [items]} }
-GET  /health                   → { status, engine_ready, product_count }
+GET  /health                   → { status, products, engine_ready }
+GET  /audit                    → data-quality audit (not used by frontend)
+POST /search/evaluate          → offline evaluation (not used by frontend, unauthenticated)
 ```
 
 ## Frontend Routes

@@ -1,7 +1,7 @@
 """
 engine/query_parser.py
 
-Extracted from finalized_search_engine_full_script.py (lines 776-1056).
+Extracted from research/finalized_search_engine_full_script.py (lines 776-1056).
 Contains the ParsedQuery dataclass and QueryParser class responsible for
 converting natural-language fashion queries into structured filter intents.
 """

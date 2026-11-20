@@ -54,10 +54,6 @@ class SearchResponse(BaseModel):
     total: int
 
 
-class ImageSearchRequest(BaseModel):
-    top_n: int = Field(20, ge=1, le=100)
-
-
 class EvaluateRequest(BaseModel):
     test_queries: list[dict]
     k_values: list[int] = [5, 10, 20]

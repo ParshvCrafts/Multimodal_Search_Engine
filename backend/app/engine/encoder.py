@@ -2,7 +2,7 @@
 engine/encoder.py
 
 FashionCLIPEncoder — wraps a HuggingFace CLIP model for text and image encoding.
-Extracted from finalized_search_engine_full_script.py (lines 482-652).
+Extracted from research/finalized_search_engine_full_script.py (lines 482-652).
 """
 
 import logging

@@ -1,12 +1,14 @@
-# Internal tooling artifacts
+# Internal tooling artifacts (brainstorm server state; mockups archived in docs/archive/)
 .superpowers/
-docs/superpowers/
+
+# LFS rules belong only on the hf-clean deploy branch (docs/DEPLOYMENT.md)
+/.gitattributes
 
 # Playwright MCP browser state
 .playwright-mcp/
 
 # Scratch / experiment scripts
-ASOS_Searc_Engine_scripty.py
+research/ASOS_Searc_Engine_scripty.py
 
 # Old/duplicate public assets
 frontend/public/image (2).png
@@ -33,7 +35,8 @@ build/
 venv/
 env/
 
-# Data files (large, not version-controlled)
+# Data files. NOTE: asos_clean.csv and asos_engine/* were committed before these rules
+# and stay tracked on main (needed to run locally); the rules stop new data files.
 asos_clean.csv
 asos_clean.parquet
 *.csv

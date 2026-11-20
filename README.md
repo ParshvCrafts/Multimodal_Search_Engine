@@ -1,6 +1,10 @@
 # Interlace — Multimodal Fashion Search Engine
 
-A semantic fashion search engine built on FashionCLIP, FAISS, and BM25, with a Next.js frontend. Supports text search, image upload search, and multimodal queries against an ASOS product catalog.
+A semantic fashion search engine built on FashionCLIP, FAISS, and BM25, with a Next.js frontend. Supports text search, image upload search, and multimodal queries against an ASOS product catalog (29,971 products).
+
+**Live:** [interlace-fashion.vercel.app](https://interlace-fashion.vercel.app) · API [parshvpatel-multimodal-search-engine.hf.space](https://parshvpatel-multimodal-search-engine.hf.space/api/v1/health) (free tier: may take 3-5 min to wake)
+
+**Docs:** [docs/INDEX.md](docs/INDEX.md) (features and status, architecture, deployment, decisions)
 
 ---
 
@@ -26,13 +30,15 @@ Asos_Engine_Project/
       models/       Pydantic schemas
     requirements.txt
     Dockerfile
-  frontend/         Next.js 15 App Router frontend
+  frontend/         Next.js 16 App Router frontend
     src/
       app/          Pages (/, /search, /products/[sku])
       components/   UI components
       lib/          API client, types, mock data
-  asos_clean.csv    Product catalog (not in repo — required for backend)
-  asos_engine/      FAISS indexes + embeddings (auto-generated on first run)
+  asos_clean.csv    Product catalog (required by the backend)
+  asos_engine/      FAISS indexes + embeddings (prebuilt; regenerated if missing)
+  research/         Notebook + monolith script the backend was extracted from
+  docs/             Documentation hub
 ```
 
 ---
@@ -84,14 +90,14 @@ On first run, the engine will build FAISS indexes from `asos_clean.csv`. This ta
 
 Expected output when ready:
 ```
-Engine ready with 46,000+ products
+Engine ready with 29,971 products
 INFO:     Uvicorn running on http://0.0.0.0:8000
 ```
 
 Verify it is running:
 ```bash
 curl http://localhost:8000/api/v1/health
-# Expected: {"status":"ok","engine_ready":true,"product_count":...}
+# Expected: {"status":"ok","products":29971,"engine_ready":true}
 ```
 
 Interactive API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
@@ -116,7 +122,7 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ## Data File
 
-`asos_clean.csv` is not stored in this repository (too large for Git). It must be present in the project root for the backend to start. The config auto-detects it:
+`asos_clean.csv` (53 MB) and the `asos_engine/` indexes are committed on `main`, so a clone has them. They must be in the project root for the backend to start. The config auto-detects it:
 
 ```
 Asos_Engine_Project/
@@ -157,6 +163,8 @@ All routes are prefixed with `/api/v1`.
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/health` | Engine status and product count |
+| GET | `/audit` | Data-quality audit |
+| POST | `/search/evaluate` | Offline search evaluation |
 | POST | `/search` | Text, image (base64), or multimodal search |
 | POST | `/search/image` | Image file upload search |
 | GET | `/search/similar/{sku}` | Visually similar products |
@@ -169,4 +177,4 @@ All routes are prefixed with `/api/v1`.
 
 **Backend:** Python 3.11 · FastAPI · FashionCLIP · FAISS · BM25 · PyTorch · Pydantic v2 · Pandas · Uvicorn
 
-**Frontend:** Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · GSAP
+**Frontend:** Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · GSAP

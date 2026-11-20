@@ -1,5 +1,8 @@
 # Interlace Frontend Design Specification
 
+> Live design-system reference (colors, type, layout rules). Approved 2026-04-11; moved here from `docs/superpowers/specs/`.
+> Known drift from the built app: backend is HuggingFace Spaces (not Render); carousel ships 12 curated products with 3x cloning (not 6 + 4 clones). Status of features: [FEATURES.md](FEATURES.md).
+
 **Version:** 1.0  
 **Date:** 2026-04-11  
 **Status:** Approved

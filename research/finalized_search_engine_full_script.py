@@ -2549,7 +2549,7 @@ else:
 # To use: upload an image, then:
 #
 from PIL import Image
-img = Image.open("sample_2.png")
+img = Image.open("research/sample_2.png")
 results = engine.search_by_image(img, top_n=10)
 # display_results(results)
 #

@@ -80,11 +80,3 @@ export type SearchMode = 'text' | 'image' | 'multimodal'
 
 export type SortOption = 'relevance' | 'price_asc' | 'price_desc'
 
-export interface SearchFilters {
-  gender?: string
-  category?: string
-  color?: string
-  price_min?: number
-  price_max?: number
-  size?: string
-}
