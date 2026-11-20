@@ -1,0 +1,160 @@
+<style>
+  .approach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+  .approach-card { border: 2px solid #2a2a2a; border-radius: 4px; overflow: hidden; cursor: pointer; background: #111; transition: border-color 0.2s, transform 0.2s; }
+  .approach-card:hover { border-color: #888; transform: translateY(-3px); }
+  .approach-card.selected { border-color: #c9a96e; }
+  .approach-header { padding: 16px 20px 12px; border-bottom: 1px solid #1e1e1e; }
+  .approach-header .letter { font-size: 11px; letter-spacing: 0.2em; color: #c9a96e; text-transform: uppercase; margin-bottom: 6px; }
+  .approach-header h3 { font-size: 14px; color: #e8e2d9; margin: 0; font-weight: normal; letter-spacing: 0.05em; }
+  .approach-header p { font-size: 11px; color: #666; margin: 6px 0 0; }
+  .approach-body { padding: 16px 20px; }
+  .tech-stack { margin-bottom: 14px; }
+  .tech-stack .label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: #555; margin-bottom: 8px; }
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tech-pill { font-size: 10px; background: #1a1a1a; border: 1px solid #2a2a2a; color: #888; padding: 3px 8px; border-radius: 2px; letter-spacing: 0.08em; }
+  .tech-pill.highlight { border-color: #3a3a2a; color: #c9a96e; background: #1a1a14; }
+  .pros-list, .cons-list { margin: 0; padding: 0 0 0 14px; }
+  .pros-list li, .cons-list li { font-size: 11px; color: #777; margin-bottom: 4px; line-height: 1.5; }
+  .pros-list li { color: #8a9a7a; }
+  .cons-list li { color: #9a7a7a; }
+  .section-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: #555; margin: 10px 0 6px; }
+  .rec-badge { display: inline-block; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; background: #1a1a14; border: 1px solid #c9a96e; color: #c9a96e; padding: 3px 8px; border-radius: 2px; margin-top: 8px; }
+  .page-flow { margin: 14px 0; }
+  .page-node { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .page-dot { width: 6px; height: 6px; border-radius: 50%; background: #c9a96e; flex-shrink: 0; }
+  .page-dot.gray { background: #333; }
+  .page-name { font-size: 11px; color: #888; font-family: 'Courier New', monospace; }
+  .page-desc { font-size: 10px; color: #555; }
+  .arrow { color: #333; font-size: 10px; margin-left: 14px; margin-bottom: 4px; display: block; }
+</style>
+
+<h2>Implementation Approach</h2>
+<p class="subtitle">Three architectural options for the Interlace website — click to select your preference</p>
+
+<div class="approach-grid">
+  <!-- Approach A -->
+  <div class="approach-card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="approach-header">
+      <div class="letter">Option A</div>
+      <h3>Next.js App Router</h3>
+      <p>Modern server-first architecture, RSC, streaming</p>
+    </div>
+    <div class="approach-body">
+      <div class="tech-stack">
+        <div class="label">Stack</div>
+        <div class="tech-pills">
+          <span class="tech-pill highlight">Next.js 15</span>
+          <span class="tech-pill highlight">App Router</span>
+          <span class="tech-pill">TypeScript</span>
+          <span class="tech-pill">Tailwind CSS</span>
+          <span class="tech-pill">Framer Motion</span>
+          <span class="tech-pill">GSAP</span>
+        </div>
+      </div>
+      <div class="page-flow">
+        <div class="label">Pages</div>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">/</span><span class="page-desc" style="margin-left:8px">Landing page</span></div>
+        <span class="arrow">↓</span>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">/search</span><span class="page-desc" style="margin-left:8px">Search + results</span></div>
+        <span class="arrow">↓</span>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">/products/[id]</span><span class="page-desc" style="margin-left:8px">Product detail</span></div>
+      </div>
+      <div class="section-label">Pros</div>
+      <ul class="pros-list">
+        <li>Best Vercel integration, edge ready</li>
+        <li>Server components for fast initial load</li>
+        <li>Future-proof, most actively maintained</li>
+      </ul>
+      <div class="section-label">Cons</div>
+      <ul class="cons-list">
+        <li>Slightly more complex setup</li>
+        <li>Some animation libs need 'use client'</li>
+      </ul>
+      <span class="rec-badge">★ Recommended</span>
+    </div>
+  </div>
+
+  <!-- Approach B -->
+  <div class="approach-card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="approach-header">
+      <div class="letter">Option B</div>
+      <h3>Next.js Pages Router</h3>
+      <p>Traditional routing, simpler mental model</p>
+    </div>
+    <div class="approach-body">
+      <div class="tech-stack">
+        <div class="label">Stack</div>
+        <div class="tech-pills">
+          <span class="tech-pill highlight">Next.js 14</span>
+          <span class="tech-pill highlight">Pages Router</span>
+          <span class="tech-pill">TypeScript</span>
+          <span class="tech-pill">Tailwind CSS</span>
+          <span class="tech-pill">Framer Motion</span>
+          <span class="tech-pill">GSAP</span>
+        </div>
+      </div>
+      <div class="page-flow">
+        <div class="label">Pages</div>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">pages/index</span><span class="page-desc" style="margin-left:8px">Landing page</span></div>
+        <span class="arrow">↓</span>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">pages/search</span><span class="page-desc" style="margin-left:8px">Search + results</span></div>
+        <span class="arrow">↓</span>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">pages/products/[id]</span><span class="page-desc" style="margin-left:8px">Product detail</span></div>
+      </div>
+      <div class="section-label">Pros</div>
+      <ul class="pros-list">
+        <li>Simpler, well-documented patterns</li>
+        <li>All animation libs work without config</li>
+        <li>Easier getServerSideProps for API calls</li>
+      </ul>
+      <div class="section-label">Cons</div>
+      <ul class="cons-list">
+        <li>Being superseded by App Router</li>
+        <li>Less optimal bundle splitting</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Approach C -->
+  <div class="approach-card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="approach-header">
+      <div class="letter">Option C</div>
+      <h3>Vite + React SPA</h3>
+      <p>Pure client-side, maximum animation freedom</p>
+    </div>
+    <div class="approach-body">
+      <div class="tech-stack">
+        <div class="label">Stack</div>
+        <div class="tech-pills">
+          <span class="tech-pill highlight">Vite 5</span>
+          <span class="tech-pill highlight">React 18</span>
+          <span class="tech-pill">React Router</span>
+          <span class="tech-pill">TypeScript</span>
+          <span class="tech-pill">Tailwind CSS</span>
+          <span class="tech-pill">GSAP</span>
+          <span class="tech-pill">Three.js</span>
+        </div>
+      </div>
+      <div class="page-flow">
+        <div class="label">Routes</div>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">#/</span><span class="page-desc" style="margin-left:8px">Landing</span></div>
+        <span class="arrow">↓</span>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">#/search</span><span class="page-desc" style="margin-left:8px">Search + results</span></div>
+        <span class="arrow">↓</span>
+        <div class="page-node"><div class="page-dot"></div><span class="page-name">#/products/:id</span><span class="page-desc" style="margin-left:8px">Product detail</span></div>
+      </div>
+      <div class="section-label">Pros</div>
+      <ul class="pros-list">
+        <li>No SSR constraints on animations</li>
+        <li>Can use Three.js, WebGL freely</li>
+        <li>Simpler mental model, no hydration</li>
+      </ul>
+      <div class="section-label">Cons</div>
+      <ul class="cons-list">
+        <li>Slower initial load (no SSR)</li>
+        <li>No Vercel edge optimization</li>
+        <li>Weaker SEO</li>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,192 @@
+# Deployment Guide
+
+## Endpoints
+
+| Endpoint | URL |
+|----------|-----|
+| **Health check (ping this)** | `https://parshvpatel-multimodal-search-engine.hf.space/api/v1/health` |
+| **Full API** | `https://parshvpatel-multimodal-search-engine.hf.space` |
+| **Frontend** | Your Vercel URL |
+
+Health response when ready: `{"status":"ok","products":<n>,"engine_ready":true}`
+Health response while loading: `{"status":"loading","products":0,"engine_ready":false}`
+
+---
+
+## HuggingFace Spaces Keep-Alive Policy
+
+- **Free tier sleeps after 48 hours of inactivity** — not 1 hour as commonly assumed
+- **Keep-alive pings work** (HF does not block HTTP requests), but cron-based keep-alives are not officially supported on free tier — Scheduled Jobs require Pro/Team accounts
+- **Rate limit risk**: Pinging every 5 min is fine; aggressive automation (every 30s or parallel requests) can trigger HTTP 429 throttling
+- **Cold start**: ~2 min to wake + app load time (your engine loads FAISS indexes on startup, expect ~3–5 min total from sleep)
+
+### Recommendation for Presentations
+Don't rely on cron jobs. Instead:
+1. **10 minutes before** the presentation, open the HF Space URL in a browser — this wakes it
+2. **Ping `/health`** until `engine_ready: true` before beginning
+3. Keep a browser tab open during the presentation (any activity resets the 48h timer)
+
+If you do want a cron job (e.g., GitHub Actions), ping once every 25–30 minutes — low enough to avoid throttling, sufficient to prove the space stays alive.
+
+---
+
+## Backend — HuggingFace Spaces Deployment
+
+### Prerequisites
+- `git lfs` installed (`git-lfs/3.7.0+`)
+- HF account with a Docker Space created (Space name: `Multimodal_Search_Engine`)
+- HF token with write access to the Space
+
+### One-Time Setup
+
+**1. Add HF remote**
+```bash
+git remote add hf https://huggingface.co/spaces/parshvpatel/Multimodal_Search_Engine
+```
+
+**2. Create `.gitattributes`** (LFS tracking — required by HF for large files)
+```
+*.csv filter=lfs diff=lfs merge=lfs -text
+*.bin filter=lfs diff=lfs merge=lfs -text
+*.npy filter=lfs diff=lfs merge=lfs -text
+```
+
+**3. Create `Dockerfile`** at project root:
+```dockerfile
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends gcc g++ libgomp1 && rm -rf /var/lib/apt/lists/*
+COPY backend/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --upgrade -r /tmp/requirements.txt
+RUN useradd -m -u 1000 user
+USER user
+ENV PATH="/home/user/.local/bin:$PATH"
+WORKDIR /app
+COPY --chown=user backend/ /app/backend/
+COPY --chown=user asos_clean.csv /app/data/asos_clean.csv
+COPY --chown=user asos_engine/ /app/data/asos_engine/
+ENV PYTHONPATH=/app
+ENV ASOS_DATA_PATH=/app/data/asos_clean.csv
+ENV ASOS_PERSISTENT_DIR=/app/data/asos_engine
+ENV ASOS_LOG_LEVEL=INFO
+EXPOSE 7860
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "7860"]
+```
+
+Key notes:
+- HF requires port **7860**
+- HF requires a **non-root user with uid=1000**
+- Pre-built FAISS indexes are baked in (no cold rebuild — saves 3–5 hours on free CPU)
+
+**4. Create `.dockerignore`** at project root:
+```
+.git
+docs
+frontend/node_modules
+frontend/.next
+asos_image_cache
+**/__pycache__
+**/*.pyc
+tests
+notebooks
+```
+
+**5. Add HF frontmatter to `README.md`** (must be at the very top):
+```yaml
+---
+title: Interlace Multimodal Fashion Search
+emoji: 👗
+colorFrom: purple
+colorTo: pink
+sdk: docker
+app_port: 7860
+pinned: false
+---
+```
+
+### Pushing to HF (Orphan Branch Strategy)
+
+HF rejects any commit history containing raw binary files >10MB. Use an orphan branch to push only deployment files — no history, no frontend images.
+
+```bash
+# Create orphan branch (no history)
+git checkout --orphan hf-clean
+
+# Unstage everything
+git rm -rf --cached .
+
+# Stage only what HF needs
+git add .gitattributes .dockerignore Dockerfile README.md
+git add backend/
+git add asos_clean.csv
+git add asos_engine/
+
+# Commit
+git commit -m "deploy: HuggingFace Spaces deployment"
+
+# Push (force required because HF has a placeholder initial commit)
+git push hf hf-clean:main --force
+
+# Return to main
+git stash -u
+git checkout -f main
+git stash drop
+```
+
+### Subsequent Updates
+
+When backend code changes:
+```bash
+git checkout hf-clean
+# make changes
+git add backend/
+git commit -m "deploy: update backend"
+git push hf hf-clean:main
+git checkout main
+```
+
+---
+
+## Frontend — Vercel Deployment
+
+### Prerequisites
+- Vercel account connected to GitHub
+- Backend deployed and URL known
+
+### Steps
+
+**1. Import project in Vercel**
+- Go to vercel.com → New Project → Import your GitHub repo
+- **Set Root Directory to `frontend`** (not the project root)
+- Framework: Next.js (auto-detected)
+
+**2. Add environment variable in Vercel dashboard**
+- Settings → Environment Variables
+- Name: `NEXT_PUBLIC_API_URL`
+- Value: `https://parshvpatel-multimodal-search-engine.hf.space`
+- Apply to: Production, Preview, Development
+
+**3. Update `frontend/.env.local`** (for local dev pointing at deployed backend):
+```
+NEXT_PUBLIC_API_URL=https://parshvpatel-multimodal-search-engine.hf.space
+```
+
+**4. Deploy**
+- Vercel auto-deploys on every push to `main`
+- TypeScript must pass: `npx tsc --noEmit` — fix any type errors before pushing
+
+### Redeployment
+
+Pushing to `main` triggers automatic Vercel redeployment. No manual steps needed.
+
+---
+
+## Gotchas Encountered
+
+| Problem | Fix |
+|---------|-----|
+| HF rejects files >10MB | Use Git LFS with `.gitattributes` |
+| Raw binary blobs in git history | Orphan branch strategy — no history |
+| HF Space "configuration error" | README.md must have YAML frontmatter with `sdk: docker` and `app_port: 7860` |
+| Push rejected "fetch first" | HF has placeholder commit — use `--force` |
+| Vercel TypeScript build fails | `ProductDetail` type requires `materials: string[]` — ensure mock data matches |
+| `NEXT_PUBLIC_API_URL` is compile-time | Must be set in Vercel dashboard AND redeploy after changing |

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landing Page v2 — Interlace</title>
+<script src="/helper.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #080808; font-family: system-ui, sans-serif; color: #e8e2d9; overflow-x: hidden; }
+
+  .page-label {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: #555; background: #0d0d0d; padding: 5px 14px; border: 1px solid #222;
+    border-radius: 20px; z-index: 100;
+  }
+  .theme-toggle {
+    position: fixed; top: 12px; right: 20px;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #777; background: #0d0d0d; padding: 5px 14px; border: 1px solid #2a2a2a;
+    border-radius: 20px; z-index: 100; cursor: pointer; transition: color 0.2s;
+  }
+  .theme-toggle:hover { color: #e8e2d9; }
+
+  /* ============ NAV ============ */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 56px; border-bottom: 1px solid #141414;
+  }
+  .nav-logo {
+    font-family: 'Georgia', serif; font-size: 17px;
+    letter-spacing: 0.45em; text-transform: uppercase; font-weight: 300; color: #e8e2d9;
+  }
+  .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-link { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #666; }
+  .nav-cta {
+    font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: #080808; background: #e8e2d9; padding: 10px 24px; border: none; cursor: pointer;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    height: 92vh; min-height: 620px; position: relative;
+    display: flex; align-items: center; overflow: hidden; background: #080808;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    pointer-events: none;
+  }
+  .hero-grid-col { border-right: 1px solid #111; }
+  .hero-img-panel {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 44%;
+    background: #131313;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-img-panel::before {
+    content: 'HERO IMAGE'; font-size: 10px; letter-spacing: 0.25em; color: #2a2a2a; text-transform: uppercase;
+  }
+  .hero-img-panel::after {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 200px;
+    background: linear-gradient(to right, #080808 0%, transparent 100%);
+  }
+  .hero-content { position: relative; z-index: 2; padding: 0 56px; max-width: 58%; }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #c9a96e;
+    margin-bottom: 28px; display: flex; align-items: center; gap: 14px;
+  }
+  .hero-eyebrow::before { content: ''; width: 36px; height: 1px; background: #c9a96e; }
+  h1 {
+    font-family: 'Georgia', serif; font-size: clamp(52px, 7.5vw, 92px);
+    line-height: 0.92; letter-spacing: -0.01em; color: #e8e2d9; font-weight: 300; margin-bottom: 36px;
+  }
+  h1 em { font-style: italic; color: #c4b89a; }
+  .hero-sub {
+    font-size: 15px; line-height: 1.75; color: #666; max-width: 400px;
+    margin-bottom: 52px; letter-spacing: 0.02em;
+  }
+  .hero-actions { display: flex; gap: 28px; align-items: center; }
+  .btn-primary {
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #080808; background: #e8e2d9; padding: 15px 36px; border: none; cursor: pointer;
+  }
+  .btn-ghost {
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #e8e2d9; border-bottom: 1px solid #444; padding-bottom: 3px;
+  }
+  .hero-scroll {
+    position: absolute; bottom: 44px; left: 56px;
+    display: flex; align-items: center; gap: 14px;
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #3a3a3a;
+  }
+  .hero-scroll-line {
+    width: 1px; height: 44px; background: linear-gradient(to bottom, transparent, #444);
+  }
+
+  /* ============ MARQUEE ============ */
+  .marquee-bar {
+    background: #0a0a0a; border-top: 1px solid #181818; border-bottom: 1px solid #181818;
+    padding: 16px 0; overflow: hidden; white-space: nowrap;
+  }
+  .marquee-track { display: inline-flex; gap: 0; animation: marquee 25s linear infinite; }
+  .marquee-item {
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #333;
+    padding: 0 40px; border-right: 1px solid #1a1a1a;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .marquee-dot { width: 4px; height: 4px; border-radius: 50%; background: #c9a96e; flex-shrink: 0; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ============ FEATURES ============ */
+  .features {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: #0a0a0a; border-bottom: 1px solid #181818;
+  }
+  .feature {
+    padding: 44px 40px; border-right: 1px solid #181818;
+  }
+  .feature:last-child { border-right: none; }
+  .feat-num { font-size: 10px; letter-spacing: 0.22em; color: #c9a96e; margin-bottom: 18px; }
+  .feat-title {
+    font-family: 'Georgia', serif; font-size: 20px; color: #e8e2d9;
+    font-weight: 300; margin-bottom: 14px; line-height: 1.3;
+  }
+  .feat-desc { font-size: 13px; color: #555; line-height: 1.75; letter-spacing: 0.02em; }
+
+  /* ============ CAROUSEL ============ */
+  .carousel-section {
+    padding: 80px 0 80px; background: #080808; overflow: hidden;
+  }
+  .carousel-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 0 56px; margin-bottom: 48px;
+    border-bottom: 1px solid #151515; padding-bottom: 24px;
+  }
+  .carousel-title {
+    font-family: 'Georgia', serif; font-size: 36px; color: #e8e2d9;
+    font-weight: 300; letter-spacing: -0.01em;
+  }
+  .carousel-controls { display: flex; align-items: center; gap: 20px; }
+  .carousel-link { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #555; }
+  .carousel-btn {
+    width: 40px; height: 40px; border: 1px solid #2a2a2a; background: transparent;
+    color: #777; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .carousel-btn:hover { border-color: #e8e2d9; color: #e8e2d9; }
+
+  /* The track */
+  .carousel-viewport { overflow: hidden; padding: 0 56px; position: relative; }
+  .carousel-track {
+    display: flex; gap: 20px;
+    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  /* Cards */
+  .product-card {
+    flex: 0 0 calc(25% - 15px); position: relative;
+    cursor: pointer; overflow: hidden; background: #0f0f0f;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .product-card:hover { transform: translateY(-6px); }
+  .product-card:hover .card-img-overlay { opacity: 1; }
+  .product-card:hover .card-quick { opacity: 1; transform: translateY(0); }
+
+  .card-img {
+    width: 100%; aspect-ratio: 3/4; background: #161616;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .card-img-label {
+    font-size: 10px; letter-spacing: 0.2em; color: #2a2a2a; text-transform: uppercase;
+  }
+  .card-img-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.35);
+    opacity: 0; transition: opacity 0.35s; display: flex; align-items: center; justify-content: center;
+  }
+  .card-quick {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #e8e2d9; background: #080808; padding: 12px 24px;
+    border: 1px solid #444; opacity: 0;
+    transform: translateY(10px); transition: all 0.35s;
+  }
+
+  .card-body { padding: 16px 0; }
+  .card-brand { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #c9a96e; margin-bottom: 6px; }
+  .card-name { font-size: 13px; color: #e8e2d9; line-height: 1.45; margin-bottom: 8px; font-weight: 300; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; }
+  .card-price { font-size: 13px; color: #777; }
+  .card-cat { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #444; }
+
+  /* Dots */
+  .carousel-dots { display: flex; gap: 8px; justify-content: center; margin-top: 40px; }
+  .dot { width: 24px; height: 2px; background: #2a2a2a; cursor: pointer; transition: background 0.3s, width 0.3s; }
+  .dot.active { background: #c9a96e; width: 48px; }
+
+  /* ============ SEARCH TEASER ============ */
+  .search-teaser {
+    padding: 110px 56px; background: #0d0d0d; text-align: center;
+    border-top: 1px solid #181818;
+  }
+  .teaser-eyebrow {
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #c9a96e; margin-bottom: 24px;
+  }
+  .teaser-h2 {
+    font-family: 'Georgia', serif; font-size: clamp(38px, 5vw, 58px);
+    color: #e8e2d9; font-weight: 300; letter-spacing: -0.02em; margin-bottom: 20px; line-height: 1.1;
+  }
+  .teaser-h2 em { font-style: italic; color: #c4b89a; }
+  .teaser-sub { font-size: 15px; color: #555; margin-bottom: 52px; letter-spacing: 0.02em; line-height: 1.6; }
+  .search-bar {
+    max-width: 640px; margin: 0 auto;
+    display: flex; border: 1px solid #222; background: #0f0f0f;
+  }
+  .search-input {
+    flex: 1; padding: 18px 26px; font-size: 14px; color: #555;
+    background: transparent; border: none; letter-spacing: 0.04em;
+  }
+  .search-divider { width: 1px; background: #222; }
+  .search-upload {
+    padding: 18px 22px; font-size: 13px; color: #444;
+    border-left: 1px solid #222; cursor: pointer;
+  }
+  .search-submit {
+    padding: 18px 28px; background: #e8e2d9; font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase; color: #080808; border: none; cursor: pointer;
+  }
+  .search-modes { display: flex; gap: 32px; justify-content: center; margin-top: 24px; }
+  .mode-item {
+    font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: #444; display: flex; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .mode-dot { width: 5px; height: 5px; border-radius: 50%; background: #2a2a2a; }
+  .mode-dot.active { background: #c9a96e; }
+  .mode-item.active { color: #c9a96e; }
+
+  /* ============ FOOTER ============ */
+  footer {
+    padding: 44px 56px; background: #050505;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid #111;
+  }
+  .footer-logo {
+    font-family: 'Georgia', serif; font-size: 14px;
+    letter-spacing: 0.4em; text-transform: uppercase; color: #3a3a3a; font-weight: 300;
+  }
+  .footer-note { font-size: 12px; letter-spacing: 0.1em; color: #2a2a2a; }
+
+  /* ============ LIGHT MODE ============ */
+  .light body, body.light { background: #f5f0e8; color: #1a1a1a; }
+  .light nav { border-color: #e0d9ce; }
+  .light .nav-logo { color: #1a1a1a; }
+  .light .nav-link { color: #9a8a7a; }
+  .light .nav-cta { background: #1a1a1a; color: #f5f0e8; }
+  .light .hero { background: #f5f0e8; }
+  .light .hero-grid-col { border-color: #ede6da; }
+  .light .hero-img-panel { background: #e8e0d4; }
+  .light .hero-img-panel::before { color: #c4b8a4; }
+  .light .hero-img-panel::after { background: linear-gradient(to right, #f5f0e8 0%, transparent 100%); }
+  .light .hero-eyebrow { color: #7a5c3a; }
+  .light .hero-eyebrow::before { background: #7a5c3a; }
+  .light h1 { color: #1a1a1a; }
+  .light h1 em { color: #7a5c3a; }
+  .light .hero-sub { color: #9a8a7a; }
+  .light .btn-primary { background: #1a1a1a; color: #f5f0e8; }
+  .light .btn-ghost { color: #1a1a1a; border-color: #b0a090; }
+  .light .hero-scroll { color: #c4b8a4; }
+  .light .marquee-bar { background: #ede8dc; border-color: #ddd5c8; }
+  .light .marquee-item { color: #c4b8a4; border-color: #ddd5c8; }
+  .light .marquee-dot { background: #7a5c3a; }
+  .light .features { background: #ede8dc; border-color: #ddd5c8; }
+  .light .feature { border-color: #ddd5c8; }
+  .light .feat-num { color: #7a5c3a; }
+  .light .feat-title { color: #1a1a1a; }
+  .light .feat-desc { color: #9a8a7a; }
+  .light .carousel-section { background: #f5f0e8; }
+  .light .carousel-header { border-color: #e0d9ce; }
+  .light .carousel-title { color: #1a1a1a; }
+  .light .carousel-link { color: #9a8a7a; }
+  .light .carousel-btn { border-color: #d8d0c4; color: #9a8a7a; }
+  .light .carousel-btn:hover { border-color: #1a1a1a; color: #1a1a1a; }
+  .light .product-card { background: #ede8dc; }
+  .light .card-img { background: #e4ddd2; }
+  .light .card-img-label { color: #c4b8a4; }
+  .light .card-quick { background: #f5f0e8; color: #1a1a1a; border-color: #b0a090; }
+  .light .card-brand { color: #7a5c3a; }
+  .light .card-name { color: #1a1a1a; }
+  .light .card-price { color: #9a8a7a; }
+  .light .card-cat { color: #b0a090; }
+  .light .dot { background: #ddd5c8; }
+  .light .dot.active { background: #7a5c3a; }
+  .light .search-teaser { background: #ede8dc; border-color: #ddd5c8; }
+  .light .teaser-eyebrow { color: #7a5c3a; }
+  .light .teaser-h2 { color: #1a1a1a; }
+  .light .teaser-h2 em { color: #7a5c3a; }
+  .light .teaser-sub { color: #9a8a7a; }
+  .light .search-bar { background: #f5f0e8; border-color: #d8d0c4; }
+  .light .search-input { color: #9a8a7a; }
+  .light .search-divider, .light .search-upload { border-color: #d8d0c4; color: #b0a090; }
+  .light .search-submit { background: #1a1a1a; color: #f5f0e8; }
+  .light .mode-item { color: #b0a090; }
+  .light .mode-dot { background: #d8d0c4; }
+  .light .mode-dot.active { background: #7a5c3a; }
+  .light .mode-item.active { color: #7a5c3a; }
+  .light footer { background: #ede8dc; border-color: #ddd5c8; }
+  .light .footer-logo { color: #b0a090; }
+  .light .footer-note { color: #c4b8a4; }
+</style>
+</head>
+<body>
+<div class="page-label">Landing Page v2 — Scroll to explore</div>
+<div class="theme-toggle" id="toggleBtn" onclick="document.getElementById('page').classList.toggle('light')">Toggle Light/Dark</div>
+
+<div id="page">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Interlace</div>
+    <div class="nav-links">
+      <span class="nav-link">Collections</span>
+      <span class="nav-link">About</span>
+      <span class="nav-link">Technology</span>
+      <button class="nav-cta">Search →</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-grid">
+      <div class="hero-grid-col"></div><div class="hero-grid-col"></div>
+      <div class="hero-grid-col"></div><div class="hero-grid-col"></div><div class="hero-grid-col"></div>
+    </div>
+    <div class="hero-img-panel"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">AI-Powered Fashion Search</div>
+      <h1>Discover<br><em>exactly</em><br>what you<br>want.</h1>
+      <p class="hero-sub">Multimodal search that understands fashion. Describe it, photograph it, or just feel it — Interlace finds the perfect match.</p>
+      <div class="hero-actions">
+        <button class="btn-primary">Explore Search</button>
+        <span class="btn-ghost">Learn more</span>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+      Scroll
+    </div>
+  </div>
+
+  <!-- MARQUEE -->
+  <div class="marquee-bar">
+    <div class="marquee-track">
+      <span class="marquee-item"><span class="marquee-dot"></span>Visual Search</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Text + Image Hybrid</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>FashionCLIP</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>FAISS Index</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Multilingual</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Outfit Recommendations</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>BM25 Hybrid Ranking</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>NLU Intent Parsing</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Visual Search</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Text + Image Hybrid</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>FashionCLIP</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>FAISS Index</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Multilingual</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Outfit Recommendations</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>BM25 Hybrid Ranking</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>NLU Intent Parsing</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="features">
+    <div class="feature">
+      <div class="feat-num">01</div>
+      <div class="feat-title">Visual Search</div>
+      <div class="feat-desc">Upload any image and find visually similar items using FashionCLIP embeddings trained on fashion data.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-num">02</div>
+      <div class="feat-title">Text Intelligence</div>
+      <div class="feat-desc">Natural language queries with NLU parsing — extracts color, gender, occasion, and price range automatically.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-num">03</div>
+      <div class="feat-title">Hybrid Ranking</div>
+      <div class="feat-desc">CLIP semantic scores fused with BM25 lexical recall for the best precision and coverage across all queries.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-num">04</div>
+      <div class="feat-title">Outfit Discovery</div>
+      <div class="feat-desc">Complementary item suggestions — find pieces that complete your look, powered by semantic similarity.</div>
+    </div>
+  </div>
+
+  <!-- CAROUSEL: Featured Pieces -->
+  <div class="carousel-section">
+    <div class="carousel-header">
+      <div class="carousel-title">Featured Pieces</div>
+      <div class="carousel-controls">
+        <span class="carousel-link">View all →</span>
+        <button class="carousel-btn" id="prevBtn">←</button>
+        <button class="carousel-btn" id="nextBtn">→</button>
+      </div>
+    </div>
+
+    <div class="carousel-viewport">
+      <div class="carousel-track" id="carouselTrack">
+
+        <div class="product-card">
+          <div class="card-img">
+            <span class="card-img-label">Product Image</span>
+            <div class="card-img-overlay"><span class="card-quick">Quick View</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">Miss Selfridge</div>
+            <div class="card-name">Rib Knit Frill Hem Funnel Dress in Black</div>
+            <div class="card-foot">
+              <span class="card-price">£32.99</span>
+              <span class="card-cat">Dresses</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <div class="card-img">
+            <span class="card-img-label">Product Image</span>
+            <div class="card-img-overlay"><span class="card-quick">Quick View</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">Urban Revivo</div>
+            <div class="card-name">Square Neck Mini Dress in Floral Print</div>
+            <div class="card-foot">
+              <span class="card-price">£44.00</span>
+              <span class="card-cat">Dresses</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <div class="card-img">
+            <span class="card-img-label">Product Image</span>
+            <div class="card-img-overlay"><span class="card-quick">Quick View</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">ASOS Design</div>
+            <div class="card-name">Satin Midi Dress with Cowl Neck in Chocolate</div>
+            <div class="card-foot">
+              <span class="card-price">£55.00</span>
+              <span class="card-cat">Dresses</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <div class="card-img">
+            <span class="card-img-label">Product Image</span>
+            <div class="card-img-overlay"><span class="card-quick">Quick View</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">ASOS Design</div>
+            <div class="card-name">Cotton Shirred Maxi Smock Dress in Deep Green</div>
+            <div class="card-foot">
+              <span class="card-price">£44.00</span>
+              <span class="card-cat">Dresses</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <div class="card-img">
+            <span class="card-img-label">Product Image</span>
+            <div class="card-img-overlay"><span class="card-quick">Quick View</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">& Other Stories</div>
+            <div class="card-name">Tailored Wide Leg Trousers in Camel</div>
+            <div class="card-foot">
+              <span class="card-price">£69.00</span>
+              <span class="card-cat">Trousers</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <div class="card-img">
+            <span class="card-img-label">Product Image</span>
+            <div class="card-img-overlay"><span class="card-quick">Quick View</span></div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">COS</div>
+            <div class="card-name">Relaxed Linen Blazer in Stone</div>
+            <div class="card-foot">
+              <span class="card-price">£115.00</span>
+              <span class="card-cat">Jackets</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Progress dots -->
+    <div class="carousel-dots" id="carouselDots">
+      <div class="dot active" onclick="goToSlide(0)"></div>
+      <div class="dot" onclick="goToSlide(1)"></div>
+      <div class="dot" onclick="goToSlide(2)"></div>
+    </div>
+  </div>
+
+  <!-- SEARCH TEASER -->
+  <div class="search-teaser">
+    <div class="teaser-eyebrow">The Search Engine</div>
+    <h2 class="teaser-h2">Find it with<br><em>words, images,</em><br>or both.</h2>
+    <p class="teaser-sub">Powered by FashionCLIP × FAISS × BM25 — multimodal fashion retrieval at scale.</p>
+    <div class="search-bar">
+      <span class="search-input">Try "red floral summer dress"...</span>
+      <div class="search-divider"></div>
+      <span class="search-upload">📎 Upload</span>
+      <button class="search-submit">Search</button>
+    </div>
+    <div class="search-modes">
+      <span class="mode-item active"><span class="mode-dot active"></span>Text</span>
+      <span class="mode-item"><span class="mode-dot"></span>Image Upload</span>
+      <span class="mode-item"><span class="mode-dot"></span>Multimodal</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Interlace</div>
+    <div class="footer-note">FashionCLIP × FAISS × BM25 · Built at UC Berkeley</div>
+  </footer>
+
+</div>
+
+<script>
+  const track = document.getElementById('carouselTrack');
+  const dots = document.querySelectorAll('.dot');
+  let current = 0;
+  const total = 3; // 3 "pages" of 4 visible cards (we have 6 cards, so ~2 pages)
+
+  function getCardWidth() {
+    const card = track.querySelector('.product-card');
+    if (!card) return 0;
+    return card.offsetWidth + 20; // 20 = gap
+  }
+
+  function goToSlide(idx) {
+    current = Math.max(0, Math.min(idx, total - 1));
+    const offset = current * getCardWidth() * 2;
+    track.style.transform = `translateX(-${offset}px)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => goToSlide(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => goToSlide(current + 1));
+
+  // Auto-advance
+  setInterval(() => goToSlide((current + 1) % total), 4000);
+</script>
+</body>
+</html>

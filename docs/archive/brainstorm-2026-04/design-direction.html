@@ -1,0 +1,270 @@
+<style>
+  .direction-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .direction-card {
+    border: 2px solid #2a2a2a;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+    background: #111;
+  }
+  .direction-card:hover { transform: translateY(-4px); border-color: #888; }
+  .direction-card.selected { border-color: #c9a96e; }
+  .direction-preview {
+    height: 240px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+  }
+  /* Direction A — Noir Editorial */
+  .dir-a .direction-preview {
+    background: #0a0a0a;
+    border-bottom: 1px solid #1a1a1a;
+  }
+  .dir-a .dir-logo {
+    font-family: 'Georgia', serif;
+    font-size: 22px;
+    letter-spacing: 0.4em;
+    color: #e8e2d9;
+    font-weight: 300;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .dir-a .dir-tagline {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #5a5a5a;
+    text-transform: uppercase;
+  }
+  .dir-a .dir-accent {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 60px;
+    height: 1px;
+    background: #c9a96e;
+  }
+  .dir-a .dir-img-placeholder {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 160px;
+    background: linear-gradient(to bottom, #1a1a1a 0%, #0a0a0a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dir-a .dir-img-placeholder::after {
+    content: '';
+    width: 40px;
+    height: 60px;
+    border: 1px solid #333;
+  }
+  /* Direction B — Cream Luxury */
+  .dir-b .direction-preview {
+    background: #f5f0e8;
+    border-bottom: 1px solid #e0d9ce;
+  }
+  .dir-b .dir-logo {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 24px;
+    letter-spacing: 0.3em;
+    color: #1a1a1a;
+    font-weight: normal;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .dir-b .dir-tagline {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: #8a7a6a;
+    text-transform: uppercase;
+  }
+  .dir-b .dir-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #2a2218;
+  }
+  .dir-b .dir-img-placeholder {
+    position: absolute;
+    top: 12px; left: 20px; right: 20px;
+    height: 140px;
+    background: #e8e0d4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dir-b .dir-img-placeholder::after {
+    content: '';
+    width: 35px;
+    height: 55px;
+    border: 1px solid #c4b9a8;
+  }
+  /* Direction C — Charcoal Brutalist */
+  .dir-c .direction-preview {
+    background: #1c1c1c;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .dir-c .dir-logo {
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    letter-spacing: 0.5em;
+    color: #e8e2d9;
+    font-weight: normal;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .dir-c .dir-tagline {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #666;
+    text-transform: uppercase;
+  }
+  .dir-c .dir-accent {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: #444;
+    text-transform: uppercase;
+  }
+  .dir-c .dir-img-placeholder {
+    position: absolute;
+    top: 0; right: 0;
+    width: 55%;
+    height: 160px;
+    background: #262626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dir-c .dir-img-placeholder::after {
+    content: '';
+    width: 35px;
+    height: 55px;
+    border: 1px solid #3a3a3a;
+  }
+  .dir-meta {
+    padding: 16px;
+    background: #0d0d0d;
+  }
+  .dir-meta h3 {
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #e8e2d9;
+    margin: 0 0 8px 0;
+    font-weight: normal;
+  }
+  .dir-meta p {
+    font-size: 12px;
+    color: #666;
+    margin: 0 0 12px 0;
+    line-height: 1.6;
+  }
+  .dir-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dir-tag {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #888;
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .dir-b .dir-meta {
+    background: #f0ebe0;
+  }
+  .dir-b .dir-meta h3 { color: #1a1a1a; }
+  .dir-b .dir-meta p { color: #7a6a5a; }
+  .dir-b .dir-tag {
+    background: #e8e0d4;
+    border-color: #d0c8ba;
+    color: #8a7a6a;
+  }
+</style>
+
+<h2>Design Direction for Interlace</h2>
+<p class="subtitle">Three distinct aesthetic identities — choose the direction that best captures the brand vision</p>
+
+<div class="direction-grid">
+  <!-- Direction A -->
+  <div class="direction-card dir-a" data-choice="a" onclick="toggleSelect(this)">
+    <div class="direction-preview">
+      <div class="dir-img-placeholder"></div>
+      <div class="dir-accent"></div>
+      <div class="dir-logo">Interlace</div>
+      <div class="dir-tagline">Intelligent Fashion Discovery</div>
+    </div>
+    <div class="dir-meta">
+      <h3>A — Noir Editorial</h3>
+      <p>Deep black backgrounds with warm ivory typography and gold accents. Feels like a luxury editorial spread. Dramatic, mysterious, high-fashion.</p>
+      <div class="dir-tags">
+        <span class="dir-tag">Black</span>
+        <span class="dir-tag">Gold Accent</span>
+        <span class="dir-tag">Serif + Sans</span>
+        <span class="dir-tag">Editorial</span>
+        <span class="dir-tag">Full-bleed imagery</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direction B -->
+  <div class="direction-card dir-b" data-choice="b" onclick="toggleSelect(this)">
+    <div class="direction-preview">
+      <div class="dir-img-placeholder"></div>
+      <div class="dir-accent"></div>
+      <div class="dir-logo">Interlace</div>
+      <div class="dir-tagline">Intelligent Fashion Discovery</div>
+    </div>
+    <div class="dir-meta">
+      <h3>B — Cream Luxury</h3>
+      <p>Warm cream and linen tones, near-black text, rich serif headings. The classic luxury house aesthetic — quiet confidence, refined restraint.</p>
+      <div class="dir-tags">
+        <span class="dir-tag">Cream</span>
+        <span class="dir-tag">Warm Taupe</span>
+        <span class="dir-tag">Palatino / Garamond</span>
+        <span class="dir-tag">Luxury</span>
+        <span class="dir-tag">Minimal white space</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direction C -->
+  <div class="direction-card dir-c" data-choice="c" onclick="toggleSelect(this)">
+    <div class="direction-preview">
+      <div class="dir-accent">SEASON 2025</div>
+      <div class="dir-img-placeholder"></div>
+      <div class="dir-logo">Interlace</div>
+      <div class="dir-tagline">Intelligent Fashion Discovery</div>
+    </div>
+    <div class="dir-meta">
+      <h3>C — Charcoal Brutalist</h3>
+      <p>Charcoal grids, Courier-style type, raw structure with precise geometric layout. Anti-luxury luxury — looks like a Vetements lookbook or System Magazine.</p>
+      <div class="dir-tags">
+        <span class="dir-tag">Charcoal</span>
+        <span class="dir-tag">Monospace</span>
+        <span class="dir-tag">Grid-heavy</span>
+        <span class="dir-tag">Brutalist</span>
+        <span class="dir-tag">Anti-aesthetic</span>
+      </div>
+    </div>
+  </div>
+</div>

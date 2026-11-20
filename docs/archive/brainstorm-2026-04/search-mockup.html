@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Page Mockup — Interlace</title>
+<script src="/helper.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #080808; font-family: system-ui, sans-serif; color: #e8e2d9; overflow-x: hidden; }
+
+  .page-label {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: #555; background: #0d0d0d; padding: 5px 14px; border: 1px solid #222;
+    border-radius: 20px; z-index: 300; pointer-events: none;
+  }
+
+  /* ============ NAV ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 56px; height: 68px;
+    background: rgba(8,8,8,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid #141414;
+  }
+  .nav-logo { font-family: 'Georgia', serif; font-size: 17px; letter-spacing: 0.45em; text-transform: uppercase; font-weight: 300; color: #e8e2d9; }
+  .nav-right { display: flex; align-items: center; gap: 28px; }
+  .nav-link { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: #666; }
+  .nav-link.active { color: #e8e2d9; border-bottom: 1px solid #c9a96e; padding-bottom: 2px; }
+  .nav-cta { font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; color: #080808; background: #e8e2d9; padding: 10px 24px; border: none; cursor: pointer; }
+  #themeToggle {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #1a1a1a; border: 1px solid #2e2e2e;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; transition: transform 0.35s, background 0.3s;
+  }
+  #themeToggle:hover { transform: rotate(18deg) scale(1.1); background: #272727; }
+
+  /* ============ PAGE WRAPPER ============ */
+  .page-body { padding-top: 68px; }
+
+  /* ============ SEARCH HERO ============ */
+  .search-hero {
+    background: #080808; border-bottom: 1px solid #181818;
+    padding: 52px 56px 36px;
+  }
+  .search-hero-label { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #c9a96e; margin-bottom: 20px; }
+  .search-hero-title { font-family: 'Georgia', serif; font-size: 32px; font-weight: 300; color: #e8e2d9; margin-bottom: 28px; letter-spacing: -0.01em; }
+  .search-hero-title em { font-style: italic; color: #c4b89a; }
+
+  /* Mode tabs */
+  .search-modes { display: flex; gap: 0; margin-bottom: 20px; border: 1px solid #222; width: fit-content; }
+  .mode-tab {
+    padding: 9px 22px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: #555; cursor: pointer; border-right: 1px solid #222; transition: all 0.2s; white-space: nowrap;
+    background: transparent;
+  }
+  .mode-tab:last-child { border-right: none; }
+  .mode-tab.active { background: #e8e2d9; color: #080808; }
+  .mode-tab:hover:not(.active) { color: #e8e2d9; }
+
+  /* Main search bar */
+  .search-bar-wrap { position: relative; }
+  .search-bar {
+    display: flex; width: 100%; border: 1px solid #2a2a2a; background: #0f0f0f;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: #555; }
+  .search-input {
+    flex: 1; padding: 18px 24px; font-size: 15px; color: #e8e2d9;
+    background: transparent; border: none; letter-spacing: 0.02em; outline: none;
+    font-family: 'Georgia', serif; font-style: italic;
+  }
+  .search-input::placeholder { color: #444; font-style: italic; }
+  .search-divider { width: 1px; background: #1e1e1e; flex-shrink: 0; }
+  .search-upload-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 18px 22px; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: #666; cursor: pointer; border: none; background: transparent; white-space: nowrap;
+    transition: color 0.2s;
+  }
+  .search-upload-btn:hover { color: #e8e2d9; }
+  .search-submit {
+    padding: 18px 32px; background: #e8e2d9; font-size: 12px;
+    letter-spacing: 0.2em; text-transform: uppercase; color: #080808;
+    border: none; cursor: pointer; white-space: nowrap; transition: background 0.2s;
+  }
+  .search-submit:hover { background: #fff; }
+
+  /* Image upload preview (shown in image mode) */
+  .upload-zone {
+    width: 100%; border: 1px dashed #2a2a2a; background: #0a0a0a;
+    padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; cursor: pointer; transition: border-color 0.2s;
+  }
+  .upload-zone:hover { border-color: #555; }
+  .upload-icon { font-size: 28px; opacity: 0.4; }
+  .upload-text { font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; color: #555; }
+  .upload-sub { font-size: 12px; color: #3a3a3a; }
+
+  /* ============ FILTER BAR ============ */
+  .filter-bar {
+    background: #0a0a0a; border-bottom: 1px solid #181818;
+    padding: 0 56px; display: flex; align-items: center; gap: 0;
+    overflow-x: auto; min-height: 54px;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-group { display: flex; align-items: center; gap: 0; border-right: 1px solid #181818; padding-right: 0; flex-shrink: 0; }
+  .filter-group:last-child { border-right: none; margin-left: auto; }
+  .filter-btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 0 20px; height: 54px; font-size: 12px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: #666; cursor: pointer; background: transparent;
+    border: none; border-right: 1px solid #181818; white-space: nowrap; transition: color 0.2s;
+  }
+  .filter-btn:last-child { border-right: none; }
+  .filter-btn:hover { color: #e8e2d9; }
+  .filter-btn.active { color: #c9a96e; }
+  .filter-chevron { font-size: 9px; opacity: 0.5; }
+  .filter-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 12px; background: #1a1a1a; border: 1px solid #2a2a2a;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #e8e2d9;
+    margin: 0 4px; cursor: pointer; white-space: nowrap;
+  }
+  .filter-chip-x { font-size: 10px; color: #666; }
+
+  /* Sort + view controls */
+  .sort-group { display: flex; align-items: center; gap: 0; padding: 0 0 0 20px; }
+  .sort-btn { padding: 0 16px; height: 54px; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: #555; cursor: pointer; background: transparent; border: none; transition: color 0.2s; }
+  .sort-btn.active { color: #e8e2d9; }
+  .sort-btn:hover { color: #e8e2d9; }
+  .view-toggle { display: flex; gap: 0; border-left: 1px solid #181818; }
+  .view-btn { width: 44px; height: 54px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; background: transparent; color: #444; font-size: 14px; transition: color 0.2s; }
+  .view-btn.active { color: #e8e2d9; }
+  .view-btn:hover { color: #e8e2d9; }
+
+  /* ============ RESULTS AREA ============ */
+  .results-area { padding: 32px 56px 80px; background: #080808; }
+
+  .results-meta {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #141414;
+  }
+  .results-count { font-size: 13px; color: #666; letter-spacing: 0.05em; }
+  .results-count strong { color: #e8e2d9; font-weight: normal; }
+  .results-query { font-family: 'Georgia', serif; font-size: 13px; font-style: italic; color: #c4b89a; }
+
+  /* Product grid — 4 columns */
+  .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+  .product-card {
+    position: relative; overflow: hidden; background: #0f0f0f;
+    cursor: pointer; display: flex; flex-direction: column;
+    border: 1px solid transparent; transition: border-color 0.25s, transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .product-card:hover { transform: translateY(-4px); border-color: #2a2a2a; }
+  .product-card:hover .card-overlay { opacity: 1; }
+  .product-card:hover .card-actions { opacity: 1; transform: translateY(0); }
+
+  .card-img-wrap { width: 100%; aspect-ratio: 3/4; background: #151515; position: relative; overflow: hidden; flex-shrink: 0; }
+  .card-img-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .card-img-real { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-img-placeholder-label { font-size: 10px; letter-spacing: 0.2em; color: #222; text-transform: uppercase; }
+
+  /* Score badge */
+  .score-badge {
+    position: absolute; top: 10px; left: 10px;
+    font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+    background: rgba(8,8,8,0.85); color: #c9a96e; padding: 4px 8px;
+    border: 1px solid rgba(201,169,110,0.3);
+  }
+
+  .card-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.32); opacity: 0; transition: opacity 0.3s; }
+  .card-actions {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 16px; display: flex; gap: 8px;
+    opacity: 0; transform: translateY(8px);
+    transition: all 0.3s 0.05s;
+  }
+  .action-btn {
+    flex: 1; padding: 11px 8px; font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase; border: none; cursor: pointer; text-align: center;
+  }
+  .action-view { background: #e8e2d9; color: #080808; }
+  .action-save { background: rgba(8,8,8,0.8); color: #e8e2d9; border: 1px solid #444; }
+
+  .card-body { padding: 14px 0 0; display: flex; flex-direction: column; flex: 1; }
+  .card-brand { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #c9a96e; margin-bottom: 5px; }
+  .card-name { font-size: 13px; color: #e8e2d9; line-height: 1.45; font-weight: 300; flex: 1; margin-bottom: 10px; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-bottom: 2px; }
+  .card-price { font-size: 13px; color: #888; }
+  .card-meta { display: flex; gap: 6px; align-items: center; }
+  .card-cat { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #3a3a3a; }
+  .card-color { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #333; }
+
+  /* Outfit recommendation strip */
+  .outfit-strip {
+    margin-top: 48px; padding-top: 32px; border-top: 1px solid #141414;
+  }
+  .outfit-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+  .outfit-title { font-family: 'Georgia', serif; font-size: 22px; font-weight: 300; color: #e8e2d9; }
+  .outfit-sub { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: #555; }
+  .outfit-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  .outfit-row::-webkit-scrollbar { height: 2px; }
+  .outfit-row::-webkit-scrollbar-thumb { background: #222; }
+  .outfit-card {
+    flex: 0 0 160px; background: #0f0f0f; cursor: pointer;
+    border: 1px solid transparent; transition: border-color 0.2s, transform 0.3s;
+  }
+  .outfit-card:hover { border-color: #2a2a2a; transform: translateY(-3px); }
+  .outfit-img { width: 100%; aspect-ratio: 3/4; background: #151515; display: flex; align-items: center; justify-content: center; }
+  .outfit-img-label { font-size: 9px; letter-spacing: 0.15em; color: #222; text-transform: uppercase; }
+  .outfit-info { padding: 10px 0 0; }
+  .outfit-name { font-size: 11px; color: #888; line-height: 1.4; }
+  .outfit-price { font-size: 11px; color: #555; margin-top: 4px; }
+
+  /* ============ LIGHT MODE ============ */
+  #page.light { background: #f5f0e8; color: #1a1a1a; }
+  #page.light nav { background: rgba(245,240,232,0.94); border-color: #e0d9ce; }
+  #page.light .nav-logo { color: #1a1a1a; }
+  #page.light .nav-link { color: #9a8a7a; }
+  #page.light .nav-link.active { color: #1a1a1a; border-color: #7a5c3a; }
+  #page.light .nav-cta { background: #1a1a1a; color: #f5f0e8; }
+  #page.light #themeToggle { background: #e0d9ce; border-color: #c8bfb2; }
+  #page.light .search-hero { background: #f5f0e8; border-color: #e0d9ce; }
+  #page.light .search-hero-label { color: #7a5c3a; }
+  #page.light .search-hero-title { color: #1a1a1a; }
+  #page.light .search-hero-title em { color: #7a5c3a; }
+  #page.light .mode-tab { color: #9a8a7a; border-color: #d8d0c4; background: transparent; }
+  #page.light .search-modes { border-color: #d8d0c4; }
+  #page.light .mode-tab.active { background: #1a1a1a; color: #f5f0e8; }
+  #page.light .mode-tab:hover:not(.active) { color: #1a1a1a; }
+  #page.light .search-bar { background: #fff; border-color: #d8d0c4; }
+  #page.light .search-input { color: #1a1a1a; }
+  #page.light .search-input::placeholder { color: #c4b8a4; }
+  #page.light .search-divider { background: #e0d9ce; }
+  #page.light .search-upload-btn { color: #9a8a7a; }
+  #page.light .search-upload-btn:hover { color: #1a1a1a; }
+  #page.light .search-submit { background: #1a1a1a; color: #f5f0e8; }
+  #page.light .filter-bar { background: #ede8dc; border-color: #ddd5c8; }
+  #page.light .filter-group { border-color: #ddd5c8; }
+  #page.light .filter-btn { color: #9a8a7a; border-color: #ddd5c8; }
+  #page.light .filter-btn.active { color: #7a5c3a; }
+  #page.light .filter-btn:hover { color: #1a1a1a; }
+  #page.light .filter-chip { background: #e8e0d4; border-color: #d0c8ba; color: #1a1a1a; }
+  #page.light .sort-btn { color: #9a8a7a; }
+  #page.light .sort-btn.active { color: #1a1a1a; }
+  #page.light .view-toggle { border-color: #ddd5c8; }
+  #page.light .view-btn { color: #c4b8a4; }
+  #page.light .view-btn.active { color: #1a1a1a; }
+  #page.light .results-area { background: #f5f0e8; }
+  #page.light .results-meta { border-color: #e0d9ce; }
+  #page.light .results-count { color: #9a8a7a; }
+  #page.light .results-count strong { color: #1a1a1a; }
+  #page.light .results-query { color: #7a5c3a; }
+  #page.light .product-card { background: #ede8dc; }
+  #page.light .product-card:hover { border-color: #c8bfb2; }
+  #page.light .card-img-wrap { background: #e4ddd2; }
+  #page.light .card-img-placeholder-label { color: #c4b8a4; }
+  #page.light .score-badge { background: rgba(245,240,232,0.9); }
+  #page.light .card-overlay { background: rgba(240,235,224,0.35); }
+  #page.light .action-view { background: #1a1a1a; color: #f5f0e8; }
+  #page.light .action-save { background: rgba(245,240,232,0.9); color: #1a1a1a; border-color: #b0a090; }
+  #page.light .card-brand { color: #7a5c3a; }
+  #page.light .card-name { color: #1a1a1a; }
+  #page.light .card-price { color: #8a7a6a; }
+  #page.light .card-cat { color: #b8a898; }
+  #page.light .card-color { border-color: #c8bfb2; }
+  #page.light .outfit-strip { border-color: #e0d9ce; }
+  #page.light .outfit-title { color: #1a1a1a; }
+  #page.light .outfit-sub { color: #9a8a7a; }
+  #page.light .outfit-card { background: #ede8dc; }
+  #page.light .outfit-card:hover { border-color: #c8bfb2; }
+  #page.light .outfit-img { background: #e4ddd2; }
+  #page.light .outfit-img-label { color: #c4b8a4; }
+  #page.light .outfit-name { color: #8a7a6a; }
+  #page.light .outfit-price { color: #9a8a7a; }
+</style>
+</head>
+<body>
+<div class="page-label">Search Page Mockup — Scroll to explore</div>
+
+<div id="page">
+
+  <!-- FIXED NAV -->
+  <nav>
+    <div class="nav-logo">Interlace</div>
+    <div class="nav-right">
+      <span class="nav-link">Collections</span>
+      <span class="nav-link">About</span>
+      <span class="nav-link">Technology</span>
+      <span class="nav-link active">Search</span>
+      <button id="themeToggle" title="Toggle light / dark mode">🌙</button>
+    </div>
+  </nav>
+
+  <div class="page-body">
+
+    <!-- SEARCH HERO -->
+    <div class="search-hero">
+      <div class="search-hero-label">Discover</div>
+      <h2 class="search-hero-title">What are you looking for <em>today?</em></h2>
+
+      <!-- Mode tabs -->
+      <div class="search-modes">
+        <button class="mode-tab active">Text</button>
+        <button class="mode-tab">Image Upload</button>
+        <button class="mode-tab">Multimodal</button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-bar-wrap">
+        <div class="search-bar">
+          <input class="search-input" placeholder="Try &quot;red floral summer dress&quot; or &quot;black tailored blazer&quot;..." value="red floral summer dress" />
+          <div class="search-divider"></div>
+          <button class="search-upload-btn">&#128206; Upload Image</button>
+          <button class="search-submit">Search</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <button class="filter-btn active">Gender <span class="filter-chevron">▾</span></button>
+        <button class="filter-btn">Category <span class="filter-chevron">▾</span></button>
+        <button class="filter-btn">Color <span class="filter-chevron">▾</span></button>
+        <button class="filter-btn">Price <span class="filter-chevron">▾</span></button>
+        <button class="filter-btn">Size <span class="filter-chevron">▾</span></button>
+      </div>
+      <!-- Active filter chips -->
+      <div class="filter-group" style="border:none; padding: 0 12px; gap: 6px; flex-wrap: nowrap;">
+        <span class="filter-chip">Women <span class="filter-chip-x">×</span></span>
+        <span class="filter-chip">Dresses <span class="filter-chip-x">×</span></span>
+        <span class="filter-chip">£0 – £80 <span class="filter-chip-x">×</span></span>
+      </div>
+      <!-- Sort + view -->
+      <div class="filter-group" style="border:none;">
+        <div class="sort-group">
+          <button class="sort-btn active">Relevance</button>
+          <button class="sort-btn">Price ↑</button>
+          <button class="sort-btn">Price ↓</button>
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn active" title="Grid view">⊞</button>
+          <button class="view-btn" title="List view">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS AREA -->
+    <div class="results-area">
+
+      <div class="results-meta">
+        <span class="results-count"><strong>24 results</strong> found</span>
+        <span class="results-query">"red floral summer dress"</span>
+      </div>
+
+      <!-- Product grid: 4 columns -->
+      <div class="product-grid">
+
+        <!-- Card 1 -->
+        <div class="product-card">
+          <div class="card-img-wrap">
+            <div class="card-img-placeholder"><span class="card-img-placeholder-label">Product Image</span></div>
+            <span class="score-badge">98% match</span>
+            <div class="card-overlay"></div>
+            <div class="card-actions">
+              <button class="action-btn action-view">View</button>
+              <button class="action-btn action-save">Save</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">Urban Revivo</div>
+            <div class="card-name">Square Neck Mini Dress in Floral Print</div>
+            <div class="card-foot">
+              <span class="card-price">£44.00</span>
+              <div class="card-meta">
+                <div class="card-color" style="background:#c44;"></div>
+                <span class="card-cat">Dresses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="product-card">
+          <div class="card-img-wrap">
+            <div class="card-img-placeholder"><span class="card-img-placeholder-label">Product Image</span></div>
+            <span class="score-badge">94% match</span>
+            <div class="card-overlay"></div>
+            <div class="card-actions">
+              <button class="action-btn action-view">View</button>
+              <button class="action-btn action-save">Save</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">ASOS Design</div>
+            <div class="card-name">Floral Wrap Midi Dress with Tiered Hem in Red Multi</div>
+            <div class="card-foot">
+              <span class="card-price">£52.00</span>
+              <div class="card-meta">
+                <div class="card-color" style="background:#b33;"></div>
+                <span class="card-cat">Dresses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="product-card">
+          <div class="card-img-wrap">
+            <div class="card-img-placeholder"><span class="card-img-placeholder-label">Product Image</span></div>
+            <span class="score-badge">91% match</span>
+            <div class="card-overlay"></div>
+            <div class="card-actions">
+              <button class="action-btn action-view">View</button>
+              <button class="action-btn action-save">Save</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">Miss Selfridge</div>
+            <div class="card-name">Petite Floral Strappy Cami Dress in Red</div>
+            <div class="card-foot">
+              <span class="card-price">£36.99</span>
+              <div class="card-meta">
+                <div class="card-color" style="background:#d44;"></div>
+                <span class="card-cat">Dresses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="product-card">
+          <div class="card-img-wrap">
+            <div class="card-img-placeholder"><span class="card-img-placeholder-label">Product Image</span></div>
+            <span class="score-badge">87% match</span>
+            <div class="card-overlay"></div>
+            <div class="card-actions">
+              <button class="action-btn action-view">View</button>
+              <button class="action-btn action-save">Save</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">& Other Stories</div>
+            <div class="card-name">Cotton Floral Midi Dress with Puff Sleeves</div>
+            <div class="card-foot">
+              <span class="card-price">£79.00</span>
+              <div class="card-meta">
+                <div class="card-color" style="background:#c55;"></div>
+                <span class="card-cat">Dresses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="product-card">
+          <div class="card-img-wrap">
+            <div class="card-img-placeholder"><span class="card-img-placeholder-label">Product Image</span></div>
+            <span class="score-badge">84% match</span>
+            <div class="card-overlay"></div>
+            <div class="card-actions">
+              <button class="action-btn action-view">View</button>
+              <button class="action-btn action-save">Save</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">Warehouse</div>
+            <div class="card-name">Floral Ruched Bodycon Dress</div>
+            <div class="card-foot">
+              <span class="card-price">£49.00</span>
+              <div class="card-meta">
+                <div class="card-color" style="background:#d66;"></div>
+                <span class="card-cat">Dresses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="product-card">
+          <div class="card-img-wrap">
+            <div class="card-img-placeholder"><span class="card-img-placeholder-label">Product Image</span></div>
+            <span class="score-badge">81% match</span>
+            <div class="card-overlay"></div>
+            <div class="card-actions">
+              <button class="action-btn action-view">View</button>
+              <button class="action-btn action-save">Save</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">Free People</div>
+            <div class="card-name">Dreamer Floral Slip Dress in Ivory Red</div>
+            <div class="card-foot">
+              <span class="card-price">£88.00</span>
+              <div class="card-meta">
+                <div class="card-color" style="background:#cc8;"></div>
+                <span class="card-cat">Dresses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 7 -->
+        <div class="product-card">
+          <div class="card-img-wrap">
+            <div class="card-img-placeholder"><span class="card-img-placeholder-label">Product Image</span></div>
+            <span class="score-badge">79% match</span>
+            <div class="card-overlay"></div>
+            <div class="card-actions">
+              <button class="action-btn action-view">View</button>
+              <button class="action-btn action-save">Save</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">COS</div>
+            <div class="card-name">Relaxed Floral Print A-Line Dress</div>
+            <div class="card-foot">
+              <span class="card-price">£95.00</span>
+              <div class="card-meta">
+                <div class="card-color" style="background:#997;"></div>
+                <span class="card-cat">Dresses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="product-card">
+          <div class="card-img-wrap">
+            <div class="card-img-placeholder"><span class="card-img-placeholder-label">Product Image</span></div>
+            <span class="score-badge">76% match</span>
+            <div class="card-overlay"></div>
+            <div class="card-actions">
+              <button class="action-btn action-view">View</button>
+              <button class="action-btn action-save">Save</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-brand">Topshop</div>
+            <div class="card-name">Floral Button Through Shirt Dress</div>
+            <div class="card-foot">
+              <span class="card-price">£38.00</span>
+              <div class="card-meta">
+                <div class="card-color" style="background:#c88;"></div>
+                <span class="card-cat">Dresses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- OUTFIT RECOMMENDATIONS -->
+      <div class="outfit-strip">
+        <div class="outfit-header">
+          <div class="outfit-title">Complete the Look</div>
+          <div class="outfit-sub">Outfit recommendations</div>
+        </div>
+        <div class="outfit-row">
+          <div class="outfit-card">
+            <div class="outfit-img"><span class="outfit-img-label">Image</span></div>
+            <div class="outfit-info">
+              <div class="outfit-name">Strappy Block Heel Sandals</div>
+              <div class="outfit-price">£48.00</div>
+            </div>
+          </div>
+          <div class="outfit-card">
+            <div class="outfit-img"><span class="outfit-img-label">Image</span></div>
+            <div class="outfit-info">
+              <div class="outfit-name">Woven Straw Tote Bag</div>
+              <div class="outfit-price">£35.00</div>
+            </div>
+          </div>
+          <div class="outfit-card">
+            <div class="outfit-img"><span class="outfit-img-label">Image</span></div>
+            <div class="outfit-info">
+              <div class="outfit-name">Linen Blazer in Ivory</div>
+              <div class="outfit-price">£68.00</div>
+            </div>
+          </div>
+          <div class="outfit-card">
+            <div class="outfit-img"><span class="outfit-img-label">Image</span></div>
+            <div class="outfit-info">
+              <div class="outfit-name">Delicate Gold Necklace</div>
+              <div class="outfit-price">£22.00</div>
+            </div>
+          </div>
+          <div class="outfit-card">
+            <div class="outfit-img"><span class="outfit-img-label">Image</span></div>
+            <div class="outfit-info">
+              <div class="outfit-name">Wide Brim Sun Hat</div>
+              <div class="outfit-price">£28.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- results-area -->
+
+  </div><!-- page-body -->
+</div><!-- page -->
+
+<script>
+  const toggle = document.getElementById('themeToggle');
+  const page   = document.getElementById('page');
+  let isDark = true;
+  toggle.addEventListener('click', () => {
+    isDark = !isDark;
+    page.classList.toggle('light', !isDark);
+    toggle.textContent = isDark ? '🌙' : '☀️';
+  });
+
+  // Mode tab switching
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // Sort button switching
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // View toggle
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Filter chip remove
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => chip.style.display = 'none');
+  });
+</script>
+</body>
+</html>

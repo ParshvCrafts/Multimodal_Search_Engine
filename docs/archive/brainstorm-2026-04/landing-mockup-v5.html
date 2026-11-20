@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landing Page v5 — Interlace</title>
+<script src="/helper.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #080808; font-family: system-ui, sans-serif; color: #e8e2d9; overflow-x: hidden; }
+
+  .page-label {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: #555; background: #0d0d0d; padding: 5px 14px; border: 1px solid #222;
+    border-radius: 20px; z-index: 200;
+  }
+
+  /* Sun/Moon toggle — fixed top-right */
+  #themeToggle {
+    position: fixed; top: 10px; right: 18px; z-index: 200;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #1a1a1a; border: 1px solid #2e2e2e;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; line-height: 1;
+    transition: background 0.3s, border-color 0.3s, transform 0.4s;
+    user-select: none;
+  }
+  #themeToggle:hover { background: #252525; transform: rotate(20deg) scale(1.08); }
+  /* Light mode overrides for toggle button */
+  #page.light ~ #themeToggle,
+  body.light #themeToggle { background: #e8e0d4; border-color: #d0c8ba; }
+
+  /* ============ NAV ============ */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 28px 56px; border-bottom: 1px solid #141414; }
+  .nav-logo { font-family: 'Georgia', serif; font-size: 17px; letter-spacing: 0.45em; text-transform: uppercase; font-weight: 300; color: #e8e2d9; }
+  .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-link { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: #666; }
+  .nav-cta { font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; color: #080808; background: #e8e2d9; padding: 11px 26px; border: none; cursor: pointer; }
+
+  /* ============ HERO ============ */
+  .hero { height: 92vh; min-height: 620px; position: relative; display: flex; align-items: center; overflow: hidden; background: #080808; }
+  .hero-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); pointer-events: none; }
+  .hero-grid-col { border-right: 1px solid #111; }
+  .hero-img-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 44%; background: #131313; display: flex; align-items: center; justify-content: center; }
+  .hero-img-panel::before { content: 'HERO IMAGE'; font-size: 11px; letter-spacing: 0.25em; color: #2a2a2a; text-transform: uppercase; }
+  .hero-img-panel::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 220px; background: linear-gradient(to right, #080808 0%, transparent 100%); }
+  .hero-content { position: relative; z-index: 2; padding: 0 56px 0 96px; max-width: 60%; }
+  .hero-eyebrow { font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; color: #c9a96e; margin-bottom: 28px; display: flex; align-items: center; gap: 14px; }
+  .hero-eyebrow::before { content: ''; width: 36px; height: 1px; background: #c9a96e; }
+  h1 { font-family: 'Georgia', serif; font-size: clamp(52px, 7.5vw, 92px); line-height: 0.92; letter-spacing: -0.01em; color: #e8e2d9; font-weight: 300; margin-bottom: 36px; }
+  h1 em { font-style: italic; color: #c4b89a; }
+  .hero-sub { font-size: 16px; line-height: 1.75; color: #777; max-width: 400px; margin-bottom: 52px; letter-spacing: 0.02em; }
+  .hero-actions { display: flex; gap: 28px; align-items: center; }
+  .btn-primary { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #080808; background: #e8e2d9; padding: 15px 36px; border: none; cursor: pointer; }
+  .btn-ghost { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #e8e2d9; border-bottom: 1px solid #444; padding-bottom: 3px; }
+  /* SCROLL indicator fully removed */
+
+  /* ============ MARQUEE ============ */
+  .marquee-bar { background: #0a0a0a; border-top: 1px solid #181818; border-bottom: 1px solid #181818; padding: 17px 0; overflow: hidden; white-space: nowrap; }
+  .marquee-track { display: inline-flex; animation: marquee 28s linear infinite; }
+  /* White marquee text */
+  .marquee-item { font-size: 12px; letter-spacing: 0.25em; text-transform: uppercase; color: #e8e2d9; padding: 0 44px; border-right: 1px solid #222; display: flex; align-items: center; gap: 12px; }
+  .marquee-dot { width: 4px; height: 4px; border-radius: 50%; background: #c9a96e; flex-shrink: 0; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ============ FEATURES ============ */
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); background: #0a0a0a; border-bottom: 1px solid #181818; }
+  .feature { padding: 48px 40px; border-right: 1px solid #181818; }
+  .feature:last-child { border-right: none; }
+  .feat-num { font-size: 11px; letter-spacing: 0.22em; color: #c9a96e; margin-bottom: 18px; }
+  .feat-title { font-family: 'Georgia', serif; font-size: 21px; color: #e8e2d9; font-weight: 300; margin-bottom: 14px; line-height: 1.3; }
+  .feat-desc { font-size: 14px; color: #666; line-height: 1.8; letter-spacing: 0.02em; }
+
+  /* ============ CAROUSEL ============ */
+  .carousel-section { padding: 80px 0; background: #080808; overflow: hidden; }
+  .carousel-header { display: flex; justify-content: space-between; align-items: baseline; padding: 0 56px 28px; margin-bottom: 44px; border-bottom: 1px solid #151515; }
+  .carousel-title { font-family: 'Georgia', serif; font-size: 36px; color: #e8e2d9; font-weight: 300; letter-spacing: -0.01em; }
+  .carousel-controls { display: flex; align-items: center; gap: 16px; }
+  .carousel-link { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: #666; margin-right: 8px; }
+  .carousel-btn { width: 44px; height: 44px; border: 1px solid #2a2a2a; background: transparent; color: #888; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s; }
+  .carousel-btn:hover { border-color: #e8e2d9; color: #e8e2d9; }
+  .carousel-viewport { overflow: hidden; padding: 0 56px; }
+  .carousel-track { display: flex; gap: 20px; transition: transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94); will-change: transform; }
+  .carousel-track.no-transition { transition: none; }
+  .product-card { flex: 0 0 calc((100% - 60px) / 4); position: relative; overflow: hidden; background: #0f0f0f; cursor: pointer; display: flex; flex-direction: column; transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  .product-card:hover { transform: translateY(-5px); }
+  .product-card:hover .card-overlay { opacity: 1; }
+  .product-card:hover .card-quick { opacity: 1; transform: translateY(0); }
+  .card-img { width: 100%; aspect-ratio: 3/4; background: #161616; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; }
+  .card-img-label { font-size: 11px; letter-spacing: 0.2em; color: #2a2a2a; text-transform: uppercase; }
+  .card-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.38); opacity: 0; transition: opacity 0.35s; display: flex; align-items: center; justify-content: center; }
+  .card-quick { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #e8e2d9; background: rgba(8,8,8,0.9); padding: 12px 24px; border: 1px solid #555; opacity: 0; transform: translateY(10px); transition: all 0.35s 0.05s; }
+  .card-body { padding: 18px 2px 2px; display: flex; flex-direction: column; flex: 1; }
+  .card-brand { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #c9a96e; margin-bottom: 7px; flex-shrink: 0; }
+  .card-name { font-size: 13px; color: #e8e2d9; line-height: 1.5; font-weight: 300; flex: 1; margin-bottom: 12px; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; margin-top: auto; }
+  .card-price { font-size: 13px; color: #888; }
+  .card-cat { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #444; }
+  .carousel-dots { display: flex; gap: 10px; justify-content: center; margin-top: 44px; }
+  .dot { height: 2px; width: 28px; background: #222; cursor: pointer; transition: background 0.3s, width 0.35s; border: none; padding: 0; }
+  .dot.active { background: #c9a96e; width: 56px; }
+
+  /* ============ SEARCH TEASER ============ */
+  .search-teaser { padding: 110px 56px; background: #0d0d0d; text-align: center; border-top: 1px solid #181818; }
+  .teaser-eyebrow { font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; color: #c9a96e; margin-bottom: 24px; }
+  .teaser-h2 { font-family: 'Georgia', serif; font-size: clamp(38px, 5vw, 58px); color: #e8e2d9; font-weight: 300; letter-spacing: -0.02em; margin-bottom: 20px; line-height: 1.1; }
+  .teaser-h2 em { font-style: italic; color: #c4b89a; }
+  .teaser-sub { font-size: 16px; color: #888; margin-bottom: 52px; letter-spacing: 0.02em; line-height: 1.65; }
+  .search-bar { max-width: 640px; margin: 0 auto; display: flex; border: 1px solid #272727; background: #0f0f0f; }
+  .search-input { flex: 1; padding: 19px 26px; font-size: 15px; color: #777; background: transparent; border: none; letter-spacing: 0.03em; }
+  .search-sep { width: 1px; background: #222; flex-shrink: 0; }
+  .search-upload { padding: 19px 22px; font-size: 14px; color: #777; cursor: pointer; display: flex; align-items: center; }
+  .search-submit { padding: 19px 30px; background: #e8e2d9; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #080808; border: none; cursor: pointer; }
+  .search-modes { display: flex; gap: 32px; justify-content: center; margin-top: 26px; }
+  .mode-item { font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; color: #777; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .mode-dot { width: 5px; height: 5px; border-radius: 50%; background: #333; }
+  .mode-item.active { color: #c9a96e; }
+  .mode-item.active .mode-dot { background: #c9a96e; }
+
+  /* ============ FOOTER — white text ============ */
+  footer { padding: 44px 56px; background: #050505; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #111; }
+  .footer-logo { font-family: 'Georgia', serif; font-size: 14px; letter-spacing: 0.4em; text-transform: uppercase; color: #e8e2d9; font-weight: 300; }
+  .footer-note { font-size: 13px; letter-spacing: 0.1em; color: #e8e2d9; }
+
+  /* ============ LIGHT MODE ============ */
+  #page.light { background: #f5f0e8; color: #1a1a1a; }
+  #page.light nav { border-color: #e0d9ce; }
+  #page.light .nav-logo { color: #1a1a1a; }
+  #page.light .nav-link { color: #9a8a7a; }
+  #page.light .nav-cta { background: #1a1a1a; color: #f5f0e8; }
+  #page.light .hero { background: #f5f0e8; }
+  #page.light .hero-grid-col { border-color: #ede6da; }
+  #page.light .hero-img-panel { background: #e8e0d4; }
+  #page.light .hero-img-panel::before { color: #c4b8a4; }
+  #page.light .hero-img-panel::after { background: linear-gradient(to right, #f5f0e8 0%, transparent 100%); }
+  #page.light .hero-eyebrow { color: #7a5c3a; }
+  #page.light .hero-eyebrow::before { background: #7a5c3a; }
+  #page.light h1 { color: #1a1a1a; }
+  #page.light h1 em { color: #7a5c3a; }
+  #page.light .hero-sub { color: #8a7a6a; }
+  #page.light .btn-primary { background: #1a1a1a; color: #f5f0e8; }
+  #page.light .btn-ghost { color: #1a1a1a; border-color: #b0a090; }
+  #page.light .marquee-bar { background: #ede8dc; border-color: #ddd5c8; }
+  #page.light .marquee-item { color: #1a1a1a; border-color: #ddd5c8; }
+  #page.light .marquee-dot { background: #7a5c3a; }
+  #page.light .features { background: #ede8dc; border-color: #ddd5c8; }
+  #page.light .feature { border-color: #ddd5c8; }
+  #page.light .feat-num { color: #7a5c3a; }
+  #page.light .feat-title { color: #1a1a1a; }
+  #page.light .feat-desc { color: #7a7060; }
+  #page.light .carousel-section { background: #f5f0e8; }
+  #page.light .carousel-header { border-color: #e0d9ce; }
+  #page.light .carousel-title { color: #1a1a1a; }
+  #page.light .carousel-link { color: #9a8a7a; }
+  #page.light .carousel-btn { border-color: #d8d0c4; color: #9a8a7a; }
+  #page.light .carousel-btn:hover { border-color: #1a1a1a; color: #1a1a1a; }
+  #page.light .product-card { background: #ede8dc; }
+  #page.light .card-img { background: #e0d9ce; }
+  #page.light .card-img-label { color: #c4b8a4; }
+  #page.light .card-overlay { background: rgba(240,235,224,0.45); }
+  #page.light .card-quick { background: rgba(245,240,232,0.95); color: #1a1a1a; border-color: #b0a090; }
+  #page.light .card-brand { color: #7a5c3a; }
+  #page.light .card-name { color: #1a1a1a; }
+  #page.light .card-price { color: #8a7a6a; }
+  #page.light .card-cat { color: #b8a898; }
+  #page.light .dot { background: #ddd5c8; }
+  #page.light .dot.active { background: #7a5c3a; }
+  #page.light .search-teaser { background: #ede8dc; border-color: #ddd5c8; }
+  #page.light .teaser-eyebrow { color: #7a5c3a; }
+  #page.light .teaser-h2 { color: #1a1a1a; }
+  #page.light .teaser-h2 em { color: #7a5c3a; }
+  #page.light .teaser-sub { color: #7a7060; }
+  #page.light .search-bar { background: #f5f0e8; border-color: #d8d0c4; }
+  #page.light .search-input { color: #8a7a6a; }
+  #page.light .search-sep { background: #d8d0c4; }
+  #page.light .search-upload { color: #9a8a7a; }
+  #page.light .search-submit { background: #1a1a1a; color: #f5f0e8; }
+  #page.light .mode-item { color: #9a8a7a; }
+  #page.light .mode-item.active { color: #7a5c3a; }
+  #page.light .mode-item.active .mode-dot { background: #7a5c3a; }
+  #page.light footer { background: #ede8dc; border-color: #ddd5c8; }
+  #page.light .footer-logo { color: #1a1a1a; }
+  #page.light .footer-note { color: #1a1a1a; }
+  #page.light #themeToggle { background: #e8e0d4; border-color: #c8bfb2; }
+</style>
+</head>
+<body>
+
+<div class="page-label">Landing Page v5</div>
+
+<!-- Sun/Moon toggle button — always fixed top-right -->
+<button id="themeToggle" title="Toggle light / dark mode">🌙</button>
+
+<div id="page">
+
+  <nav>
+    <div class="nav-logo">Interlace</div>
+    <div class="nav-links">
+      <span class="nav-link">Collections</span>
+      <span class="nav-link">About</span>
+      <span class="nav-link">Technology</span>
+      <button class="nav-cta">Search</button>
+    </div>
+  </nav>
+
+  <!-- HERO — no scroll indicator -->
+  <div class="hero">
+    <div class="hero-grid">
+      <div class="hero-grid-col"></div><div class="hero-grid-col"></div>
+      <div class="hero-grid-col"></div><div class="hero-grid-col"></div><div class="hero-grid-col"></div>
+    </div>
+    <div class="hero-img-panel"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">AI-Powered Fashion Search</div>
+      <h1>Discover<br><em>exactly</em><br>what you<br>want.</h1>
+      <p class="hero-sub">Multimodal search that understands fashion. Describe it, photograph it, or just feel it. Interlace finds the perfect match.</p>
+      <div class="hero-actions">
+        <button class="btn-primary">Explore Search</button>
+        <span class="btn-ghost">Learn more</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARQUEE — white text -->
+  <div class="marquee-bar">
+    <div class="marquee-track">
+      <span class="marquee-item"><span class="marquee-dot"></span>Visual Search</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Text + Image Hybrid</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>FashionCLIP</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>FAISS Index</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Multilingual</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Outfit Recommendations</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>BM25 Hybrid Ranking</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>NLU Intent Parsing</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Visual Search</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Text + Image Hybrid</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>FashionCLIP</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>FAISS Index</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Multilingual</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Outfit Recommendations</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>BM25 Hybrid Ranking</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>NLU Intent Parsing</span>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <div class="feat-num">01</div>
+      <div class="feat-title">Visual Search</div>
+      <div class="feat-desc">Upload any image and find visually similar items using FashionCLIP embeddings trained on fashion data.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-num">02</div>
+      <div class="feat-title">Text Intelligence</div>
+      <div class="feat-desc">Natural language queries with NLU parsing. Extracts color, gender, occasion, and price range automatically.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-num">03</div>
+      <div class="feat-title">Hybrid Ranking</div>
+      <div class="feat-desc">CLIP semantic scores fused with BM25 lexical recall for the best precision and coverage across all queries.</div>
+    </div>
+    <div class="feature">
+      <div class="feat-num">04</div>
+      <div class="feat-title">Outfit Discovery</div>
+      <div class="feat-desc">Complementary item suggestions to find pieces that complete your look, powered by semantic similarity.</div>
+    </div>
+  </div>
+
+  <!-- CAROUSEL -->
+  <div class="carousel-section">
+    <div class="carousel-header">
+      <div class="carousel-title">Featured Pieces</div>
+      <div class="carousel-controls">
+        <span class="carousel-link">View all</span>
+        <button class="carousel-btn" id="prevBtn">&#8592;</button>
+        <button class="carousel-btn" id="nextBtn">&#8594;</button>
+      </div>
+    </div>
+    <div class="carousel-viewport">
+      <div class="carousel-track" id="track">
+        <div class="product-card">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">Miss Selfridge</div><div class="card-name">Rib Knit Frill Hem Funnel Dress in Black</div><div class="card-foot"><span class="card-price">£32.99</span><span class="card-cat">Dresses</span></div></div>
+        </div>
+        <div class="product-card">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">Urban Revivo</div><div class="card-name">Square Neck Mini Dress in Floral Print</div><div class="card-foot"><span class="card-price">£44.00</span><span class="card-cat">Dresses</span></div></div>
+        </div>
+        <div class="product-card">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">ASOS Design</div><div class="card-name">Satin Midi Dress with Cowl Neck and Backless Detail in Chocolate</div><div class="card-foot"><span class="card-price">£55.00</span><span class="card-cat">Dresses</span></div></div>
+        </div>
+        <div class="product-card">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">ASOS Design</div><div class="card-name">Cotton Shirred Maxi Smock Dress in Deep Green</div><div class="card-foot"><span class="card-price">£44.00</span><span class="card-cat">Dresses</span></div></div>
+        </div>
+        <div class="product-card">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">&amp; Other Stories</div><div class="card-name">Tailored Wide Leg Trousers in Camel</div><div class="card-foot"><span class="card-price">£69.00</span><span class="card-cat">Trousers</span></div></div>
+        </div>
+        <div class="product-card">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">COS</div><div class="card-name">Relaxed Linen Blazer in Stone</div><div class="card-foot"><span class="card-price">£115.00</span><span class="card-cat">Jackets</span></div></div>
+        </div>
+        <!-- 4 clones for seamless loop -->
+        <div class="product-card clone">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">Miss Selfridge</div><div class="card-name">Rib Knit Frill Hem Funnel Dress in Black</div><div class="card-foot"><span class="card-price">£32.99</span><span class="card-cat">Dresses</span></div></div>
+        </div>
+        <div class="product-card clone">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">Urban Revivo</div><div class="card-name">Square Neck Mini Dress in Floral Print</div><div class="card-foot"><span class="card-price">£44.00</span><span class="card-cat">Dresses</span></div></div>
+        </div>
+        <div class="product-card clone">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">ASOS Design</div><div class="card-name">Satin Midi Dress with Cowl Neck and Backless Detail in Chocolate</div><div class="card-foot"><span class="card-price">£55.00</span><span class="card-cat">Dresses</span></div></div>
+        </div>
+        <div class="product-card clone">
+          <div class="card-img"><span class="card-img-label">Product Image</span><div class="card-overlay"><span class="card-quick">Quick View</span></div></div>
+          <div class="card-body"><div class="card-brand">ASOS Design</div><div class="card-name">Cotton Shirred Maxi Smock Dress in Deep Green</div><div class="card-foot"><span class="card-price">£44.00</span><span class="card-cat">Dresses</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-dots">
+      <button class="dot active" onclick="goTo(0)"></button>
+      <button class="dot" onclick="goTo(1)"></button>
+      <button class="dot" onclick="goTo(2)"></button>
+    </div>
+  </div>
+
+  <!-- SEARCH TEASER -->
+  <div class="search-teaser">
+    <div class="teaser-eyebrow">The Search Engine</div>
+    <h2 class="teaser-h2">Find it with<br><em>words, images,</em><br>or both.</h2>
+    <p class="teaser-sub">Powered by FashionCLIP, FAISS, and BM25. Multimodal fashion retrieval at scale.</p>
+    <div class="search-bar">
+      <span class="search-input">Try "red floral summer dress"...</span>
+      <div class="search-sep"></div>
+      <span class="search-upload">&#128206; Upload</span>
+      <button class="search-submit">Search</button>
+    </div>
+    <div class="search-modes">
+      <span class="mode-item active"><span class="mode-dot"></span>Text</span>
+      <span class="mode-item"><span class="mode-dot"></span>Image Upload</span>
+      <span class="mode-item"><span class="mode-dot"></span>Multimodal</span>
+    </div>
+  </div>
+
+  <!-- FOOTER — white text -->
+  <footer>
+    <div class="footer-logo">Interlace</div>
+    <div class="footer-note">FashionCLIP · FAISS · BM25 · Built at UC Berkeley</div>
+  </footer>
+
+</div>
+
+<script>
+  const toggle = document.getElementById('themeToggle');
+  const page = document.getElementById('page');
+  let isDark = true;
+
+  toggle.addEventListener('click', () => {
+    isDark = !isDark;
+    page.classList.toggle('light', !isDark);
+    toggle.textContent = isDark ? '🌙' : '☀️';
+  });
+
+  // Carousel
+  const track = document.getElementById('track');
+  const dotsEl = document.querySelectorAll('.dot');
+  const TOTAL_REAL = 6, VISIBLE = 4, GAP = 20;
+  let current = 0, isTransitioning = false;
+
+  function cardWidth() { return track.querySelector('.product-card').offsetWidth + GAP; }
+
+  function updateDots(idx) {
+    const d = Math.min(Math.floor(idx / 2), 2);
+    dotsEl.forEach((el, i) => el.classList.toggle('active', i === d));
+  }
+
+  function goTo(idx, animate = true) {
+    if (!animate) track.classList.add('no-transition');
+    else track.classList.remove('no-transition');
+    track.style.transform = `translateX(-${idx * cardWidth()}px)`;
+    current = idx;
+    updateDots(idx);
+    if (!animate) { track.getBoundingClientRect(); track.classList.remove('no-transition'); }
+  }
+
+  function advance() {
+    if (isTransitioning) return;
+    const next = current + 1;
+    if (next > TOTAL_REAL - VISIBLE) {
+      isTransitioning = true;
+      goTo(next, true);
+      track.addEventListener('transitionend', function h() {
+        track.removeEventListener('transitionend', h);
+        goTo(0, false);
+        isTransitioning = false;
+      });
+    } else { goTo(next, true); }
+  }
+
+  function retreat() {
+    if (isTransitioning) return;
+    if (current === 0) {
+      isTransitioning = true;
+      const max = TOTAL_REAL - VISIBLE;
+      goTo(max + 1, false);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        goTo(max, true);
+        track.addEventListener('transitionend', function h() {
+          track.removeEventListener('transitionend', h);
+          isTransitioning = false;
+        });
+      }));
+    } else { goTo(current - 1, true); }
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', advance);
+  document.getElementById('prevBtn').addEventListener('click', retreat);
+
+  let autoTimer = setInterval(advance, 3500);
+  ['prevBtn', 'nextBtn'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => {
+      clearInterval(autoTimer); autoTimer = setInterval(advance, 3500);
+    });
+  });
+</script>
+</body>
+</html>
