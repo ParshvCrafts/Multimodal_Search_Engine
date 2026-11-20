@@ -1,4 +1,5 @@
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -26,16 +27,28 @@ for _noisy in (
     logging.getLogger(_noisy).setLevel(logging.ERROR)
 
 
+def _load_engine(app: FastAPI) -> None:
+    """Load data, indexes and model. Runs in a background thread so the server
+    answers /health ("loading") during the multi-minute cold start."""
+    try:
+        config = SearchConfig.from_settings(settings)
+        engine = ASOSSearchEngine(config)
+        engine.load_data()
+        engine.build_index()
+        app.state.engine = engine
+        logger.info(f"Engine ready with {len(engine.metadata):,} products")
+    except Exception as exc:
+        logger.exception("Engine failed to load")
+        app.state.engine_error = f"{type(exc).__name__}: {exc}"
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load engine at startup, clean up on shutdown."""
+    """Start engine loading in the background; requests get 503 until ready."""
     logger.info("Starting ASOS Search Engine...")
-    config = SearchConfig.from_settings(settings)
-    engine = ASOSSearchEngine(config)
-    engine.load_data()
-    engine.build_index()
-    app.state.engine = engine
-    logger.info(f"Engine ready with {len(engine.metadata):,} products")
+    app.state.engine = None
+    app.state.engine_error = None
+    threading.Thread(target=_load_engine, args=(app,), daemon=True, name="engine-loader").start()
     yield
     logger.info("Shutting down ASOS Search Engine.")
 
@@ -50,7 +63,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
-    allow_credentials=True,
+    # No cookies or auth are used; credentials + "*" would let any site read responses with them.
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )

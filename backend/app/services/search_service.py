@@ -1,8 +1,10 @@
+import ast
 import base64
 import io
 import logging
 from typing import Optional
 
+import numpy as np
 import pandas as pd
 from PIL import Image
 
@@ -40,134 +42,82 @@ def decode_image(
         raise InvalidQueryError(f"Could not decode image: {exc}") from exc
 
 
-def _row_to_search_item(row: pd.Series) -> SearchResultItem:
-    """Convert a single DataFrame row to a SearchResultItem Pydantic model.
+def _as_str(value) -> str:
+    """str() that maps missing values (None/NaN) to "" instead of "nan"."""
+    if value is None:
+        return ""
+    try:
+        if pd.isna(value):
+            return ""
+    except (TypeError, ValueError):  # list-like values
+        pass
+    return str(value)
 
-    Handles numpy scalar types and gracefully falls back when optional
-    columns are absent.
-    """
-    # Score: prefer hybrid_score → rrf_score → score → 0
-    for score_col in ("hybrid_score", "rrf_score", "score"):
-        raw_score = row.get(score_col)
-        if raw_score is not None:
-            try:
-                score = float(raw_score)
-                break
-            except (TypeError, ValueError):
-                continue
-    else:
-        score = 0.0
 
-    # style_tags: ensure it is always a plain Python list of strings
-    raw_tags = row.get("style_tags", [])
-    if isinstance(raw_tags, list):
-        style_tags = [str(t) for t in raw_tags]
-    elif isinstance(raw_tags, str) and raw_tags:
-        # Could be a JSON-serialised list stored as a string
+def _as_str_list(value) -> list[str]:
+    """Normalise a list column (real list, or a stringified list from CSV) to list[str]."""
+    if isinstance(value, (list, tuple)):
+        return [str(v) for v in value]
+    if isinstance(value, str) and value:
         try:
-            import ast
-            parsed = ast.literal_eval(raw_tags)
-            style_tags = [str(t) for t in parsed] if isinstance(parsed, list) else [raw_tags]
-        except Exception:
-            style_tags = [raw_tags]
-    else:
-        style_tags = []
+            parsed = ast.literal_eval(value)
+        except (ValueError, SyntaxError):
+            return [value]
+        return [str(v) for v in parsed] if isinstance(parsed, (list, tuple)) else [value]
+    return []
 
+
+def _score(row: pd.Series) -> float:
+    """Prefer hybrid_score, then rrf_score, then score; skip missing/NaN."""
+    for col in ("hybrid_score", "rrf_score", "score"):
+        raw = row.get(col)
+        try:
+            val = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if not np.isnan(val):
+            return val
+    return 0.0
+
+
+def _row_to_search_item(row: pd.Series) -> SearchResultItem:
+    """Convert a single DataFrame row to a SearchResultItem."""
     return SearchResultItem(
         sku=str(row["sku"]),
-        name=str(row["name"]),
-        brand=str(row["brand"]),
+        name=_as_str(row["name"]),
+        brand=_as_str(row["brand"]),
         price=float(row["price"]),
-        color=str(row.get("color_clean", "")),
-        color_family=str(row.get("color_family", "")),
-        category=str(row.get("category", "")),
-        gender=str(row.get("gender", "")),
-        image_url=str(row.get("primary_image_url", "")),
-        url=str(row.get("url", "")),
-        score=score,
-        style_tags=style_tags,
+        color=_as_str(row.get("color_clean")),
+        color_family=_as_str(row.get("color_family")),
+        category=_as_str(row.get("category")),
+        gender=_as_str(row.get("gender")),
+        image_url=_as_str(row.get("primary_image_url")),
+        url=_as_str(row.get("url")),
+        score=_score(row),
+        style_tags=_as_str_list(row.get("style_tags")),
         in_stock=bool(row.get("any_in_stock", True)),
     )
 
 
 def _row_to_product_detail(detail: dict) -> ProductDetail:
-    """Convert a product detail dict (from engine.get_product_detail) to a
-    ProductDetail Pydantic model.
-
-    Coerces numpy/pandas scalars and handles image_urls being a list or not.
-    """
-    # image_urls
-    raw_image_urls = detail.get("image_urls", [])
-    if isinstance(raw_image_urls, list):
-        image_urls = [str(u) for u in raw_image_urls]
-    elif isinstance(raw_image_urls, str) and raw_image_urls:
-        try:
-            import ast
-            parsed = ast.literal_eval(raw_image_urls)
-            image_urls = [str(u) for u in parsed] if isinstance(parsed, list) else [raw_image_urls]
-        except Exception:
-            image_urls = [raw_image_urls]
-    else:
-        image_urls = []
-
-    # sizes_available — always a list of strings
-    raw_sizes = detail.get("sizes_available", [])
-    if isinstance(raw_sizes, list):
-        sizes_available = [str(s) for s in raw_sizes]
-    elif isinstance(raw_sizes, str) and raw_sizes:
-        try:
-            import ast
-            parsed = ast.literal_eval(raw_sizes)
-            sizes_available = [str(s) for s in parsed] if isinstance(parsed, list) else [raw_sizes]
-        except Exception:
-            sizes_available = [raw_sizes]
-    else:
-        sizes_available = []
-
-    # style_tags
-    raw_tags = detail.get("style_tags", [])
-    if isinstance(raw_tags, list):
-        style_tags = [str(t) for t in raw_tags]
-    elif isinstance(raw_tags, str) and raw_tags:
-        try:
-            import ast
-            parsed = ast.literal_eval(raw_tags)
-            style_tags = [str(t) for t in parsed] if isinstance(parsed, list) else [raw_tags]
-        except Exception:
-            style_tags = [raw_tags]
-    else:
-        style_tags = []
-
-    # materials
-    raw_materials = detail.get("materials", [])
-    if isinstance(raw_materials, list):
-        materials = [str(m) for m in raw_materials]
-    elif isinstance(raw_materials, str) and raw_materials:
-        try:
-            import ast
-            parsed = ast.literal_eval(raw_materials)
-            materials = [str(m) for m in parsed] if isinstance(parsed, list) else [raw_materials]
-        except Exception:
-            materials = [raw_materials]
-    else:
-        materials = []
-
+    """Convert a product detail dict (from engine.get_product_detail) to ProductDetail."""
     return ProductDetail(
         sku=str(detail["sku"]),
-        name=str(detail.get("name", "")),
-        brand=str(detail.get("brand", "")),
+        name=_as_str(detail.get("name")),
+        brand=_as_str(detail.get("brand")),
         price=float(detail.get("price", 0.0)),
-        color=str(detail.get("color_clean", "")),
-        color_family=str(detail.get("color_family", "")),
-        category=str(detail.get("category", "")),
-        gender=str(detail.get("gender", "")),
-        image_url=str(detail.get("primary_image_url", "")),
-        url=str(detail.get("url", "")),
-        image_urls=image_urls,
-        style_tags=style_tags,
-        materials=materials,
-        sizes_available=sizes_available,
-        product_details=str(detail.get("product_details", "")),
+        color=_as_str(detail.get("color_clean")),
+        color_family=_as_str(detail.get("color_family")),
+        category=_as_str(detail.get("category")),
+        gender=_as_str(detail.get("gender")),
+        image_url=_as_str(detail.get("primary_image_url")),
+        url=_as_str(detail.get("url")),
+        image_urls=_as_str_list(detail.get("image_urls")),
+        style_tags=_as_str_list(detail.get("style_tags")),
+        materials=_as_str_list(detail.get("materials")),
+        sizes_available=_as_str_list(detail.get("sizes_available")),
+        sizes_out_of_stock=_as_str_list(detail.get("sizes_out_of_stock")),
+        product_details=_as_str(detail.get("product_details")),
         in_stock=bool(detail.get("any_in_stock", True)),
     )
 
@@ -188,6 +138,7 @@ def search(engine: ASOSSearchEngine, request: SearchRequest) -> SearchResponse:
         top_n=request.top_n,
         text_weight=request.text_weight,
         sort_by=request.sort_by,
+        filters=request.filters.model_dump(exclude_none=True) if request.filters else None,
     )
 
     items = [_row_to_search_item(row) for _, row in results_df.iterrows()]
@@ -272,12 +223,17 @@ def get_similar(
         similar_items.append(
             SimilarProductItem(
                 sku=str(row["sku"]),
-                name=str(row.get("name", "")),
-                brand=str(row.get("brand", "")),
+                name=_as_str(row.get("name")),
+                brand=_as_str(row.get("brand")),
                 price=float(row.get("price", 0.0)),
-                color=str(row.get("color_clean", "")),
-                category=str(row.get("category", "")),
-                image_url=str(row.get("primary_image_url", "")),
+                color=_as_str(row.get("color_clean")),
+                color_family=_as_str(row.get("color_family")),
+                category=_as_str(row.get("category")),
+                gender=_as_str(row.get("gender")),
+                image_url=_as_str(row.get("primary_image_url")),
+                url=_as_str(row.get("url")),
+                style_tags=_as_str_list(row.get("style_tags")),
+                in_stock=bool(row.get("any_in_stock", True)),
                 similarity_score=float(row.get("similarity_score", 0.0)),
             )
         )
@@ -311,12 +267,12 @@ def get_outfit(
             category_items.append(
                 OutfitItem(
                     sku=str(row["sku"]),
-                    name=str(row.get("name", "")),
-                    brand=str(row.get("brand", "")),
+                    name=_as_str(row.get("name")),
+                    brand=_as_str(row.get("brand")),
                     price=float(row.get("price", 0.0)),
-                    color_family=str(row.get("color_family", "")),
-                    category=str(row.get("category", "")),
-                    image_url=str(row.get("primary_image_url", "")),
+                    color_family=_as_str(row.get("color_family")),
+                    category=_as_str(row.get("category")),
+                    image_url=_as_str(row.get("primary_image_url")),
                     outfit_score=float(row.get("outfit_score", 0.0)),
                 )
             )

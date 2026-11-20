@@ -1,6 +1,7 @@
 import logging
+import re
 from collections import Counter
-from typing import Dict, List, Optional
+from typing import Dict, FrozenSet, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -17,6 +18,23 @@ __all__ = [
     "hybrid_rerank",
     "generate_suggestions",
 ]
+
+
+def _size_tokens(size: str) -> set:
+    return set(re.findall(r'[a-z0-9]+', str(size).lower()))
+
+
+def size_matches(want: str, available) -> bool:
+    """True if any available size contains all tokens of `want`.
+
+    Catalog sizes look like "UK 8", "S - UK 8", "XS - UK 4-6", so "8" matches
+    "UK 8" and "S - UK 8-10" but not "UK 18"; "S" matches "S - UK 8" but not
+    "XS - UK 6".
+    """
+    want_tokens = _size_tokens(want)
+    if not want_tokens or not isinstance(available, list):
+        return False
+    return any(want_tokens <= _size_tokens(s) for s in available)
 
 
 def apply_filters(candidates: pd.DataFrame, parsed: ParsedQuery) -> pd.DataFrame:
@@ -36,13 +54,8 @@ def apply_filters(candidates: pd.DataFrame, parsed: ParsedQuery) -> pd.DataFrame
 
     # ── Size filtering (v3.3) ──
     if parsed.size_filter and 'sizes_available' in df.columns:
-        size_val = parsed.size_filter.lower().strip()
-        df = df[df['sizes_available'].apply(
-            lambda sizes: any(
-                size_val == str(s).lower().strip()
-                for s in (sizes if isinstance(sizes, list) else [])
-            ) if isinstance(sizes, list) else False
-        )]
+        size_val = parsed.size_filter
+        df = df[df['sizes_available'].apply(lambda sizes: size_matches(size_val, sizes))]
 
     # ── Material filtering (v3.3) ──
     if parsed.material_filter and 'materials' in df.columns:
@@ -85,9 +98,14 @@ def apply_filters(candidates: pd.DataFrame, parsed: ParsedQuery) -> pd.DataFrame
 
 
 def relax_and_retry(candidates: pd.DataFrame, parsed: ParsedQuery,
-                    min_results: int = 10) -> pd.DataFrame:
+                    min_results: int = 10,
+                    locked: FrozenSet[str] = frozenset()) -> pd.DataFrame:
     """
     Smart progressive filter relaxation.
+
+    `locked` names ParsedQuery attributes the user chose explicitly (UI
+    filters); those are never relaxed, so an empty result stays empty instead
+    of silently showing items that break the user's filter.
 
     Key improvement: instead of dropping price_max entirely (which shows
     £200 items for "under £10"), we progressively expand the budget in
@@ -108,7 +126,7 @@ def relax_and_retry(candidates: pd.DataFrame, parsed: ParsedQuery,
     # Phase 0: Try relaxing size and material first (least important constraints)
     # Try each independently before committing
     for attr in ('size_filter', 'material_filter'):
-        if getattr(relaxed, attr) is not None:
+        if attr not in locked and getattr(relaxed, attr) is not None:
             saved = getattr(relaxed, attr)
             setattr(relaxed, attr, None)
             result = apply_filters(candidates, relaxed)
@@ -135,6 +153,8 @@ def relax_and_retry(candidates: pd.DataFrame, parsed: ParsedQuery,
         ('color_filter', None), ('gender_filter', None), ('in_stock_only', False),
     ]
     for attr, val in non_price_relaxations:
+        if attr in locked:
+            continue
         if getattr(relaxed, attr) is not None and getattr(relaxed, attr) != val:
             setattr(relaxed, attr, val)
             result = apply_filters(candidates, relaxed)
@@ -145,7 +165,7 @@ def relax_and_retry(candidates: pd.DataFrame, parsed: ParsedQuery,
                 return result
 
     # Phase 2: Progressive price expansion (keep category if possible)
-    if parsed.price_max is not None:
+    if parsed.price_max is not None and 'price_max' not in locked:
         original_max = parsed.price_max
         expansion_factors = [1.5, 2.0, 3.0, 5.0, 10.0]
         for factor in expansion_factors:
@@ -169,7 +189,7 @@ def relax_and_retry(candidates: pd.DataFrame, parsed: ParsedQuery,
             logger.info(f"Dropped price_max entirely -> {len(result)} results")
             return result
 
-    if parsed.price_min is not None:
+    if parsed.price_min is not None and 'price_min' not in locked:
         relaxed.price_min = None
         result = apply_filters(candidates, relaxed)
         if len(result) > len(best_so_far):
@@ -179,7 +199,7 @@ def relax_and_retry(candidates: pd.DataFrame, parsed: ParsedQuery,
             return result
 
     # Phase 3: Drop category as last resort
-    if relaxed.category_filter is not None:
+    if relaxed.category_filter is not None and 'category_filter' not in locked:
         relaxed.category_filter = None
         result = apply_filters(candidates, relaxed)
         if len(result) > len(best_so_far):
@@ -193,6 +213,10 @@ def relax_and_retry(candidates: pd.DataFrame, parsed: ParsedQuery,
         logger.info(f"Returning best available: {len(best_so_far)} results (wanted {min_results})")
         return best_so_far
 
+    if locked:
+        # Some constraints are the user's explicit choice: never return items
+        # that violate them, even if that means no results.
+        return apply_filters(candidates, relaxed)
     logger.warning("All filters relaxed. Returning unfiltered results.")
     return candidates
 

@@ -16,6 +16,7 @@ class ProductDetail(BaseModel):
     style_tags: list[str] = []
     materials: list[str] = []
     sizes_available: list[str] = []
+    sizes_out_of_stock: list[str] = []
     product_details: str = ""
     in_stock: bool = True
 
@@ -42,8 +43,13 @@ class SimilarProductItem(BaseModel):
     brand: str
     price: float
     color: str
+    color_family: str = ""
     category: str
+    gender: str = ""
     image_url: str
+    url: str = ""
+    style_tags: list[str] = []
+    in_stock: bool = True
     similarity_score: float
 
 

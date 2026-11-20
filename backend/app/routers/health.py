@@ -14,7 +14,8 @@ class HealthResponse(BaseModel):
 def health_check(request: Request) -> HealthResponse:
     engine = getattr(request.app.state, "engine", None)
     if engine is None or not engine._is_ready:
-        return HealthResponse(status="loading", products=0, engine_ready=False)
+        status = "error" if getattr(request.app.state, "engine_error", None) else "loading"
+        return HealthResponse(status=status, products=0, engine_ready=False)
     return HealthResponse(
         status="ok",
         products=len(engine.metadata),
@@ -26,5 +27,6 @@ def health_check(request: Request) -> HealthResponse:
 def audit(request: Request) -> dict:
     engine = getattr(request.app.state, "engine", None)
     if engine is None:
-        return {"status": "engine_not_loaded"}
+        error = getattr(request.app.state, "engine_error", None)
+        return {"status": "error", "error": error} if error else {"status": "engine_not_loaded"}
     return engine.audit()

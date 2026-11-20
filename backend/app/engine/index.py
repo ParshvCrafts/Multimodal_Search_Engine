@@ -83,8 +83,8 @@ class DualFAISSIndex:
         image_weight: Optional[float] = None,
         text_weight: Optional[float] = None,
     ) -> Tuple[List[int], List[float]]:
-        iw = image_weight or self.config.image_index_weight
-        tw = text_weight or self.config.text_index_weight
+        iw = self.config.image_index_weight if image_weight is None else image_weight
+        tw = self.config.text_index_weight if text_weight is None else text_weight
         rrf_k = self.config.rrf_k
 
         broad_k = min(top_k * 3, self.image_index.ntotal)

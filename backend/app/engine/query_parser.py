@@ -66,6 +66,8 @@ class QueryParser:
         'leather jacket': 'Coats & Jackets', 'denim jacket': 'Coats & Jackets',
         'bomber jacket': 'Coats & Jackets',
         'jacket': 'Coats & Jackets', 'coat': 'Coats & Jackets',
+        'jackets': 'Coats & Jackets', 'coats': 'Coats & Jackets',
+        'coats & jackets': 'Coats & Jackets',
         'blazer': 'Coats & Jackets', 'parka': 'Coats & Jackets',
 
         't-shirt': 'Tops', 'tee': 'Tops',
@@ -77,6 +79,8 @@ class QueryParser:
         'sweater': 'Knitwear', 'pullover': 'Knitwear', 'knitwear': 'Knitwear',
 
         'hoodie': 'Hoodies & Sweatshirts', 'sweatshirt': 'Hoodies & Sweatshirts',
+        'hoodies': 'Hoodies & Sweatshirts', 'sweatshirts': 'Hoodies & Sweatshirts',
+        'hoodies & sweatshirts': 'Hoodies & Sweatshirts',
 
         'jeans': 'Jeans',
         'trousers': 'Trousers', 'pants': 'Trousers',
@@ -84,7 +88,7 @@ class QueryParser:
 
         'shorts': 'Shorts',
 
-        'skirt': 'Skirts', 'midi skirt': 'Skirts', 'mini skirt': 'Skirts',
+        'skirt': 'Skirts', 'skirts': 'Skirts', 'midi skirt': 'Skirts', 'mini skirt': 'Skirts',
 
         'trainers': 'Shoes', 'sneakers': 'Shoes',
         'boots': 'Shoes', 'heels': 'Shoes',
@@ -94,22 +98,32 @@ class QueryParser:
 
         'bag': 'Bags', 'handbag': 'Bags',
         'tote': 'Bags', 'backpack': 'Bags',
-        'clutch': 'Bags', 'crossbody': 'Bags',
+        'clutch': 'Bags', 'crossbody': 'Bags', 'bags': 'Bags',
 
         'watch': 'Accessories', 'sunglasses': 'Accessories',
         'hat': 'Accessories', 'cap': 'Accessories',
-        'scarf': 'Accessories', 'belt': 'Accessories',
-        'jewellery': 'Accessories', 'jewelry': 'Accessories',
-        'necklace': 'Accessories', 'bracelet': 'Accessories',
-        'earrings': 'Accessories', 'ring': 'Accessories',
+        'scarf': 'Accessories', 'belt': 'Accessories', 'accessories': 'Accessories',
+        # The catalog keeps jewellery as its own category.
+        'jewellery': 'Jewellery', 'jewelry': 'Jewellery',
+        'necklace': 'Jewellery', 'bracelet': 'Jewellery',
+        'earrings': 'Jewellery', 'ring': 'Jewellery',
 
         'swimsuit': 'Swimwear', 'bikini': 'Swimwear', 'swim': 'Swimwear',
+        'swimwear': 'Swimwear',
         'suit': 'Suits & Tailoring', 'waistcoat': 'Suits & Tailoring',
+        'suits': 'Suits & Tailoring', 'tailoring': 'Suits & Tailoring',
+        'suits & tailoring': 'Suits & Tailoring',
         'jumpsuit': 'Jumpsuits & Playsuits', 'playsuit': 'Jumpsuits & Playsuits',
+        'jumpsuits': 'Jumpsuits & Playsuits', 'playsuits': 'Jumpsuits & Playsuits',
+        'jumpsuits & playsuits': 'Jumpsuits & Playsuits',
         'romper': 'Jumpsuits & Playsuits',
-        'lingerie': 'Underwear & Socks', 'bra': 'Underwear & Socks',
-        'briefs': 'Underwear & Socks', 'boxers': 'Underwear & Socks',
-        'socks': 'Underwear & Socks',
+        # Catalog category is "Underwear & Loungewear" (no "Underwear & Socks").
+        'lingerie': 'Underwear & Loungewear', 'bra': 'Underwear & Loungewear',
+        'briefs': 'Underwear & Loungewear', 'boxers': 'Underwear & Loungewear',
+        'socks': 'Underwear & Loungewear', 'loungewear': 'Underwear & Loungewear',
+        'pyjamas': 'Underwear & Loungewear', 'underwear': 'Underwear & Loungewear',
+        'underwear & loungewear': 'Underwear & Loungewear',
+        'activewear': 'Activewear', 'sportswear': 'Activewear', 'gym': 'Activewear',
     }
 
     # ── FIX: COLOR_MAP now outputs LOWERCASE to match actual data values ──
@@ -141,9 +155,11 @@ class QueryParser:
     GENDER_TRIGGERS = {
         "men's": "Men", "mens": "Men", "male": "Men", "for men": "Men",
         "for him": "Men", "boys": "Men", "masculine": "Men",
+        "men": "Men", "man": "Men",
         "women's": "Women", "womens": "Women", "female": "Women",
         "for women": "Women", "for her": "Women", "girls": "Women",
         "ladies": "Women", "feminine": "Women",
+        "women": "Women", "woman": "Women",
         "unisex": "Unisex",
     }
 
@@ -234,10 +250,13 @@ class QueryParser:
 
         # Gender
         gender = None
-        for trigger, gen in self.GENDER_TRIGGERS.items():
-            if trigger in q:
+        # Longest trigger first, whole words only: a plain substring test
+        # matched "mens" inside "womens" and returned Men.
+        for trigger, gen in sorted(self.GENDER_TRIGGERS.items(), key=lambda x: -len(x[0])):
+            pattern = r"(?<![\w'])" + re.escape(trigger) + r"(?![\w'])"
+            if re.search(pattern, q):
                 gender = gen
-                vibe = vibe.replace(trigger, '')
+                vibe = re.sub(pattern, '', vibe)
                 break
 
         # Style tags

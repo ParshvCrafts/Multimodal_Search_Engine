@@ -175,6 +175,11 @@ class ASOSSearchEngine:
                 self.dual_index.load(str(img_idx_path), str(txt_idx_path))
                 self._fit_bm25()
                 self._fit_spell_corrector()
+                # Load the model now: otherwise the first search after a cold
+                # start blocks for minutes downloading it (and concurrent first
+                # requests each start their own download).
+                if self.encoder is None:
+                    self.encoder = FashionCLIPEncoder(self.config)
                 self._is_ready = True
 
                 n_zero_img = int(np.sum(np.all(self.image_embeddings == 0, axis=1)))
@@ -276,6 +281,7 @@ class ASOSSearchEngine:
         top_n: Optional[int] = None,
         text_weight: float = 0.5,
         sort_by: str = 'relevance',
+        filters: Optional[Dict] = None,
     ) -> pd.DataFrame:
         if not self._is_ready:
             raise EngineNotReadyError("Engine not ready. Call build_index() first.")
@@ -311,6 +317,7 @@ class ASOSSearchEngine:
         parsed.was_translated = was_translated
         parsed.was_spell_corrected = was_spell_corrected
         parsed.spell_correction_suggestion = spell_suggestion
+        locked = self._apply_explicit_filters(parsed, filters or {})
 
         logger.info(
             f"Query: \"{query}\" -> "
@@ -331,10 +338,15 @@ class ASOSSearchEngine:
         else:
             query_vec = self.encoder.encode_query_text(parsed.vibe_text)
 
-        # Dual-index retrieval with RRF
-        candidate_indices, rrf_scores = self.dual_index.search_fused(
-            query_vec[0], top_k=self.config.retrieval_top_k,
-        )
+        # Retrieval with RRF over the image-proxy and text embeddings.
+        if locked:
+            # Explicit UI filters: filter the whole catalog first, then rank that
+            # subset, so strict filters are not starved by a 300-item ANN pool.
+            candidate_indices, rrf_scores = self._filtered_retrieval(query_vec[0], parsed, locked)
+        else:
+            candidate_indices, rrf_scores = self.dual_index.search_fused(
+                query_vec[0], top_k=self.config.retrieval_top_k,
+            )
 
         if not candidate_indices:
             logger.warning("No candidates from FAISS.")
@@ -348,7 +360,7 @@ class ASOSSearchEngine:
         filtered = reranker.apply_filters(candidates, parsed)
         if len(filtered) == 0:
             logger.warning("Zero results after filtering. Relaxing constraints...")
-            filtered = reranker.relax_and_retry(candidates, parsed, min_results=top_n)
+            filtered = reranker.relax_and_retry(candidates, parsed, min_results=top_n, locked=locked)
 
         # Hybrid re-ranking
         ranked = reranker.hybrid_rerank(filtered, parsed, self.config, self.bm25)
@@ -403,6 +415,49 @@ class ASOSSearchEngine:
         )
         return results
 
+    # SearchFilters field -> ParsedQuery attribute
+    _FILTER_FIELDS = {
+        'gender': 'gender_filter', 'category': 'category_filter',
+        'color': 'color_filter', 'size': 'size_filter',
+        'price_min': 'price_min', 'price_max': 'price_max',
+    }
+
+    def _apply_explicit_filters(self, parsed: ParsedQuery, filters: Dict) -> frozenset:
+        """Override parsed intent with UI filters; return the attrs to lock."""
+        locked = set()
+        for key, attr in self._FILTER_FIELDS.items():
+            value = filters.get(key)
+            if value is None:
+                continue
+            if key == 'color':
+                value = str(value).lower()
+            setattr(parsed, attr, value)
+            locked.add(attr)
+        return frozenset(locked)
+
+    def _filtered_retrieval(self, query_vec: np.ndarray, parsed: ParsedQuery,
+                            locked: frozenset) -> tuple:
+        """Exact RRF retrieval restricted to products passing the locked filters."""
+        only_locked = ParsedQuery(raw_query=parsed.raw_query, vibe_text=parsed.vibe_text)
+        for attr in locked:
+            setattr(only_locked, attr, getattr(parsed, attr))
+        allowed = reranker.apply_filters(self.metadata, only_locked).index.to_numpy()
+        if len(allowed) == 0:
+            return [], []
+
+        def ranks(emb: np.ndarray) -> np.ndarray:
+            sims = emb[allowed] @ query_vec
+            order = np.argsort(-sims)
+            r = np.empty(len(order), dtype=np.int64)
+            r[order] = np.arange(1, len(order) + 1)
+            return r
+
+        k = self.config.rrf_k
+        scores = (self.config.image_index_weight / (k + ranks(self.image_embeddings))
+                  + self.config.text_index_weight / (k + ranks(self.text_embeddings)))
+        top = np.argsort(-scores)[:self.config.retrieval_top_k]
+        return allowed[top].tolist(), scores[top].tolist()
+
     def search_similar(self, sku, top_n: int = 10) -> pd.DataFrame:
         """Find visually similar products to a given SKU."""
         if not self._is_ready:
@@ -419,7 +474,8 @@ class ASOSSearchEngine:
 
         dists, ids = self.dual_index.search_image_index(query_vec, top_n + 1)
         ids, dists = ids[0], dists[0]
-        mask = ids != idx
+        # FAISS pads with -1 when fewer neighbours exist; iloc[-1] would be the last product.
+        mask = (ids != idx) & (ids >= 0)
         ids, dists = ids[mask][:top_n], dists[mask][:top_n]
 
         results = self.metadata.iloc[ids].copy()
@@ -428,6 +484,8 @@ class ASOSSearchEngine:
 
     def search_by_image(self, image: Image.Image, top_n: int = 20) -> pd.DataFrame:
         """Search using an uploaded image only (no text query)."""
+        if not self._is_ready:
+            raise EngineNotReadyError("Engine not ready.")
         if self.encoder is None:
             self.encoder = FashionCLIPEncoder(self.config)
         img_emb = self.encoder.encode_images([image])
@@ -435,7 +493,9 @@ class ASOSSearchEngine:
             img_emb[0], top_n, image_weight=0.8, text_weight=0.2,
         )
         results = self.metadata.iloc[indices].copy()
-        results['score'] = scores
+        # Raw RRF scores are ~1/61; scale to 0-1 (best match = 1) like text search.
+        top = max(scores) if scores else 0.0
+        results['score'] = [s / top for s in scores] if top > 0 else scores
         results.index = range(1, len(results) + 1)
         results.index.name = 'rank'
         return results
@@ -596,7 +656,7 @@ class ASOSSearchEngine:
     # ── Audit ──
 
     def audit(self) -> Dict:
-        """Print diagnostic report of engine state."""
+        """Return (and log) a diagnostic report of engine state."""
         report = {"status": "ready" if self._is_ready else "not_ready"}
         if self.metadata is not None:
             n = len(self.metadata)
@@ -627,10 +687,5 @@ class ASOSSearchEngine:
         report["spell_correction_enabled"] = self.config.enable_spell_correction
         report["spell_corrector_vocab_size"] = len(self.spell_corrector.word_freq) if self.spell_corrector._ready else 0
 
-        print("\n" + "=" * 55)
-        print("  ENGINE AUDIT")
-        print("=" * 55)
-        for k, v in report.items():
-            print(f"  {k:30s}  {v}")
-        print("=" * 55)
+        logger.info("Engine audit: %s", report)
         return report
