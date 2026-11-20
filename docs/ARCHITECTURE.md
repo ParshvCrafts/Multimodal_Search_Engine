@@ -39,16 +39,16 @@ docs/               this documentation; docs/archive/ = history (skipped by sear
 ## API (prefix `/api/v1`)
 | Method | Path | Request | Response | Frontend caller |
 |---|---|---|---|---|
-| GET | `/health` | none | `{status, products, engine_ready}` | none |
+| GET | `/health` | none | `{status: loading/ok/error, products, engine_ready}` | none |
 | GET | `/audit` | none | data-quality audit | none |
-| POST | `/search` | `{query, top_n, sort_by, text_weight?, image_b64?}` | `SearchResponse` | `api.ts searchProducts` |
+| POST | `/search` | `{query, top_n, sort_by, text_weight?, image_b64?, filters?}` | `SearchResponse` | `api.ts searchProducts` |
 | POST | `/search/image` | multipart `file`, query `top_n` | `SearchResponse` | `api.ts searchByImage` |
 | GET | `/search/similar/{sku}` | query `top_n` | `SimilarResponse` | `api.ts getSimilar` |
 | POST | `/search/evaluate` | eval spec | metrics | none (unauthenticated) |
 | GET | `/products/{sku}` | none | `ProductDetail` | `api.ts getProduct` |
 | GET | `/products/{sku}/outfit` | query `n_per_category` | `OutfitResponse` | `api.ts getOutfit` |
 
-Errors (`main.py`): EngineNotReady 503, SKUNotFound 404, InvalidQuery 422, other 500. `sort_by` accepts `relevance|price_asc|price_desc|name_asc|name_desc`; the UI only offers the first three.
+Errors (`main.py`): EngineNotReady 503, SKUNotFound 404, InvalidQuery and validation 422, upload over 10 MB 413, other 500. `filters` = `{gender, category, color, size, price_min, price_max}`, applied exactly (D-21, D-22). `sort_by` accepts `relevance|price_asc|price_desc|name_asc|name_desc`; the UI sorts client-side instead. Engine loads in a background thread (D-24).
 
 ### Response shapes
 - `SearchResponse`: `results[] {sku, name, brand, price, color, color_family, category, gender, image_url, url, score, style_tags, in_stock}`, `query_info {original_query, processed_query, detected_language, was_translated, parsed_category, parsed_color, parsed_price_range, sort_by, suggested_searches, ...}`, `total`.
@@ -62,15 +62,15 @@ Errors (`main.py`): EngineNotReady 503, SKUNotFound 404, InvalidQuery 422, other
 3. FashionCLIP text encoding, 5 prompt templates averaged + L2-normalized (`encoder.py`).
 4. Dual FAISS retrieval (~300 candidates), image-proxy index 55% + text index 45% fused by RRF (k=60) (`index.py`). Both indexes are built from text embeddings with different templates; no product photos are embedded.
 5. BM25 lexical retrieval (custom `SimpleBM25`, `bm25.py`).
-6. Metadata filters with progressive relaxation when fewer than 10 results (`reranker.py`).
+6. Metadata filters; if none match, progressive relaxation of text-parsed constraints only (`reranker.py`). With UI filters, step 4 runs over the filtered catalog instead (D-21).
 7. Hybrid rerank: CLIP 0.55 + style tags 0.25 + BM25 0.15 + in-stock bonus 0.05; price intent switches to price proximity.
 8. Sort + slice to `top_n`.
 
-Image search: image encoded by the FashionCLIP vision encoder, then steps 4-8. Multimodal: `image_b64` with a query, blended by `text_weight` before retrieval (backend only; the UI does not send it, see FEATURES.md F-05).
+Image search: image encoded by the FashionCLIP vision encoder, fused retrieval (image index 0.8 / text 0.2), scores normalised to 0-1; no filters or rerank. Multimodal: `image_b64` with a query, blended by `text_weight` before retrieval.
 
 ## Tech stack (versions as pinned/used)
 - Backend: Python 3.11 (Dockerfile), FastAPI, Pydantic v2 + pydantic-settings, PyTorch, transformers (`patrickjohncyh/fashion-clip`, fallback `openai/clip-vit-base-patch32`), faiss-cpu, Pandas, Uvicorn. `backend/requirements.txt` is unpinned (`>=`). No spaCy/TextBlob/rank-bm25: NLP and BM25 are hand-written.
-- Frontend: Next.js 16.2 App Router (`package.json`; older docs say 15; see `frontend/AGENTS.md`), React 19.2, TypeScript strict, Tailwind v4, GSAP (hero), Framer Motion (installed). Raw `<img>` for ASOS CDN, not `next/image`.
+- Frontend: Next.js 16.4.5 App Router (pinned in `package.json`; older docs say 15; see `frontend/AGENTS.md`), React 19.2, TypeScript strict, Tailwind v4, GSAP (hero), Framer Motion (installed). Raw `<img>` for ASOS CDN, not `next/image`.
 - Design tokens: `frontend/src/app/globals.css`; full rules in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
 
 ## Config (env var names only)

@@ -10,18 +10,16 @@ interface Props {
 
 export default function Gallery({ imageUrls, imageUrl, score, productName }: Props) {
   const [activeThumb, setActiveThumb] = useState(0)
-  // Build display array: primary first, then extras, padded to 4
-  const allUrls = (() => {
-    const base = imageUrl
-      ? [imageUrl, ...imageUrls.filter(u => u && u !== imageUrl)]
-      : [...imageUrls]
-    while (base.length < 4) base.push('')
-    return base.slice(0, 4)
-  })()
-  const thumbs = allUrls
+  const [failed, setFailed] = useState<Set<string>>(new Set())
+  const thumbs = (imageUrl
+    ? [imageUrl, ...imageUrls.filter(u => u && u !== imageUrl)]
+    : imageUrls.filter(Boolean)
+  ).slice(0, 4)
+  const markFailed = (url: string) => setFailed(prev => new Set(prev).add(url))
+  const activeUrl = thumbs[activeThumb]
 
   return (
-    <div style={{ padding: '40px 40px 40px 56px', background: 'var(--bg-primary)' }}>
+    <div className="page-gutter" style={{ padding: '40px 40px 40px 56px', background: 'var(--bg-primary)' }}>
       {/* Main image: 86% width, 3/4 aspect ratio */}
       <div style={{
         width: '86%',
@@ -34,10 +32,11 @@ export default function Gallery({ imageUrls, imageUrl, score, productName }: Pro
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-        {thumbs[activeThumb] ? (
+        {activeUrl && !failed.has(activeUrl) ? (
           <img
-            src={thumbs[activeThumb]}
+            src={activeUrl}
             alt={productName}
+            onError={() => markFailed(activeUrl)}
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
         ) : (
@@ -58,37 +57,41 @@ export default function Gallery({ imageUrls, imageUrl, score, productName }: Pro
         )}
       </div>
 
-      {/* 4 thumbnails */}
-      <div style={{ display: 'flex', gap: '10px', marginTop: '14px' }}>
-        {thumbs.map((url, i) => (
-          <div
-            key={i}
-            onClick={() => setActiveThumb(i)}
-            style={{
-              width: '92px',
-              aspectRatio: '3/4',
-              background: 'var(--bg-card)',
-              border: `1px solid ${activeThumb === i ? 'var(--accent)' : '#1e1e1e'}`,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'border-color 0.2s',
-              flexShrink: 0,
-              overflow: 'hidden',
-            }}
-          >
-            {url ? (
-              <img src={url} alt={`${productName} view ${i + 1}`}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-            ) : null}
-          </div>
-        ))}
-      </div>
-
-      <div style={{ marginTop: '12px', fontSize: '11px', color: '#2e2e2e', letterSpacing: '0.1em', display: 'flex', alignItems: 'center', gap: '7px' }}>
-        <span style={{ fontSize: '13px' }}>+</span> Hover to zoom
-      </div>
+      {/* Thumbnails (real images only) */}
+      {thumbs.length > 1 && (
+        <div style={{ display: 'flex', gap: '10px', marginTop: '14px' }}>
+          {thumbs.map((url, i) => (
+            <button
+              type="button"
+              key={url}
+              aria-label={`Show image ${i + 1}`}
+              aria-pressed={activeThumb === i}
+              onClick={() => setActiveThumb(i)}
+              style={{
+                // Shrinks on narrow screens instead of overflowing the page.
+                width: '92px',
+                minWidth: 0,
+                flex: '0 1 92px',
+                aspectRatio: '3/4',
+                background: 'var(--bg-card)',
+                border: `1px solid ${activeThumb === i ? 'var(--accent)' : 'var(--border-hard)'}`,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'border-color 0.2s',
+                overflow: 'hidden',
+                padding: 0,
+              }}
+            >
+              {!failed.has(url) && (
+                <img src={url} alt="" onError={() => markFailed(url)}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

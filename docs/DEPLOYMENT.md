@@ -18,6 +18,8 @@ Health response while loading: `{"status":"loading","products":0,"engine_ready":
 - Both Vercel projects: last production deploy READY from `main` @ `c1fee57`; both bundles reference the `hf.space` API (live mode).
 - Branches: `main` = source of truth (GitHub). `hf-clean` = orphan deploy branch (no shared history with `main`), identical to `hf/main`; its `backend/` matched `main` as of 2026-11-20 except docstring comments. Old attempt `hf-deploy` was deleted; recoverable via tag `hf-deploy-final`.
 - `.gitattributes` (LFS rules) belongs on `hf-clean` only; it is ignored on `main` so the tracked raw binaries there do not show as modified.
+- Order: when the frontend depends on a new API field (e.g. `filters`), deploy the backend first; an old backend silently ignores unknown fields.
+- Security (2026-11-20): the local `.env` `HF_TOKEN` matches the prefix of a token an April plan said was exposed and must be revoked. Rotate it at https://huggingface.co/settings/tokens and update the Space secret.
 
 ---
 

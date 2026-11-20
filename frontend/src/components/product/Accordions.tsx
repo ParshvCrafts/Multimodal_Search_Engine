@@ -11,25 +11,25 @@ export default function Accordions({ product }: Props) {
     {
       id: 'details',
       title: 'Product Details',
-      content: product.description ?? 'Premium quality construction with attention to detail.',
+      content: product.description || 'Premium quality construction with attention to detail.',
       type: 'text' as const,
     },
     {
       id: 'care',
       title: 'Materials and Care',
-      content: product.care_instructions ?? ['Machine wash cold', 'Do not tumble dry', 'Cool iron if needed', 'Do not bleach'],
+      content: (product.care_instructions?.length ? product.care_instructions : null) || ['Machine wash cold', 'Do not tumble dry', 'Cool iron if needed', 'Do not bleach'],
       type: 'list' as const,
     },
     {
       id: 'sizing',
       title: 'Sizing and Fit',
-      content: product.sizing_info ?? 'True to size. We recommend ordering your usual size.',
+      content: product.sizing_info || 'True to size. We recommend ordering your usual size.',
       type: 'text' as const,
     },
     {
       id: 'delivery',
       title: 'Delivery and Returns',
-      content: product.delivery_info ?? 'Free standard delivery on orders over £35. Free returns within 28 days.',
+      content: product.delivery_info || 'Free standard delivery on orders over £35. Free returns within 28 days.',
       type: 'text' as const,
     },
   ]
@@ -39,6 +39,10 @@ export default function Accordions({ product }: Props) {
       {sections.map(({ id, title, content, type }) => (
         <div key={id} style={{ borderTop: '1px solid var(--border-hard)' }}>
           <button
+            type="button"
+            id={`acc-btn-${id}`}
+            aria-expanded={openId === id}
+            aria-controls={`acc-panel-${id}`}
             onClick={() => setOpenId(openId === id ? null : id)}
             style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -57,11 +61,17 @@ export default function Accordions({ product }: Props) {
               +
             </span>
           </button>
-          <div style={{
-            overflow: 'hidden',
-            maxHeight: openId === id ? '300px' : 0,
-            transition: 'max-height 0.35s ease',
-          }}>
+          <div
+            id={`acc-panel-${id}`}
+            role="region"
+            aria-labelledby={`acc-btn-${id}`}
+            style={{
+              display: 'grid',
+              gridTemplateRows: openId === id ? '1fr' : '0fr',
+              transition: 'grid-template-rows 0.35s ease',
+            }}
+          >
+            <div style={{ overflow: 'hidden', minHeight: 0 }}>
             <div style={{ paddingBottom: '18px', fontSize: '13px', color: '#888', lineHeight: 1.7, letterSpacing: '0.02em' }}>
               {type === 'list' && Array.isArray(content) ? (
                 <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -75,6 +85,7 @@ export default function Accordions({ product }: Props) {
               ) : (
                 <p>{content as string}</p>
               )}
+            </div>
             </div>
           </div>
         </div>

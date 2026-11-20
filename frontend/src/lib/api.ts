@@ -1,12 +1,31 @@
-import { SearchResponse, SearchResultItem, ProductDetail, OutfitResponse, OutfitItem, SortOption } from './types'
+import { SearchResponse, SearchResultItem, ProductDetail, OutfitResponse, OutfitItem, SortOption, SearchFilters } from './types'
 import { MOCK_PRODUCTS, MOCK_PRODUCT_DETAIL, MOCK_OUTFIT_ITEMS, MOCK_RELATED } from './mock-data'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL
 
-function useMock() { return !BASE }
+function mockEnabled() { return !BASE }
 
 export function isMockMode() {
-  return useMock()
+  return mockEnabled()
+}
+
+/** Turn a failed response into a message a visitor can act on. */
+async function fail(res: Response, what: string): Promise<never> {
+  if (res.status === 503) {
+    throw new Error('The search engine is waking up (free hosting sleeps when idle). Try again in a minute.')
+  }
+  let detail = ''
+  try { detail = (await res.json())?.detail ?? '' } catch { /* non-JSON body */ }
+  throw new Error(`${what} failed (${res.status})${typeof detail === 'string' && detail ? `: ${detail}` : ''}`)
+}
+
+/** fetch() that reports a sleeping/unreachable backend clearly instead of "Failed to fetch". */
+async function request(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init)
+  } catch {
+    throw new Error('Cannot reach the search engine. It may be waking up; try again in a minute.')
+  }
 }
 
 const EMPTY_QUERY_INFO = {
@@ -24,8 +43,9 @@ export async function searchProducts(params: {
   imageB64?: string
   topN: number
   sortBy: SortOption
+  filters?: SearchFilters
 }): Promise<SearchResponse> {
-  if (useMock()) {
+  if (mockEnabled()) {
     await new Promise(r => setTimeout(r, 400))
     const count = Math.min(params.topN, MOCK_PRODUCTS.length)
     return {
@@ -47,12 +67,13 @@ export async function searchProducts(params: {
     sort_by: params.sortBy,
   }
   if (params.imageB64) body.image_b64 = params.imageB64
-  const res = await fetch(`${BASE}/api/v1/search`, {
+  if (params.filters && Object.keys(params.filters).length) body.filters = params.filters
+  const res = await request(`${BASE}/api/v1/search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  if (!res.ok) throw new Error(`Search failed: ${res.status}`)
+  if (!res.ok) return fail(res, 'Search')
   return res.json()
 }
 
@@ -64,7 +85,9 @@ export async function searchProducts(params: {
 async function convertToJpeg(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const img = new Image()
+    const objectUrl = URL.createObjectURL(file)
     img.onload = () => {
+      URL.revokeObjectURL(objectUrl)
       const canvas = document.createElement('canvas')
       canvas.width = img.naturalWidth
       canvas.height = img.naturalHeight
@@ -77,13 +100,27 @@ async function convertToJpeg(file: File): Promise<Blob> {
         0.92,
       )
     }
-    img.onerror = () => reject(new Error('Could not load image for conversion'))
-    img.src = URL.createObjectURL(file)
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl)
+      reject(new Error('Could not read that image. Try a JPEG or PNG.'))
+    }
+    img.src = objectUrl
   })
 }
 
+/** JPEG-encode an image file as base64 (no data-URI prefix) for multimodal search. */
+export async function fileToJpegBase64(file: File): Promise<string> {
+  const blob = await convertToJpeg(file)
+  const buf = new Uint8Array(await blob.arrayBuffer())
+  let binary = ''
+  for (let i = 0; i < buf.length; i += 0x8000) {
+    binary += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  }
+  return btoa(binary)
+}
+
 export async function searchByImage(file: File, topN: number): Promise<SearchResponse> {
-  if (useMock()) {
+  if (mockEnabled()) {
     await new Promise(r => setTimeout(r, 500))
     return {
       results: MOCK_PRODUCTS.slice(0, Math.min(topN, MOCK_PRODUCTS.length)),
@@ -95,18 +132,20 @@ export async function searchByImage(file: File, topN: number): Promise<SearchRes
   const jpegBlob = await convertToJpeg(file)
   const form = new FormData()
   form.append('file', jpegBlob, 'upload.jpg')
-  const res = await fetch(`${BASE}/api/v1/search/image?top_n=${topN}`, { method: 'POST', body: form })
-  if (!res.ok) throw new Error(`Image search failed: ${res.status}`)
+  const res = await request(`${BASE}/api/v1/search/image?top_n=${topN}`, { method: 'POST', body: form })
+  if (!res.ok) return fail(res, 'Image search')
   return res.json()
 }
 
-export async function getProduct(sku: string): Promise<ProductDetail> {
-  if (useMock()) {
+/** Returns null for an unknown SKU (404) so the page can render notFound(). */
+export async function getProduct(sku: string): Promise<ProductDetail | null> {
+  if (mockEnabled()) {
     await new Promise(r => setTimeout(r, 200))
     return { ...MOCK_PRODUCT_DETAIL, sku }
   }
-  const res = await fetch(`${BASE}/api/v1/products/${sku}`)
-  if (!res.ok) throw new Error(`Product not found: ${sku}`)
+  const res = await request(`${BASE}/api/v1/products/${encodeURIComponent(sku)}`)
+  if (res.status === 404) return null
+  if (!res.ok) return fail(res, 'Product')
   const raw = await res.json()
   // Backend returns sizes_available, no available_colors array
   return {
@@ -118,7 +157,7 @@ export async function getProduct(sku: string): Promise<ProductDetail> {
     description: raw.product_details ?? undefined,
     product_details: raw.product_details ?? undefined,
     available_sizes: raw.sizes_available ?? [],
-    unavailable_sizes: [],
+    unavailable_sizes: raw.sizes_out_of_stock ?? [],
     available_colors: raw.color
       ? [{ name: raw.color, hex: '' }]
       : [],
@@ -126,7 +165,7 @@ export async function getProduct(sku: string): Promise<ProductDetail> {
 }
 
 export async function getOutfit(sku: string): Promise<OutfitResponse> {
-  if (useMock()) {
+  if (mockEnabled()) {
     await new Promise(r => setTimeout(r, 300))
     return {
       items: MOCK_OUTFIT_ITEMS.map(p => ({
@@ -136,8 +175,8 @@ export async function getOutfit(sku: string): Promise<OutfitResponse> {
       })),
     }
   }
-  const res = await fetch(`${BASE}/api/v1/products/${sku}/outfit`)
-  if (!res.ok) throw new Error(`Outfit failed: ${sku}`)
+  const res = await request(`${BASE}/api/v1/products/${encodeURIComponent(sku)}/outfit`)
+  if (!res.ok) return fail(res, 'Outfit')
   const raw = await res.json()
   // Backend returns { source, outfit: { [category]: OutfitItem[] } }
   // Flatten to a single list
@@ -148,7 +187,7 @@ export async function getOutfit(sku: string): Promise<OutfitResponse> {
 }
 
 export async function getSimilar(sku: string, topN = 5): Promise<SearchResponse> {
-  if (useMock()) {
+  if (mockEnabled()) {
     await new Promise(r => setTimeout(r, 350))
     return {
       results: MOCK_RELATED,
@@ -156,27 +195,29 @@ export async function getSimilar(sku: string, topN = 5): Promise<SearchResponse>
       total: MOCK_RELATED.length,
     }
   }
-  const res = await fetch(`${BASE}/api/v1/search/similar/${sku}?top_n=${topN}`)
-  if (!res.ok) throw new Error(`Similar failed: ${sku}`)
+  const res = await request(`${BASE}/api/v1/search/similar/${encodeURIComponent(sku)}?top_n=${topN}`)
+  if (!res.ok) return fail(res, 'Similar items')
   const raw = await res.json()
-  // Backend returns SimilarResponse { source, results: SimilarProductItem[], total }
-  // SimilarProductItem has similarity_score, not score
+  // Backend returns SimilarResponse { source, results: SimilarProductItem[], total };
+  // items carry similarity_score instead of score.
   const results: SearchResultItem[] = raw.results.map((item: {
-    sku: string; name: string; brand: string; price: number;
-    color: string; category: string; image_url: string; similarity_score: number;
+    sku: string; name: string; brand: string; price: number; color: string;
+    color_family?: string; category: string; gender?: string; image_url: string;
+    url?: string; style_tags?: string[]; in_stock?: boolean; similarity_score: number;
   }) => ({
     sku: item.sku,
     name: item.name,
     brand: item.brand,
     price: item.price,
     color: item.color,
-    color_family: '',
+    color_family: item.color_family ?? '',
     category: item.category,
-    gender: '',
+    gender: item.gender ?? '',
     image_url: item.image_url,
+    url: item.url,
     score: item.similarity_score,
-    style_tags: [],
-    in_stock: true,
+    style_tags: item.style_tags ?? [],
+    in_stock: item.in_stock ?? true,
   }))
   return { results, query_info: { ...EMPTY_QUERY_INFO }, total: raw.total }
 }

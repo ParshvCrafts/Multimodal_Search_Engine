@@ -13,7 +13,7 @@
 | Read old plans, specs, progress logs, mockups | `docs/archive/` (ledger: [archive/README.md](archive/README.md)) |
 
 ## Where to resume
-Open items, highest value first: F-06 mock fallback bug in live mode, F-05 multimodal not sent from UI, F-22 one real-engine smoke test, F-20 browser check of image search, F-21 mobile polish. Owner decisions pending: duplicate Vercel project (F-12).
+Open items: F-20 browser check of image-only upload, F-23 page transitions, F-24 wishlist idea, F-30 future ideas (a labeled evaluation set is the highest-value next step). Owner action pending: rotate the HuggingFace token (see DEPLOYMENT.md).
 
 ## Maintenance checklist (when finishing work)
 - Feature status changed? Update its `## F-NN` section with evidence and date. New feature or owner idea? Add a section (ideas go under F-30).

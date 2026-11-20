@@ -7,10 +7,11 @@ Docs hub: `docs/INDEX.md`. Status of any feature: `docs/FEATURES.md` (grep `^## 
 ## Commands (run backend from repo root)
 - Backend tests: `py -3.11 -m pytest backend/tests -q` (default `python` on this machine lacks torch/numpy)
 - Backend dev: `py -3.11 -m uvicorn backend.app.main:app --reload --port 8000`
-- Frontend: `cd frontend && npm run dev`; gate before push: `npx tsc --noEmit` (Vercel build fails otherwise)
+- Real-engine smoke test (needs data + model, ~1 min): `ASOS_SMOKE=1 py -3.11 -m pytest backend/tests/test_smoke_real_engine.py -q`
+- Frontend: `cd frontend && npm run dev`; gates before push: `npm run lint && npm run typecheck && npm run build` (CI runs the same)
 
 ## Rules
-- `main` pushes redeploy Vercel. Backend deploys go through the `hf-clean` orphan branch only (`docs/DEPLOYMENT.md`); never push `main` to the `hf` remote.
+- `main` pushes redeploy Vercel. Backend deploys go through the `hf-clean` orphan branch only (`docs/DEPLOYMENT.md`); never push `main` to the `hf` remote. Deploy the backend before a frontend that depends on new API fields.
 - Runtime data `asos_clean.csv` and `asos_engine/` stay at repo root (paths in `backend/app/config.py`).
 - `docs/archive/` is history, hidden from search by `.ignore`; do not treat it as current.
 - After changing behavior, update the matching `docs/FEATURES.md` section (status + evidence + date).

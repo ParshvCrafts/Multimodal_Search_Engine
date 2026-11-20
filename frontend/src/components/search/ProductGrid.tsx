@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import ProductCard from './ProductCard'
 import type { SearchResultItem } from '@/lib/types'
 
@@ -13,19 +13,30 @@ const PAGE_SIZE = 20
 
 export default function ProductGrid({ products, total, view }: Props) {
   const [pageIndex, setPageIndex] = useState(0)
+  const topRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { setPageIndex(0) }, [products])
+  const goToPage = (i: number) => {
+    setPageIndex(i)
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  // New results start at page 1 (adjust state during render, not in an effect).
+  const [shownProducts, setShownProducts] = useState(products)
+  if (shownProducts !== products) {
+    setShownProducts(products)
+    setPageIndex(0)
+  }
 
   const pageCount = Math.ceil(products.length / PAGE_SIZE)
   const safePage = Math.min(pageIndex, Math.max(0, pageCount - 1))
   const pageProducts = products.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE)
   const showPagination = products.length > PAGE_SIZE
 
-  const colCount = pageProducts.length <= 2 ? 2 : pageProducts.length <= 3 ? 3 : 5
-  const gridCols = view === 'list' ? '1fr' : `repeat(${colCount}, 1fr)`
+  const colCount = Math.max(2, Math.min(5, pageProducts.length))
+  const gridCols = view === 'list' ? '1fr' : `repeat(${colCount}, minmax(0, 1fr))`
 
   return (
-    <div style={{ padding: '28px 56px 80px', background: 'var(--bg-primary)' }}>
+    <div ref={topRef} className="product-grid-wrap page-gutter" style={{ padding: '28px 56px 80px', background: 'var(--bg-primary)', scrollMarginTop: '80px' }}>
       {/* Results meta row */}
       <div style={{
         display: 'flex',
@@ -33,9 +44,9 @@ export default function ProductGrid({ products, total, view }: Props) {
         justifyContent: 'space-between',
         marginBottom: '20px',
         paddingBottom: '18px',
-        borderBottom: '1px solid #141414',
+        borderBottom: '1px solid var(--border-hard)',
       }}>
-        <span style={{ fontSize: '13px', color: '#666', letterSpacing: '0.05em' }}>
+        <span style={{ fontSize: '13px', color: 'var(--text-secondary)', letterSpacing: '0.05em' }}>
           <strong style={{ color: 'var(--text-primary)', fontWeight: 'normal' }}>{total}</strong> results
         </span>
         {showPagination && (
@@ -62,16 +73,19 @@ export default function ProductGrid({ products, total, view }: Props) {
             return (
               <button
                 key={i}
-                onClick={() => setPageIndex(i)}
+                type="button"
+                aria-current={safePage === i ? 'page' : undefined}
+                aria-label={`Results ${start} to ${end}`}
+                onClick={() => goToPage(i)}
                 style={{
                   padding: '8px 18px',
                   fontSize: '11px',
                   letterSpacing: '0.12em',
                   textTransform: 'uppercase',
                   cursor: 'pointer',
-                  background: safePage === i ? 'var(--text-primary)' : '#0f0f0f',
-                  color: safePage === i ? 'var(--bg-primary)' : '#555',
-                  border: `1px solid ${safePage === i ? 'var(--text-primary)' : '#222'}`,
+                  background: safePage === i ? 'var(--text-primary)' : 'var(--bg-card)',
+                  color: safePage === i ? 'var(--bg-primary)' : 'var(--text-dim)',
+                  border: `1px solid ${safePage === i ? 'var(--text-primary)' : 'var(--border-soft)'}`,
                   transition: 'all 0.2s',
                 }}
               >
@@ -88,10 +102,10 @@ export default function ProductGrid({ products, total, view }: Props) {
           <div style={{ fontFamily: "'Georgia', serif", fontSize: '24px', fontWeight: 300, marginBottom: '16px' }}>
             No results found
           </div>
-          <div style={{ fontSize: '14px' }}>Try a different search term or upload an image.</div>
+          <div style={{ fontSize: '14px' }}>Try a different search term, remove a filter, or upload an image.</div>
         </div>
       ) : (
-        <div style={{
+        <div className={view === 'list' ? undefined : 'product-grid'} style={{
           display: 'grid',
           gridTemplateColumns: gridCols,
           gap: view === 'list' ? '0' : '16px',

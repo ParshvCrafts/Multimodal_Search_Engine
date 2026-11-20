@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
-import type { SortOption } from '@/lib/types'
+import type { SearchFilters, SortOption } from '@/lib/types'
 
 interface Props {
   topN: number
@@ -10,39 +10,49 @@ interface Props {
   onSortChange: (s: SortOption) => void
   view: 'grid' | 'list'
   onViewChange: (v: 'grid' | 'list') => void
+  /** Display values keyed by filter label, e.g. { Price: 'Under £25' } */
   activeFilters: Record<string, string>
-  onRemoveFilter: (key: string) => void
   onFilterChange: (key: string, value: string | null) => void
 }
 
+// Values match the catalog (asos_clean.csv): categories with real stock only
+// (the data has no Bags and 3 Shoes); sizes match stored values like "UK 8" / "S - UK 8".
 const FILTER_OPTIONS: Record<string, string[]> = {
   Gender:   ['Women', 'Men'],
   Category: [
-    'Dresses', 'Tops', 'Jeans', 'Trousers', 'Knitwear',
-    'Coats & Jackets', 'Hoodies & Sweatshirts', 'Skirts', 'Shorts',
-    'Shoes', 'Bags', 'Accessories', 'Suits & Tailoring',
-    'Swimwear', 'Jumpsuits & Playsuits',
+    'Dresses', 'Tops', 'Coats & Jackets', 'Knitwear', 'Trousers', 'Jeans',
+    'Skirts', 'Shorts', 'Hoodies & Sweatshirts', 'Activewear',
+    'Underwear & Loungewear', 'Swimwear', 'Jumpsuits & Playsuits',
+    'Suits & Tailoring', 'Accessories', 'Jewellery',
   ],
   Color: [
     'Black', 'White', 'Navy', 'Blue', 'Red', 'Pink', 'Green',
     'Grey', 'Brown', 'Beige', 'Yellow', 'Orange', 'Purple',
     'Burgundy', 'Khaki', 'Multi',
   ],
-  Size:  ['XS', 'S', 'M', 'L', 'XL', 'XXL', '6', '8', '10', '12', '14', '16', '18'],
+  Size:  ['XS', 'S', 'M', 'L', 'XL', '4', '6', '8', '10', '12', '14', '16', '18', '20'],
   Price: ['Under £25', '£25–£50', '£50–£100', 'Over £100'],
 }
 
-const PRICE_QUERY_MAP: Record<string, string> = {
-  'Under £25': 'under 25',
-  '£25–£50':  '25 to 50',
-  '£50–£100': '50 to 100',
-  'Over £100': 'over 100',
+const PRICE_RANGES: Record<string, { price_min?: number; price_max?: number }> = {
+  'Under £25': { price_max: 25 },
+  '£25–£50':   { price_min: 25, price_max: 50 },
+  '£50–£100':  { price_min: 50, price_max: 100 },
+  'Over £100': { price_min: 100 },
 }
 
-export function filterValueToQueryTerm(key: string, value: string): string {
-  if (key === 'Price') return PRICE_QUERY_MAP[value] ?? value
-  return value
+/** Convert the bar's display values into the API's structured filters. */
+export function toSearchFilters(active: Record<string, string>): SearchFilters {
+  const f: SearchFilters = {}
+  if (active.Gender) f.gender = active.Gender as SearchFilters['gender']
+  if (active.Category) f.category = active.Category
+  if (active.Color) f.color = active.Color.toLowerCase()
+  if (active.Size) f.size = active.Size
+  if (active.Price) Object.assign(f, PRICE_RANGES[active.Price])
+  return f
 }
+
+const DROPDOWN_W = 172
 
 const TOP_N_OPTIONS = [5, 10, 20, 25, 50, 75, 100]
 const SORT_OPTIONS: { label: string; value: SortOption }[] = [
@@ -65,15 +75,11 @@ interface DropdownState {
 
 export default function FilterBar({
   topN, onTopNChange, sort, onSortChange, view, onViewChange,
-  activeFilters, onRemoveFilter: _onRemoveFilter, onFilterChange,
+  activeFilters, onFilterChange,
 }: Props) {
   const [dropdown, setDropdown] = useState<DropdownState | null>(null)
-  const [mounted,  setMounted]  = useState(false)
   const barRef      = useRef<HTMLDivElement>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
-
-  // createPortal needs document.body – only available after hydration
-  useEffect(() => { setMounted(true) }, [])
 
   // Close on outside click or any scroll event
   useEffect(() => {
@@ -88,37 +94,40 @@ export default function FilterBar({
       if (dropdownRef.current?.contains(e.target as Node)) return
       close()
     }
+    const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     document.addEventListener('mousedown', handleMouseDown)
+    document.addEventListener('keydown', handleKey)
     window.addEventListener('scroll', handleScroll, { capture: true })
+    window.addEventListener('resize', close)
     return () => {
       document.removeEventListener('mousedown', handleMouseDown)
+      document.removeEventListener('keydown', handleKey)
       window.removeEventListener('scroll', handleScroll, { capture: true })
+      window.removeEventListener('resize', close)
     }
   }, [dropdown])
 
   const toggleFilter = useCallback((label: string, e: React.MouseEvent<HTMLButtonElement>) => {
     if (dropdown?.label === label) { setDropdown(null); return }
     const rect = e.currentTarget.getBoundingClientRect()
-    setDropdown({ label, top: rect.bottom, left: rect.left })
+    // Keep the panel inside the viewport on narrow screens.
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - DROPDOWN_W - 8))
+    setDropdown({ label, top: rect.bottom, left })
   }, [dropdown])
 
   const handleOptionClick = (filterKey: string, option: string) => {
-    const queryTerm = filterValueToQueryTerm(filterKey, option)
-    const isActive  = activeFilters[filterKey] === queryTerm
-    onFilterChange(filterKey, isActive ? null : queryTerm)
+    onFilterChange(filterKey, activeFilters[filterKey] === option ? null : option)
     setDropdown(null)
   }
 
-  const activeDisplayValue = (key: string): string | null => {
-    const qt = activeFilters[key]
-    if (!qt) return null
-    if (key === 'Price') return Object.entries(PRICE_QUERY_MAP).find(([, v]) => v === qt)?.[0] ?? qt
-    return qt
-  }
+  const activeDisplayValue = (key: string): string | null => activeFilters[key] ?? null
 
   // ── Portal dropdown ────────────────────────────────────────────────────────
-  const DropdownPortal = () => {
-    if (!mounted || !dropdown) return null
+  // Called as a function, not rendered as <Component/>: a component defined
+  // inside render remounts on every parent render and lost its scroll position.
+  const renderDropdown = () => {
+    // Only opens after a click, so document.body always exists here.
+    if (!dropdown) return null
     const opts = FILTER_OPTIONS[dropdown.label]
     const visCount = Math.min(opts.length, MAX_VIS)
     const panelH   = visCount * ITEM_H
@@ -127,6 +136,9 @@ export default function FilterBar({
     return createPortal(
       <div
         ref={dropdownRef}
+        id="filter-dropdown"
+        role="listbox"
+        aria-label={`${dropdown.label} options`}
         style={{
           position: 'fixed',
           top:  dropdown.top,
@@ -140,18 +152,20 @@ export default function FilterBar({
           style={{
             background:  'var(--bg-card)',
             border:      '1px solid var(--border-soft)',
-            minWidth:    '172px',
+            minWidth:    `${DROPDOWN_W}px`,
             height:      `${panelH}px`,
             overflowY:   scrollable ? 'auto' : 'hidden',
             boxShadow:   '0 12px 40px rgba(0,0,0,0.55)',
           }}
         >
           {opts.map(option => {
-            const queryTerm  = filterValueToQueryTerm(dropdown.label, option)
-            const isSelected = activeFilters[dropdown.label] === queryTerm
+            const isSelected = activeFilters[dropdown.label] === option
             return (
               <button
                 key={option}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
                 onMouseDown={e => e.stopPropagation()} // don't trigger outside-click handler
                 onClick={() => handleOptionClick(dropdown.label, option)}
                 style={{
@@ -189,7 +203,7 @@ export default function FilterBar({
             position:       'absolute',
             bottom:         0,
             left:           0,
-            width:          '172px',
+            width:          `${DROPDOWN_W}px`,
             height:         '18px',
             background:     'linear-gradient(to bottom, transparent, var(--bg-card))',
             pointerEvents:  'none',
@@ -205,9 +219,10 @@ export default function FilterBar({
     <>
       <div
         ref={barRef}
+        className="filter-bar"
         style={{
           background:   'var(--bg-secondary)',
-          borderBottom: '1px solid #181818',
+          borderBottom: '1px solid var(--border-hard)',
           padding:      '0 56px',
           display:      'flex',
           alignItems:   'center',
@@ -223,6 +238,10 @@ export default function FilterBar({
           return (
             <button
               key={label}
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? 'filter-dropdown' : undefined}
               onClick={e => toggleFilter(label, e)}
               style={{
                 display:       'flex',
@@ -237,7 +256,7 @@ export default function FilterBar({
                 cursor:        'pointer',
                 background:    'transparent',
                 border:        'none',
-                borderRight:   '1px solid #181818',
+                borderRight:   '1px solid var(--border-hard)',
                 whiteSpace:    'nowrap',
                 flexShrink:    0,
                 boxShadow:     isOpen || activeVal ? 'inset 0 -2px 0 var(--accent)' : 'none',
@@ -258,36 +277,6 @@ export default function FilterBar({
           )
         })}
 
-        {/* Active filter chips — commented out: clutters the filter bar and extends its horizontal length.
-             The selected state is already shown via the accent underline on the filter button itself.
-             Re-enable later if a dedicated chip tray area is added below the filter bar.
-        {Object.entries(activeFilters).map(([key, val]) => {
-          const display = activeDisplayValue(key) ?? val
-          return (
-            <div key={key} style={{
-              display:       'flex',
-              alignItems:    'center',
-              gap:           '6px',
-              padding:       '5px 12px',
-              background:    'rgba(201,169,110,0.08)',
-              border:        '1px solid rgba(201,169,110,0.2)',
-              fontSize:      '11px',
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color:         'var(--accent)',
-              whiteSpace:    'nowrap',
-              marginLeft:    '8px',
-              flexShrink:    0,
-            }}>
-              {display}
-              <span
-                onClick={() => onRemoveFilter(key)}
-                style={{ fontSize: '10px', cursor: 'pointer', marginLeft: '2px', opacity: 0.7 }}
-              >✕</span>
-            </div>
-          )
-        })}
-        */}
 
         {/* Right controls */}
         <div style={{ display: 'flex', alignItems: 'center', marginLeft: 'auto', flexShrink: 0 }}>
@@ -297,13 +286,14 @@ export default function FilterBar({
             alignItems:  'center',
             gap:         '10px',
             padding:     '0 20px',
-            borderRight: '1px solid #181818',
+            borderRight: '1px solid var(--border-hard)',
             height:      '54px',
           }}>
-            <span style={{ fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+            <label htmlFor="retrieve-count" style={{ fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
               Retrieve
-            </span>
+            </label>
             <select
+              id="retrieve-count"
               value={topN}
               onChange={e => onTopNChange(Number(e.target.value))}
               style={{
@@ -326,6 +316,8 @@ export default function FilterBar({
           {SORT_OPTIONS.map(({ label, value }) => (
             <button
               key={value}
+              type="button"
+              aria-pressed={sort === value}
               onClick={() => onSortChange(value)}
               style={{
                 padding:       '0 16px',
@@ -337,7 +329,7 @@ export default function FilterBar({
                 cursor:        'pointer',
                 background:    'transparent',
                 border:        'none',
-                borderRight:   '1px solid #181818',
+                borderRight:   '1px solid var(--border-hard)',
                 whiteSpace:    'nowrap',
                 transition:    'color 0.2s',
                 boxShadow:     sort === value ? 'inset 0 -2px 0 var(--accent)' : 'none',
@@ -351,6 +343,9 @@ export default function FilterBar({
           {([{ v: 'grid', icon: '⊞' }, { v: 'list', icon: '≡' }] as const).map(({ v, icon }) => (
             <button
               key={v}
+              type="button"
+              aria-label={v === 'grid' ? 'Grid view' : 'List view'}
+              aria-pressed={view === v}
               onClick={() => onViewChange(v)}
               style={{
                 width:      '44px',
@@ -363,7 +358,7 @@ export default function FilterBar({
                 background: 'transparent',
                 color:      view === v ? 'var(--text-primary)' : 'var(--text-secondary)',
                 fontSize:   '14px',
-                borderLeft: '1px solid #181818',
+                borderLeft: '1px solid var(--border-hard)',
                 transition: 'color 0.2s',
               }}
             >
@@ -374,7 +369,7 @@ export default function FilterBar({
       </div>
 
       {/* Dropdown rendered in a portal — completely outside the filter bar's overflow context */}
-      <DropdownPortal />
+      {renderDropdown()}
     </>
   )
 }

@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer style={{
+    <footer className="page-gutter site-footer" style={{
       padding: '44px 56px',
       background: 'var(--bg-secondary)',
       display: 'flex',

@@ -4,8 +4,9 @@ import ProductInfo from '@/components/product/ProductInfo'
 import Accordions from '@/components/product/Accordions'
 import CompleteTheLook from '@/components/product/CompleteTheLook'
 import Footer from '@/components/layout/Footer'
+import { notFound } from 'next/navigation'
 import { getProduct, getOutfit, getSimilar } from '@/lib/api'
-import { MOCK_OUTFIT_ITEMS, MOCK_RELATED } from '@/lib/mock-data'
+import type { OutfitResponse, SearchResponse } from '@/lib/types'
 
 interface Props {
   params: Promise<{ sku: string }>
@@ -14,28 +15,25 @@ interface Props {
 export default async function ProductDetailPage({ params }: Props) {
   const { sku } = await params
 
+  // The product itself is required (404 / error page if missing). Outfit and
+  // similar items are optional sections: if either call fails, hide that section
+  // instead of failing the whole page. In mock mode api.ts returns demo data.
   const [product, outfit, similar] = await Promise.all([
     getProduct(sku),
-    getOutfit(sku),
-    getSimilar(sku, 5),
+    getOutfit(sku).catch((): OutfitResponse => ({ items: [] })),
+    getSimilar(sku, 5).catch((): SearchResponse | null => null),
   ])
+  if (!product) notFound()
 
-  const outfitItems = outfit.items.length > 0
-    ? outfit.items
-    : MOCK_OUTFIT_ITEMS.map(p => ({
-        sku: p.sku, name: p.name, brand: p.brand,
-        price: p.price, category: p.category, image_url: p.image_url,
-        color_family: '',
-      }))
-
-  const relatedItems = similar.results.length > 0 ? similar.results : MOCK_RELATED
+  const outfitItems = outfit.items
+  const relatedItems = similar?.results ?? []
 
   return (
     <main>
       <Breadcrumb name={product.name} category={product.category} gender={product.gender} />
 
       {/* 58/42 split layout */}
-      <div style={{ display: 'grid', gridTemplateColumns: '58% 42%' }}>
+      <div className="product-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 58fr) minmax(0, 42fr)' }}>
         {/* Left: Gallery */}
         <Gallery
           imageUrls={product.image_urls ?? []}
@@ -47,7 +45,7 @@ export default async function ProductDetailPage({ params }: Props) {
         {/* Right: Info + Accordions */}
         <div>
           <ProductInfo product={product} />
-          <div style={{ padding: '0 56px 40px 40px' }}>
+          <div className="page-gutter" style={{ padding: '0 56px 40px 40px' }}>
             <Accordions product={product} />
           </div>
         </div>

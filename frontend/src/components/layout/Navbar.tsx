@@ -8,7 +8,7 @@ export default function Navbar() {
   const router = useRouter()
 
   return (
-    <nav style={{
+    <nav className="site-nav" style={{
       position: 'fixed', top: 0, left: 0, right: 0, zIndex: 200,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       padding: '0 56px', height: '68px',
@@ -30,9 +30,13 @@ export default function Navbar() {
         Interlace
       </Link>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
-        {['Collections', 'About', 'Technology'].map(label => (
-          <Link key={label} href="/" style={{
+      <div className="nav-links" style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+        {[
+          { label: 'Collections', href: '/search' },
+          { label: 'About', href: '/#about' },
+          { label: 'Technology', href: '/#features' },
+        ].map(({ label, href }) => (
+          <Link key={label} href={href} className="nav-link" style={{
             fontSize: '13px',
             letterSpacing: '0.18em',
             textTransform: 'uppercase',
@@ -45,6 +49,7 @@ export default function Navbar() {
         ))}
 
         <button
+          type="button"
           onClick={() => router.push('/search')}
           style={{
             fontSize: '13px',
@@ -63,7 +68,9 @@ export default function Navbar() {
         </button>
 
         <button
+          type="button"
           onClick={toggle}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           title="Toggle light / dark mode"
           style={{
             width: '36px',

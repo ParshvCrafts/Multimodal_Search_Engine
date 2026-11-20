@@ -23,16 +23,17 @@ const FEATURES = [
 
 export default function Features() {
   return (
-    <div style={{
+    <div id="features" className="features-grid" style={{
       display: 'grid',
-      gridTemplateColumns: 'repeat(4, 1fr)',
+      gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+      scrollMarginTop: '68px',
       background: 'var(--bg-secondary)',
-      borderBottom: '1px solid #181818',
+      borderBottom: '1px solid var(--border-hard)',
     }}>
       {FEATURES.map((f, i) => (
-        <div key={i} style={{
+        <div key={i} className="feature-item" style={{
           padding: '48px 40px',
-          borderRight: i < 3 ? '1px solid #181818' : 'none',
+          borderRight: i < 3 ? '1px solid var(--border-hard)' : 'none',
         }}>
           <div style={{
             fontSize: '11px', letterSpacing: '0.22em',

@@ -10,14 +10,21 @@ export default function Hero() {
   const [imageError, setImageError] = useState(false)
 
   useEffect(() => {
-    import('gsap').then(({ gsap }) => {
-      if (!titleRef.current) return
-      const words = titleRef.current.querySelectorAll('.hero-word')
-      gsap.fromTo(words,
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.2 }
-      )
-    })
+    const showWords = () => {
+      titleRef.current?.querySelectorAll<HTMLElement>('.hero-word').forEach(w => { w.style.opacity = '1' })
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      showWords()
+    } else {
+      import('gsap').then(({ gsap }) => {
+        if (!titleRef.current) return
+        const words = titleRef.current.querySelectorAll('.hero-word')
+        gsap.fromTo(words,
+          { y: 40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.2 }
+        )
+      }).catch(showWords)
+    }
     const img = heroImgRef.current
     if (img) {
       if (img.complete && img.naturalWidth > 0) setImageLoaded(true)
@@ -29,7 +36,7 @@ export default function Hero() {
   const onHeroError = useCallback(() => setImageError(true), [])
 
   return (
-    <div style={{
+    <div id="about" className="hero" style={{
       height: 'calc(92vh - 68px)',
       minHeight: '560px',
       position: 'relative',
@@ -40,7 +47,7 @@ export default function Hero() {
     }}>
 
       {/* Hero image — spans 80% on the right */}
-      <div style={{
+      <div className="hero-image" style={{
         position: 'absolute',
         top: 0, right: 0, bottom: 0,
         width: '75%',
@@ -97,20 +104,6 @@ export default function Hero() {
             }}>
               ✦
             </div>
-            <span style={{
-              fontSize: '11px',
-              letterSpacing: '0.25em',
-              color: '#333',
-              textTransform: 'uppercase',
-              textAlign: 'center',
-              lineHeight: 1.8,
-            }}>
-              Add your brand image<br/>
-              <span style={{ color: '#555', letterSpacing: '0.15em', fontSize: '10px' }}>
-                Place <code style={{ background: '#1a1a1a', padding: '2px 6px', borderRadius: '2px', color: 'var(--accent)' }}>main.png</code> in{' '}
-                <code style={{ background: '#1a1a1a', padding: '2px 6px', borderRadius: '2px', color: 'var(--accent)' }}>frontend/public/</code>
-              </span>
-            </span>
           </div>
         </div>
 
@@ -119,7 +112,7 @@ export default function Hero() {
           position: 'absolute',
           top: 0, bottom: 0, left: 0,
           width: '50%',
-          background: 'linear-gradient(to right, var(--bg-primary) 0%, var(--bg-primary) 12%, rgba(8,8,8,0.65) 28%, rgba(8,8,8,0.4) 60%, transparent 100%)',
+          background: 'linear-gradient(to right, var(--bg-primary) 0%, var(--bg-primary) 12%, color-mix(in srgb, var(--bg-primary) 65%, transparent) 28%, color-mix(in srgb, var(--bg-primary) 40%, transparent) 60%, transparent 100%)',
           pointerEvents: 'none',
           zIndex: 1,
         }} />
@@ -144,7 +137,7 @@ export default function Hero() {
       </div>
 
       {/* Main content — text side */}
-      <div style={{
+      <div className="hero-text" style={{
         position: 'relative',
         zIndex: 3,
         padding: '0 56px 0 clamp(80px, 8vw, 140px)',

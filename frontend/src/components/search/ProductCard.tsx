@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
+import ProductImage from '@/components/common/ProductImage'
 import type { SearchResultItem } from '@/lib/types'
 
 interface Props {
@@ -10,36 +11,7 @@ interface Props {
 }
 
 export default function ProductCard({ product, showScore, view = 'grid' }: Props) {
-  const [saved, setSaved] = useState(false)
   const [hovered, setHovered] = useState(false)
-
-  const heartBtn = (
-    <button
-      onClick={e => {
-        e.preventDefault()
-        e.stopPropagation()
-        setSaved(s => !s)
-      }}
-      style={{
-        width: '30px',
-        height: '30px',
-        borderRadius: '50%',
-        background: 'rgba(8,8,8,0.7)',
-        border: '1px solid rgba(255,255,255,0.1)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        cursor: 'pointer',
-        fontSize: '14px',
-        lineHeight: '1',
-        transition: 'opacity 0.25s',
-        color: saved ? '#e84040' : '#888',
-        flexShrink: 0,
-      }}
-    >
-      {saved ? '♥' : '♡'}
-    </button>
-  )
 
   // ── List layout ─────────────────────────────────────────────────────────────
   if (view === 'list') {
@@ -53,7 +25,7 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
             flexDirection: 'row',
             alignItems: 'stretch',
             background: hovered ? 'var(--bg-card)' : 'transparent',
-            borderBottom: '1px solid #1e1e1e',
+            borderBottom: '1px solid var(--border-hard)',
             cursor: 'pointer',
             transition: 'background 0.2s',
             minHeight: '176px',
@@ -63,21 +35,11 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
           <div style={{
             width: '160px',
             flexShrink: 0,
-            background: '#151515',
+            background: 'var(--bg-secondary)',
             overflow: 'hidden',
             position: 'relative',
           }}>
-            {product.image_url ? (
-              <img
-                src={product.image_url}
-                alt={product.name}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
-            ) : (
-              <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <span style={{ fontSize: '9px', letterSpacing: '0.15em', color: '#222', textTransform: 'uppercase' }}>No Image</span>
-              </div>
-            )}
+            <ProductImage src={product.image_url} alt={product.name} />
           </div>
 
           {/* Info */}
@@ -111,22 +73,22 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
             {/* Attributes row */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px', flexWrap: 'wrap' }}>
               {product.color && (
-                <span style={{ fontSize: '11px', letterSpacing: '0.08em', color: '#b0a898' }}>
+                <span style={{ fontSize: '11px', letterSpacing: '0.08em', color: 'var(--text-secondary)' }}>
                   {product.color}
                 </span>
               )}
               {product.color && product.category && (
-                <span style={{ fontSize: '10px', color: '#555' }}>·</span>
+                <span style={{ fontSize: '10px', color: 'var(--text-dim)' }}>·</span>
               )}
               {product.category && (
-                <span style={{ fontSize: '11px', letterSpacing: '0.08em', color: '#b0a898', textTransform: 'capitalize' }}>
+                <span style={{ fontSize: '11px', letterSpacing: '0.08em', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
                   {product.category}
                 </span>
               )}
               {product.gender && (
                 <>
-                  <span style={{ fontSize: '10px', color: '#555' }}>·</span>
-                  <span style={{ fontSize: '11px', letterSpacing: '0.08em', color: '#b0a898', textTransform: 'capitalize' }}>
+                  <span style={{ fontSize: '10px', color: 'var(--text-dim)' }}>·</span>
+                  <span style={{ fontSize: '11px', letterSpacing: '0.08em', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
                     {product.gender}
                   </span>
                 </>
@@ -141,8 +103,8 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
                     fontSize: '10px',
                     letterSpacing: '0.1em',
                     textTransform: 'uppercase',
-                    color: '#999',
-                    border: '1px solid #2e2e2e',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-soft)',
                     padding: '3px 8px',
                   }}>
                     {tag}
@@ -152,7 +114,7 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
             )}
           </div>
 
-          {/* Right column: price + score + heart */}
+          {/* Right column: price + score */}
           <div style={{
             flexShrink: 0,
             padding: '20px 24px',
@@ -179,12 +141,11 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
                 </span>
               )}
               {!product.in_stock && (
-                <span style={{ fontSize: '9px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#555' }}>
+                <span style={{ fontSize: '9px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
                   Out of stock
                 </span>
               )}
             </div>
-            {heartBtn}
           </div>
         </div>
       </Link>
@@ -203,7 +164,7 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
           cursor: 'pointer',
           display: 'flex',
           flexDirection: 'column',
-          border: `1px solid ${hovered ? '#2a2a2a' : 'transparent'}`,
+          border: `1px solid ${hovered ? 'var(--border-soft)' : 'transparent'}`,
           transform: hovered ? 'translateY(-4px)' : 'translateY(0)',
           transition: 'border-color 0.25s, transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94)',
         }}
@@ -212,7 +173,7 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
         <div style={{
           width: '100%',
           aspectRatio: '3/4',
-          background: '#151515',
+          background: 'var(--bg-secondary)',
           position: 'relative',
           overflow: 'hidden',
           flexShrink: 0,
@@ -220,17 +181,7 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-          {product.image_url ? (
-            <img
-              src={product.image_url}
-              alt={product.name}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
-          ) : (
-            <span style={{ fontSize: '10px', letterSpacing: '0.18em', color: '#222', textTransform: 'uppercase' }}>
-              No Image
-            </span>
-          )}
+          <ProductImage src={product.image_url} alt={product.name} />
 
           {/* Score badge */}
           {showScore && (
@@ -241,7 +192,7 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
               fontSize: '9px',
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
-              background: 'rgba(8,8,8,0.85)',
+              background: 'color-mix(in srgb, var(--bg-primary) 85%, transparent)',
               color: 'var(--accent)',
               padding: '3px 7px',
               border: '1px solid rgba(201,169,110,0.25)',
@@ -251,17 +202,6 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
             </div>
           )}
 
-          {/* Heart button */}
-          <div style={{
-            position: 'absolute',
-            top: '8px',
-            right: '8px',
-            zIndex: 2,
-            opacity: saved || hovered ? 1 : 0,
-            transition: 'opacity 0.25s',
-          }}>
-            {heartBtn}
-          </div>
         </div>
 
         {/* Card body */}
@@ -273,8 +213,8 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
             {product.name}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingBottom: '2px' }}>
-            <span style={{ fontSize: '12px', color: '#888' }}>£{product.price.toFixed(2)}</span>
-            <span style={{ fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#3a3a3a' }}>
+            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>£{product.price.toFixed(2)}</span>
+            <span style={{ fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
               {product.category}
             </span>
           </div>

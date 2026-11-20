@@ -42,7 +42,7 @@ React 19 prohibits script nodes in the component tree, so not `next/script`. Pre
 `overflowX: auto` on the bar clips absolutely positioned children regardless of z-index.
 
 ## D-14 Filters become natural-language query terms
-Filter values are appended to the text query and parsed by the backend `QueryParser`; no structured filter API. Trade-off: filters depend on parser coverage.
+SUPERSEDED by D-21 (2026-11-20): the parser ignored most filter words, so filters silently did nothing.
 
 ## D-15 Carousel: card-by-card CSS transitions, 3x clone loop, 12 curated real products
 No snap-back glitch; `lib/featured-products.ts` chosen for diversity of category/gender/color/price.
@@ -61,3 +61,18 @@ Free-tier Spaces sleep after 48 h; wake 10 min ahead and poll `/health`. CORS st
 
 ## D-20 Documentation layout (2026-11-20)
 `documentation/` and `docs/superpowers/` merged into `docs/` (INDEX, FEATURES, DECISIONS, ARCHITECTURE, DEPLOYMENT, PRD, DESIGN_SYSTEM, PROJECT_WRITEUP); history in `docs/archive/` (hidden from default search via root `.ignore`); notebook + monolith scripts in `research/`. Moves logged in `docs/archive/moves.tsv`.
+
+## D-21 Structured filters, filter-first retrieval (2026-11-20)
+UI filters go to `POST /search` as `filters {gender, category, color, size, price_min, price_max}` and override what the parser reads from text. With filters, the engine filters the whole catalog first and ranks that subset by exact RRF over the stored embeddings (30K x 512 dot products, milliseconds) instead of filtering a 300-item ANN pool, which starved strict filters. Trade-off: one extra code path in `search_engine.py`.
+
+## D-22 UI filters are never relaxed (2026-11-20)
+Relaxation still applies to constraints parsed from free text (D-06), but filters the user picked explicitly are `locked`: no results is shown as no results, never as items that break the filter.
+
+## D-23 Size matching by tokens (2026-11-20)
+Catalog sizes look like "UK 8", "S - UK 8", "XS - UK 4-6". A size matches when all its tokens appear in an available size ("8" matches "S - UK 8-10", not "UK 18"; "S" does not match "XS").
+
+## D-24 Engine loads in a background thread (2026-11-20)
+The server answers immediately during the 3-5 min cold start: `/health` says `loading`, other endpoints 503 (shown in the UI as "waking up"), `error` if loading failed. The FashionCLIP model loads at startup, before ready, instead of on the first search.
+
+## D-25 Client-side sort; ESLint + CI gates (2026-11-20)
+Sorting reorders the retrieved results in the browser (instant, works for image search). `npm run lint` (eslint-config-next, `no-img-element` off per D-11), `npm run typecheck`, backend pytest run in GitHub Actions on every push. Next pinned to 16.4.5 (patched advisories; 16.4.6 skipped as under two weeks old at the time).

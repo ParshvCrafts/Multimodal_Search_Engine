@@ -1,19 +1,19 @@
 'use client'
-import { useState, useCallback, useEffect, Suspense } from 'react'
+import { useState, useEffect, useEffectEvent, useMemo, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import SearchBar from '@/components/search/SearchBar'
-import FilterBar from '@/components/search/FilterBar'
+import FilterBar, { toSearchFilters } from '@/components/search/FilterBar'
 import ProductGrid from '@/components/search/ProductGrid'
 import OutfitStrip from '@/components/search/OutfitStrip'
 import Footer from '@/components/layout/Footer'
-import { isMockMode, searchProducts, searchByImage } from '@/lib/api'
+import { isMockMode, searchProducts, searchByImage, fileToJpegBase64 } from '@/lib/api'
 import { MOCK_PRODUCTS, MOCK_OUTFIT_ITEMS } from '@/lib/mock-data'
 import type { SearchResultItem, SortOption } from '@/lib/types'
 
 // ── Spinner ──────────────────────────────────────────────────────────────────
 function SearchSpinner() {
   return (
-    <div style={{
+    <div role="status" style={{
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -42,14 +42,18 @@ function SearchSpinner() {
   )
 }
 
-// ── Build the effective query from user text + active filters ─────────────────
-// Text query always comes first so the backend parser gives it priority.
-function buildEffectiveQuery(text: string, filters: Record<string, string>): string {
-  const filterTerms = Object.values(filters).filter(Boolean)
-  if (text.trim()) {
-    return filterTerms.length ? `${text.trim()} ${filterTerms.join(' ')}` : text.trim()
-  }
-  return filterTerms.join(' ')
+// Sorting happens here, over the retrieved results, so it is instant and works
+// for every mode (the image endpoint has no sort parameter).
+function sortResults(items: SearchResultItem[], sort: SortOption): SearchResultItem[] {
+  if (sort === 'relevance') return items
+  const dir = sort === 'price_asc' ? 1 : -1
+  return [...items].sort((a, b) => dir * (a.price - b.price))
+}
+
+/** The last search the user submitted; filters and top-N changes re-run it. */
+interface SubmittedSearch {
+  text: string
+  image?: File
 }
 
 // ── Core search page (needs Suspense for useSearchParams) ─────────────────────
@@ -63,80 +67,93 @@ function SearchPageContent() {
   const [loading, setLoading] = useState(false)
   const [topN, setTopN] = useState(20)
   const [sort, setSort] = useState<SortOption>('relevance')
-  // textQuery tracks the last text typed in the search bar (for filter-triggered re-searches)
-  const [textQuery, setTextQuery] = useState(initialQuery)
+  const [submitted, setSubmitted] = useState<SubmittedSearch>({ text: initialQuery })
   const [hasSearched, setHasSearched] = useState(mockMode)
   const [error, setError] = useState<string | null>(null)
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [activeFilters, setActiveFilters] = useState<Record<string, string>>({})
 
-  // ── Search ────────────────────────────────────────────────────────────────
-  const handleSearch = useCallback(async (query: string, imageFile?: File) => {
+  // Only the newest request may update the page; older responses are dropped.
+  const requestId = useRef(0)
+  // Base64 of the submitted image, cached so filter changes don't re-encode it.
+  const imageB64 = useRef<{ file: File; b64: string } | null>(null)
+
+  async function runSearch(search: SubmittedSearch, filters: Record<string, string>, n: number) {
+    const text = search.text.trim()
+    const structured = toSearchFilters(filters)
+    const hasFilters = Object.keys(structured).length > 0
+
+    if (!text && !search.image && !hasFilters) {
+      requestId.current++
+      setLoading(false)
+      setError(null)
+      setHasSearched(false)
+      setResults(mockMode ? MOCK_PRODUCTS : [])
+      setTotal(mockMode ? MOCK_PRODUCTS.length : 0)
+      return
+    }
+
+    const id = ++requestId.current
     setLoading(true)
     setError(null)
     setHasSearched(true)
-    if (query) setTextQuery(query)
     try {
       let res
-      if (imageFile && !query) {
-        res = await searchByImage(imageFile, topN)
-      } else if (query) {
-        res = await searchProducts({ query, topN, sortBy: sort })
+      if (search.image && !text && !hasFilters) {
+        res = await searchByImage(search.image, n)
       } else {
-        setLoading(false)
-        return
+        let b64: string | undefined
+        if (search.image) {
+          if (imageB64.current?.file !== search.image) {
+            imageB64.current = { file: search.image, b64: await fileToJpegBase64(search.image) }
+          }
+          b64 = imageB64.current.b64
+        }
+        // The backend needs some text to embed; with filters only, describe them.
+        const query = text || Object.values(filters).join(' ')
+        res = await searchProducts({ query, imageB64: b64, topN: n, sortBy: 'relevance', filters: structured })
       }
+      if (id !== requestId.current) return
       setResults(res.results)
       setTotal(res.total)
     } catch (err) {
+      if (id !== requestId.current) return
       setResults([])
       setTotal(0)
       setError(err instanceof Error ? err.message : 'Search failed')
     } finally {
-      setLoading(false)
-    }
-  }, [topN, sort])
-
-  // Auto-trigger search when navigating from teaser with ?q=
-  useEffect(() => {
-    if (initialQuery) handleSearch(initialQuery)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // ── TopN change ───────────────────────────────────────────────────────────
-  const handleTopNChange = (n: number) => {
-    setTopN(n)
-    if (hasSearched && !mockMode) {
-      const effective = buildEffectiveQuery(textQuery, activeFilters)
-      if (effective) {
-        setLoading(true)
-        searchProducts({ query: effective, topN: n, sortBy: sort })
-          .then(res => { setResults(res.results); setTotal(res.total); setError(null) })
-          .catch(err => { setError(err instanceof Error ? err.message : 'Search failed') })
-          .finally(() => setLoading(false))
-      }
+      if (id === requestId.current) setLoading(false)
     }
   }
 
-  // ── Filter change — updates state and immediately re-searches ─────────────
-  const handleFilterChange = useCallback((key: string, value: string | null) => {
-    setActiveFilters(prev => {
-      const next = { ...prev }
-      if (value === null) delete next[key]
-      else next[key] = value
-      const effective = buildEffectiveQuery(textQuery, next)
-      if (effective) {
-        // Fire search with the updated filters outside setState
-        setLoading(true)
-        setHasSearched(true)
-        searchProducts({ query: effective, topN, sortBy: sort })
-          .then(res => { setResults(res.results); setTotal(res.total); setError(null) })
-          .catch(err => { setResults([]); setTotal(0); setError(err instanceof Error ? err.message : 'Search failed') })
-          .finally(() => setLoading(false))
-      }
-      return next
-    })
-  }, [textQuery, topN, sort])
+  const handleSearch = (text: string, image?: File) => {
+    const next = { text, image }
+    setSubmitted(next)
+    runSearch(next, activeFilters, topN)
+  }
+
+  const handleTopNChange = (n: number) => {
+    setTopN(n)
+    if (hasSearched && !mockMode) runSearch(submitted, activeFilters, n)
+  }
+
+  const handleFilterChange = (key: string, value: string | null) => {
+    const next = { ...activeFilters }
+    if (value === null) delete next[key]
+    else next[key] = value
+    setActiveFilters(next)
+    runSearch(submitted, next, topN)
+  }
+
+  // Auto-run the search when arriving with ?q= (landing teaser, breadcrumbs, tags).
+  const searchFromUrl = useEffectEvent(() => {
+    if (initialQuery) runSearch({ text: initialQuery }, {}, topN)
+  })
+  // Fetching once on mount from the URL is the intended external sync here.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { searchFromUrl() }, [])
+
+  const sortedResults = useMemo(() => sortResults(results, sort), [results, sort])
 
   return (
     <main>
@@ -149,12 +166,11 @@ function SearchPageContent() {
         view={view}
         onViewChange={setView}
         activeFilters={activeFilters}
-        onRemoveFilter={key => handleFilterChange(key, null)}
         onFilterChange={handleFilterChange}
       />
 
       {error && !loading && (
-        <div style={{
+        <div role="alert" className="page-gutter" style={{
           padding: '20px 56px 0',
           background: 'var(--bg-primary)',
           color: '#c77f7f',
@@ -168,19 +184,19 @@ function SearchPageContent() {
       {loading ? (
         <SearchSpinner />
       ) : hasSearched ? (
-        <ProductGrid products={results} total={total} view={view} />
+        <ProductGrid products={sortedResults} total={total} view={view} />
       ) : (
-        <div style={{
+        <div className="page-gutter" style={{
           padding: '48px 56px 80px',
           background: 'var(--bg-primary)',
           color: 'var(--text-secondary)',
-          borderTop: '1px solid #141414',
+          borderTop: '1px solid var(--border-hard)',
         }}>
           <div style={{ fontFamily: "'Georgia', serif", fontSize: '24px', fontWeight: 300, color: 'var(--text-primary)', marginBottom: '12px' }}>
             Search the live ASOS catalog
           </div>
           <div style={{ fontSize: '14px', lineHeight: 1.7 }}>
-            Enter a query or upload an image to fetch results from the FastAPI backend.
+            Describe what you want, pick filters, upload a photo, or combine them.
           </div>
         </div>
       )}

@@ -13,23 +13,30 @@ export default function SearchBar({ onSearch, loading, initialQuery = '' }: Prop
   const [imageFile, setImageFile] = useState<File | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const mode: SearchMode = query && imageFile ? 'multimodal' : imageFile ? 'image' : 'text'
+  const hasText = query.trim().length > 0
+  const mode: SearchMode = hasText && imageFile ? 'multimodal' : imageFile ? 'image' : 'text'
 
   const modeDotColor = {
-    text: '#c9a96e',
-    image: '#7a9ec9',
-    multimodal: '#9a7ac9',
+    text: 'var(--accent)',
+    image: 'var(--text-secondary)',
+    multimodal: 'var(--accent-soft)',
   }[mode]
 
   const modeLabel = { text: 'Text', image: 'Image', multimodal: 'Multimodal' }[mode]
 
   const handleSubmit = () => {
-    if (!query && !imageFile) return
-    onSearch(query, imageFile ?? undefined)
+    if (loading || (!hasText && !imageFile)) return
+    onSearch(query.trim(), imageFile ?? undefined)
+  }
+
+  const clearImage = () => {
+    setImageFile(null)
+    // Reset the input so choosing the same file again still fires onChange.
+    if (fileRef.current) fileRef.current.value = ''
   }
 
   return (
-    <div style={{ padding: '48px 56px 32px', background: 'var(--bg-primary)', borderBottom: '1px solid #181818' }}>
+    <div className="page-gutter" style={{ padding: '48px 56px 32px', background: 'var(--bg-primary)', borderBottom: '1px solid var(--border-hard)' }}>
       <div style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '18px' }}>
         Search
       </div>
@@ -44,20 +51,22 @@ export default function SearchBar({ onSearch, loading, initialQuery = '' }: Prop
         Find it with <em style={{ fontStyle: 'italic', color: 'var(--accent-soft)' }}>words, images,</em> or both.
       </h1>
 
-      <div style={{
+      <div className="searchbar-row" style={{
         display: 'flex',
         width: '100%',
-        border: '1px solid #2a2a2a',
+        border: '1px solid var(--border-soft)',
         background: 'var(--bg-card)',
       }}>
         {/* Text input */}
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && handleSubmit()}
+          onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleSubmit() }}
+          aria-label="Search query"
           placeholder="Describe what you are looking for..."
           style={{
             flex: 1,
+            minWidth: 0,
             padding: '18px 24px',
             fontFamily: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif",
             fontStyle: 'italic',
@@ -71,7 +80,7 @@ export default function SearchBar({ onSearch, loading, initialQuery = '' }: Prop
         />
 
         {/* Mode indicator */}
-        <div style={{
+        <div aria-live="polite" style={{
           display: 'flex',
           alignItems: 'center',
           padding: '0 16px',
@@ -79,8 +88,8 @@ export default function SearchBar({ onSearch, loading, initialQuery = '' }: Prop
           fontSize: '11px',
           letterSpacing: '0.14em',
           textTransform: 'uppercase',
-          color: '#555',
-          borderLeft: '1px solid #1e1e1e',
+          color: 'var(--text-dim)',
+          borderLeft: '1px solid var(--border-hard)',
           flexShrink: 0,
         }}>
           <span style={{
@@ -94,11 +103,13 @@ export default function SearchBar({ onSearch, loading, initialQuery = '' }: Prop
           {modeLabel}
         </div>
 
-        <div style={{ width: '1px', background: '#1e1e1e', flexShrink: 0 }} />
+        <div style={{ width: '1px', background: 'var(--border-hard)', flexShrink: 0 }} />
 
         {/* Image upload button */}
         <button
+          type="button"
           onClick={() => fileRef.current?.click()}
+          aria-label={imageFile ? `Change image (${imageFile.name})` : 'Upload an image to search with'}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -107,7 +118,7 @@ export default function SearchBar({ onSearch, loading, initialQuery = '' }: Prop
             fontSize: '12px',
             letterSpacing: '0.15em',
             textTransform: 'uppercase',
-            color: imageFile ? 'var(--accent)' : '#666',
+            color: imageFile ? 'var(--accent)' : 'var(--text-dim)',
             cursor: 'pointer',
             border: 'none',
             background: 'transparent',
@@ -128,12 +139,14 @@ export default function SearchBar({ onSearch, loading, initialQuery = '' }: Prop
         {/* Clear image button */}
         {imageFile && (
           <button
-            onClick={() => setImageFile(null)}
+            type="button"
+            onClick={clearImage}
+            aria-label="Remove image"
             style={{
               padding: '0 12px',
               background: 'transparent',
               border: 'none',
-              color: '#555',
+              color: 'var(--text-dim)',
               cursor: 'pointer',
               fontSize: '14px',
               transition: 'color 0.2s',
@@ -145,11 +158,12 @@ export default function SearchBar({ onSearch, loading, initialQuery = '' }: Prop
 
         {/* Submit */}
         <button
+          type="button"
           onClick={handleSubmit}
           disabled={loading}
           style={{
             padding: '18px 32px',
-            background: loading ? '#555' : 'var(--text-primary)',
+            background: loading ? 'var(--text-dim)' : 'var(--text-primary)',
             fontSize: '12px',
             letterSpacing: '0.2em',
             textTransform: 'uppercase',

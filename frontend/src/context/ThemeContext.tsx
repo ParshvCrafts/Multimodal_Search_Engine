@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useSyncExternalStore } from 'react'
 
 type Theme = 'dark' | 'light'
 
@@ -10,22 +10,29 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue>({ theme: 'dark', toggle: () => {} })
 
+// The source of truth is the `light` class on <html>, set before paint by the
+// inline script in app/layout.tsx from localStorage. Reading it through
+// useSyncExternalStore avoids a hydration mismatch (server snapshot is 'dark')
+// and never overwrites the stored preference on load.
+const EVENT = 'interlace-theme-change'
+const subscribe = (onChange: () => void) => {
+  window.addEventListener(EVENT, onChange)
+  return () => window.removeEventListener(EVENT, onChange)
+}
+const getSnapshot = (): Theme => (document.documentElement.classList.contains('light') ? 'light' : 'dark')
+const getServerSnapshot = (): Theme => 'dark'
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark')
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
-  useEffect(() => {
-    const stored = localStorage.getItem('interlace-theme') as Theme | null
-    if (stored === 'light' || stored === 'dark') setTheme(stored)
-  }, [])
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('light', theme === 'light')
-    localStorage.setItem('interlace-theme', theme)
-  }, [theme])
-
-  const toggle = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'))
+  const toggle = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+    document.documentElement.classList.toggle('light', next === 'light')
+    try { localStorage.setItem('interlace-theme', next) } catch { /* storage blocked */ }
+    window.dispatchEvent(new Event(EVENT))
+  }
 
   return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>
 }
 
-export function useTheme() { return useContext(ThemeContext) }
+export const useTheme = () => useContext(ThemeContext)

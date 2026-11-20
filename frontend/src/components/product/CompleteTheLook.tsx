@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import ProductImage from '@/components/common/ProductImage'
 import type { OutfitItem, SearchResultItem } from '@/lib/types'
 
 type Item = OutfitItem | SearchResultItem
@@ -13,16 +14,16 @@ interface Props {
 export default function CompleteTheLook({ items, title = 'Complete the Look', subtitle = 'Curated pairings' }: Props) {
   if (!items.length) return null
   return (
-    <div style={{ padding: '56px 56px 80px', borderTop: '1px solid var(--border-hard)', background: 'var(--bg-primary)' }}>
+    <div className="page-gutter" style={{ padding: '56px 56px 80px', borderTop: '1px solid var(--border-hard)', background: 'var(--bg-primary)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '36px' }}>
         <span style={{ fontFamily: "'Georgia', serif", fontSize: '26px', fontWeight: 300, color: 'var(--text-primary)' }}>
           {title}
         </span>
-        <span style={{ fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#555' }}>
+        <span style={{ fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
           {subtitle}
         </span>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '20px' }}>
+      <div className="product-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '20px' }}>
         {items.slice(0, 5).map(item => (
           <Link key={item.sku} href={`/products/${item.sku}`} style={{ textDecoration: 'none' }}>
             <div style={{
@@ -31,14 +32,9 @@ export default function CompleteTheLook({ items, title = 'Complete the Look', su
             }}>
               <div style={{
                 width: '100%', aspectRatio: '3/4',
-                background: '#151515', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                background: 'var(--bg-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
-                {item.image_url ? (
-                  <img src={item.image_url} alt={item.name}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                ) : (
-                  <span style={{ fontSize: '10px', letterSpacing: '0.18em', color: '#222', textTransform: 'uppercase' }}>No Image</span>
-                )}
+                <ProductImage src={item.image_url} alt={item.name} />
               </div>
               <div style={{ padding: '12px 2px 4px' }}>
                 <div style={{ fontSize: '10px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '4px' }}>
@@ -47,7 +43,7 @@ export default function CompleteTheLook({ items, title = 'Complete the Look', su
                 <div style={{ fontSize: '12px', color: 'var(--text-primary)', lineHeight: 1.4, marginBottom: '6px', fontWeight: 300 }}>
                   {item.name}
                 </div>
-                <div style={{ fontSize: '12px', color: '#666' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                   &#163;{item.price.toFixed(2)}
                 </div>
               </div>

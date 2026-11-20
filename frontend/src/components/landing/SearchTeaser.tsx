@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
@@ -12,11 +13,11 @@ export default function SearchTeaser() {
   }
 
   return (
-    <div style={{
+    <div className="page-gutter" style={{
       padding: '110px 56px',
       background: 'var(--bg-teaser)',
       textAlign: 'center',
-      borderTop: '1px solid #181818',
+      borderTop: '1px solid var(--border-hard)',
     }}>
       <div style={{ fontSize: '12px', letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '24px' }}>
         The Search Engine
@@ -43,14 +44,15 @@ export default function SearchTeaser() {
       }}>
         Powered by FashionCLIP, FAISS, and BM25. Multimodal fashion retrieval at scale.
       </p>
-      <div style={{
+      <div className="searchbar-row" style={{
         maxWidth: '640px',
         margin: '0 auto',
         display: 'flex',
-        border: '1px solid #272727',
-        background: '#0f0f0f',
+        border: '1px solid var(--border-soft)',
+        background: 'var(--bg-card)',
       }}>
         <input
+          aria-label="Search products"
           value={query}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSearch()}
@@ -68,10 +70,10 @@ export default function SearchTeaser() {
             letterSpacing: '0.03em',
           }}
         />
-        <div style={{ width: '1px', background: '#222', flexShrink: 0 }} />
-        <span style={{ padding: '19px 22px', fontSize: '14px', color: '#777', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+        <div style={{ width: '1px', background: 'var(--border-hard)', flexShrink: 0 }} />
+        <Link href="/search" style={{ padding: '19px 22px', fontSize: '14px', color: '#777', cursor: 'pointer', display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
           Upload
-        </span>
+        </Link>
         <button
           onClick={handleSearch}
           style={{

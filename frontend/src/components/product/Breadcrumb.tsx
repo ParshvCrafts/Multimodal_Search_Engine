@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 interface Props { name: string; category: string; gender: string }
@@ -6,7 +7,7 @@ interface Props { name: string; category: string; gender: string }
 export default function Breadcrumb({ name, category, gender }: Props) {
   const router = useRouter()
   return (
-    <div style={{
+    <div className="page-gutter" style={{
       padding: '20px 56px',
       display: 'flex',
       alignItems: 'center',
@@ -16,7 +17,13 @@ export default function Breadcrumb({ name, category, gender }: Props) {
       flexWrap: 'wrap',
     }}>
       <button
-        onClick={() => router.back()}
+        type="button"
+        onClick={() => {
+          let sameOrigin = false
+          try { sameOrigin = !!document.referrer && new URL(document.referrer).origin === window.location.origin } catch {}
+          if (window.history.length <= 1 || !sameOrigin) router.push('/search')
+          else router.back()
+        }}
         style={{
           display: 'flex', alignItems: 'center', gap: '8px',
           fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase',
@@ -26,16 +33,25 @@ export default function Breadcrumb({ name, category, gender }: Props) {
       >
         <span style={{ fontSize: '14px' }}>&#8592;</span> Back to results
       </button>
-      {[gender, category, name].map((item, i) => (
+      {[
+        { text: gender, href: `/search?q=${encodeURIComponent(gender)}` },
+        { text: category, href: `/search?q=${encodeURIComponent(`${gender} ${category}`)}` },
+        { text: name, href: null },
+      ].map(({ text, href }, i) => (
         <span key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ color: '#2a2a2a', fontSize: '10px' }}>&#8250;</span>
-          <span style={{
-            fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase',
-            color: i === 2 ? '#888' : '#555',
-            cursor: i < 2 ? 'pointer' : 'default',
-          }}>
-            {item}
-          </span>
+          {href ? (
+            <Link href={href} style={{
+              fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase',
+              color: '#555', textDecoration: 'none',
+            }}>
+              {text}
+            </Link>
+          ) : (
+            <span style={{ fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#888' }}>
+              {text}
+            </span>
+          )}
         </span>
       ))}
     </div>

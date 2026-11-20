@@ -76,6 +76,16 @@ export interface OutfitResponse {
   items: OutfitItem[]
 }
 
+/** Structured filters sent to POST /search; applied exactly by the backend. */
+export interface SearchFilters {
+  gender?: 'Women' | 'Men' | 'Unisex'
+  category?: string
+  color?: string
+  size?: string
+  price_min?: number
+  price_max?: number
+}
+
 export type SearchMode = 'text' | 'image' | 'multimodal'
 
 export type SortOption = 'relevance' | 'price_asc' | 'price_desc'

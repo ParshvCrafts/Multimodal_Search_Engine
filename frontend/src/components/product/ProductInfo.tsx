@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
 import type { ProductDetail } from '@/lib/types'
 
 interface Props { product: ProductDetail }
@@ -15,7 +16,7 @@ export default function ProductInfo({ product }: Props) {
   ]
 
   return (
-    <div style={{ padding: '40px 56px 40px 40px', borderLeft: '1px solid var(--border-hard)', display: 'flex', flexDirection: 'column' }}>
+    <div className="page-gutter product-info" style={{ padding: '40px 56px 40px 40px', borderLeft: '1px solid var(--border-hard)', display: 'flex', flexDirection: 'column' }}>
       {/* Brand + category tag */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
         <span style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--accent)' }}>
@@ -50,9 +51,9 @@ export default function ProductInfo({ product }: Props) {
         {[
           { label: 'Gender', value: product.gender },
           { label: 'Color', value: product.color },
-          { label: 'Fit', value: product.fit ?? 'Regular' },
-          { label: 'Material', value: product.material ?? 'Viscose' },
-        ].map(({ label, value }) => (
+          { label: 'Fit', value: product.fit },
+          { label: 'Material', value: product.material },
+        ].filter(r => r.value).map(({ label, value }) => (
           <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <span style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888' }}>{label}</span>
             <span style={{ fontSize: '13px', color: 'var(--text-primary)', letterSpacing: '0.03em' }}>{value}</span>
@@ -68,11 +69,15 @@ export default function ProductInfo({ product }: Props) {
           </div>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             {product.available_colors.map((c, i) => (
-              <div
+              <button
+                type="button"
                 key={c.name}
                 onClick={() => setSelectedColor(i)}
                 title={c.name}
+                aria-label={c.name}
+                aria-pressed={selectedColor === i}
                 style={{
+                  padding: 0,
                   width: '28px', height: '28px', borderRadius: '50%',
                   background: c.hex,
                   border: selectedColor === i ? '2px solid var(--text-primary)' : '2px solid #333',
@@ -124,14 +129,25 @@ export default function ProductInfo({ product }: Props) {
 
       {/* CTA row */}
       <div style={{ display: 'flex', gap: '12px', marginBottom: '28px' }}>
-        <button style={{
-          flex: 1, height: '52px', background: 'var(--text-primary)', color: 'var(--bg-primary)',
-          border: 'none', fontSize: '13px', letterSpacing: '0.2em', textTransform: 'uppercase',
-          cursor: 'pointer', transition: 'opacity 0.2s',
-        }}>
-          Add to Bag
-        </button>
+        {product.url && (
+          <a
+            href={product.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              flex: 1, height: '52px', background: 'var(--text-primary)', color: 'var(--bg-primary)',
+              border: 'none', fontSize: '13px', letterSpacing: '0.2em', textTransform: 'uppercase',
+              cursor: 'pointer', transition: 'opacity 0.2s', textDecoration: 'none',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}
+          >
+            View on ASOS
+          </a>
+        )}
         <button
+          type="button"
+          aria-label={saved ? 'Remove from saved' : 'Save item'}
+          aria-pressed={saved}
           onClick={() => setSaved(s => !s)}
           style={{
             width: '52px', height: '52px', background: 'var(--bg-card)',
@@ -151,13 +167,14 @@ export default function ProductInfo({ product }: Props) {
           <div style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888', marginBottom: '10px' }}>Style</div>
           <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
             {product.style_tags.map(tag => (
-              <span key={tag} style={{
+              <Link key={tag} href={`/search?q=${encodeURIComponent(tag)}`} style={{
+                textDecoration: 'none',
                 fontSize: '10px', letterSpacing: '0.14em', textTransform: 'uppercase',
                 color: '#666', background: '#111', border: '1px solid #1e1e1e',
                 padding: '5px 12px', cursor: 'pointer', transition: 'all 0.2s',
               }}>
                 {tag}
-              </span>
+              </Link>
             ))}
           </div>
         </div>
