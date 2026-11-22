@@ -137,6 +137,14 @@ export async function searchByImage(file: File, topN: number): Promise<SearchRes
   return res.json()
 }
 
+// Catalog color_family values (backend lowercases them) -> swatch color.
+const COLOR_FAMILY_HEX: Record<string, string> = {
+  black: '#111111', white: '#f4f4f1', navy: '#1f2a44', blue: '#3b6fb6',
+  red: '#c0392b', pink: '#e8a0b4', green: '#4a7c59', grey: '#8a8a8a',
+  brown: '#6f4e37', beige: '#d9c7a7', yellow: '#e3c04f', orange: '#d9772b',
+  purple: '#7b5ea7', burgundy: '#6d1f2e', khaki: '#8f8a5a',
+}
+
 /** Returns null for an unknown SKU (404) so the page can render notFound(). */
 export async function getProduct(sku: string): Promise<ProductDetail | null> {
   if (mockEnabled()) {
@@ -158,8 +166,10 @@ export async function getProduct(sku: string): Promise<ProductDetail | null> {
     product_details: raw.product_details ?? undefined,
     available_sizes: raw.sizes_available ?? [],
     unavailable_sizes: raw.sizes_out_of_stock ?? [],
-    available_colors: raw.color
-      ? [{ name: raw.color, hex: '' }]
+    // One swatch for the product's color family; families without a single
+    // color (multi, other) get no swatch rather than an empty circle.
+    available_colors: raw.color && COLOR_FAMILY_HEX[raw.color_family]
+      ? [{ name: raw.color, hex: COLOR_FAMILY_HEX[raw.color_family] }]
       : [],
   }
 }

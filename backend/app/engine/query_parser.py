@@ -60,7 +60,7 @@ class QueryParser:
         'midi dress': 'Dresses', 'maxi dress': 'Dresses',
         'mini dress': 'Dresses', 'slip dress': 'Dresses',
         'bodycon': 'Dresses', 'dress': 'Dresses',
-        'dresses': 'Dresses', 'gown': 'Dresses',
+        'dresses': 'Dresses', 'gown': 'Dresses', 'frock': 'Dresses',
 
         'trench coat': 'Coats & Jackets', 'puffer jacket': 'Coats & Jackets',
         'leather jacket': 'Coats & Jackets', 'denim jacket': 'Coats & Jackets',
@@ -126,28 +126,34 @@ class QueryParser:
         'activewear': 'Activewear', 'sportswear': 'Activewear', 'gym': 'Activewear',
     }
 
-    # ── FIX: COLOR_MAP now outputs LOWERCASE to match actual data values ──
+    # Values are the catalog's lowercase color_family. Each synonym must map to
+    # the family the catalog itself assigns to products of that color (checked
+    # against asos_clean.csv 2026-11-22: charcoal -> grey, camel -> beige,
+    # teal -> green, coral -> orange); otherwise the parsed filter excludes the
+    # very products the shopper named.
     COLOR_MAP = {
         'red': 'red', 'scarlet': 'red', 'crimson': 'red',
-        'blue': 'blue', 'cobalt': 'blue',
-        'sky blue': 'blue', 'teal': 'blue', 'aqua': 'blue',
+        'blue': 'blue', 'cobalt': 'blue', 'turquoise': 'blue',
+        'sky blue': 'blue', 'aqua': 'blue',
         'navy': 'navy',  # data has 'navy' as its own family
         'green': 'green', 'olive': 'green', 'emerald': 'green',
-        'sage': 'green', 'mint': 'green',
+        'sage': 'green', 'mint': 'green', 'teal': 'green', 'lime': 'green',
         'khaki': 'khaki',  # data has 'khaki' as its own family
-        'black': 'black', 'charcoal': 'black',
-        'white': 'white', 'cream': 'white', 'ivory': 'white',
+        'black': 'black',
+        'white': 'white', 'cream': 'white', 'ivory': 'white', 'ecru': 'white',
         'pink': 'pink', 'blush': 'pink', 'rose': 'pink',
-        'fuchsia': 'pink', 'magenta': 'pink', 'coral': 'pink',
-        'yellow': 'yellow', 'gold': 'yellow', 'mustard': 'yellow',
+        'fuchsia': 'pink', 'magenta': 'pink',
+        'yellow': 'yellow', 'gold': 'yellow', 'mustard': 'yellow', 'lemon': 'yellow',
         'orange': 'orange', 'rust': 'orange', 'terracotta': 'orange',
-        'brown': 'brown', 'tan': 'brown', 'camel': 'brown',
-        'beige': 'beige', 'taupe': 'beige',  # data has 'beige' as its own family
-        'chocolate': 'brown',
+        'coral': 'orange', 'peach': 'orange',
+        'brown': 'brown', 'tan': 'brown', 'chocolate': 'brown', 'mocha': 'brown',
+        'beige': 'beige', 'taupe': 'beige', 'camel': 'beige', 'stone': 'beige',
+        'oatmeal': 'beige', 'sand': 'beige', 'mink': 'beige', 'champagne': 'beige',
         'purple': 'purple', 'lilac': 'purple', 'plum': 'purple',
         'lavender': 'purple', 'violet': 'purple', 'mauve': 'purple',
-        'burgundy': 'burgundy',  # data has 'burgundy' as its own family
-        'grey': 'grey', 'gray': 'grey', 'silver': 'grey',
+        'burgundy': 'burgundy', 'wine': 'burgundy',
+        'grey': 'grey', 'gray': 'grey', 'silver': 'grey', 'charcoal': 'grey',
+        'oyster': 'grey',
         'multi': 'multi', 'rainbow': 'multi', 'multicolour': 'multi',
         'multicolor': 'multi',
     }

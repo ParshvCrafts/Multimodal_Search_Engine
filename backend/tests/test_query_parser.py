@@ -192,3 +192,22 @@ class TestVibeText:
     def test_vibe_not_empty(self, parser):
         result = parser.parse("black dress")
         assert len(result.vibe_text) > 0
+
+
+class TestColorSynonymsMatchCatalog:
+    """Parsed colors become hard filters, so a synonym mapped to a different
+    family than the catalog uses hides exactly the products the shopper named.
+    Expected families come from asos_clean.csv: the dominant color_family of
+    products whose color_clean is that single word (e.g. 129 'charcoal'
+    products are 'grey', not 'black'). Found by tools/benchmark.py."""
+
+    @pytest.mark.parametrize("word,family", [
+        ("charcoal", "grey"), ("camel", "beige"), ("teal", "green"),
+        ("coral", "orange"), ("stone", "beige"), ("ecru", "white"),
+        ("oatmeal", "beige"), ("wine", "burgundy"), ("lime", "green"),
+    ])
+    def test_synonym_maps_to_catalog_family(self, parser, word, family):
+        assert parser.parse(f"{word} coat").color_filter == family
+
+    def test_frock_is_a_dress(self, parser):
+        assert parser.parse("scarlet frock").category_filter == "Dresses"
