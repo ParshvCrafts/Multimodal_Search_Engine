@@ -1,0 +1,17 @@
+[
+  {"query": "crimson evening gown", "category": "Dresses", "color": "red"},
+  {"query": "scarlet frock", "category": "Dresses", "color": "red"},
+  {"query": "emerald slip dress", "category": "Dresses", "color": "green"},
+  {"query": "ivory blouse", "category": "Tops", "color": "white"},
+  {"query": "cobalt puffer", "category": "Coats & Jackets", "color": "blue"},
+  {"query": "blush cardigan", "category": "Knitwear", "color": "pink"},
+  {"query": "oatmeal knit sweater", "category": "Knitwear", "color": "beige"},
+  {"query": "mustard jumper", "category": "Knitwear", "color": "yellow"},
+  {"query": "rust midi skirt", "category": "Skirts", "color": "orange"},
+  {"query": "sage green trousers", "category": "Trousers", "color": "green"},
+  {"query": "charcoal wool coat", "category": "Coats & Jackets", "color": "grey"},
+  {"query": "lavender sundress", "category": "Dresses", "color": "purple"},
+  {"query": "chocolate leather jacket", "category": "Coats & Jackets", "color": "brown"},
+  {"query": "jet black bodycon", "category": "Dresses", "color": "black"},
+  {"query": "wine coloured knit", "category": "Knitwear", "color": "burgundy"}
+]

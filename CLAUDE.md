@@ -8,6 +8,7 @@ Docs hub: `docs/INDEX.md`. Status of any feature: `docs/FEATURES.md` (grep `^## 
 - Backend tests: `py -3.11 -m pytest backend/tests -q` (default `python` on this machine lacks torch/numpy)
 - Backend dev: `py -3.11 -m uvicorn backend.app.main:app --reload --port 8000`
 - Real-engine smoke test (needs data + model, ~1 min): `ASOS_SMOKE=1 py -3.11 -m pytest backend/tests/test_smoke_real_engine.py -q`
+- Benchmark (~2 min, needs data + model + system Edge/Chrome): `py -3.11 tools/benchmark.py` → `docs/benchmark/results.json`; README images: `tools/capture_readme_assets.py` then `tools/build_readme_assets.py`
 - Frontend: `cd frontend && npm run dev`; gates before push: `npm run lint && npm run typecheck && npm run build` (CI runs the same)
 
 ## Rules

@@ -1,0 +1,998 @@
+{
+  "generated": "2026-11-22",
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "device": "cpu",
+    "model": "patrickjohncyh/fashion-clip"
+  },
+  "catalog_size": 29971,
+  "text_grid": {
+    "n_queries": 89,
+    "precision_at_10": {
+      "bm25": 0.883,
+      "dense": 0.729,
+      "full": 0.999
+    },
+    "parser_exact_match": 1.0,
+    "per_query": [
+      {
+        "query": "beige dress",
+        "category": "Dresses",
+        "color": "beige",
+        "n_relevant": 280,
+        "bm25": 0.8,
+        "dense": 0.6,
+        "full": 1.0
+      },
+      {
+        "query": "beige jacket",
+        "category": "Coats & Jackets",
+        "color": "beige",
+        "n_relevant": 396,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "beige jumper",
+        "category": "Knitwear",
+        "color": "beige",
+        "n_relevant": 223,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "beige shorts",
+        "category": "Shorts",
+        "color": "beige",
+        "n_relevant": 24,
+        "bm25": 0.9,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "beige top",
+        "category": "Tops",
+        "color": "beige",
+        "n_relevant": 292,
+        "bm25": 0.9,
+        "dense": 0.3,
+        "full": 1.0
+      },
+      {
+        "query": "beige trousers",
+        "category": "Trousers",
+        "color": "beige",
+        "n_relevant": 150,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "black dress",
+        "category": "Dresses",
+        "color": "black",
+        "n_relevant": 1962,
+        "bm25": 0.7,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "black hoodie",
+        "category": "Hoodies & Sweatshirts",
+        "color": "black",
+        "n_relevant": 19,
+        "bm25": 0.1,
+        "dense": 0.1,
+        "full": 1.0
+      },
+      {
+        "query": "black jacket",
+        "category": "Coats & Jackets",
+        "color": "black",
+        "n_relevant": 1095,
+        "bm25": 0.9,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "black jeans",
+        "category": "Jeans",
+        "color": "black",
+        "n_relevant": 57,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "black jumper",
+        "category": "Knitwear",
+        "color": "black",
+        "n_relevant": 355,
+        "bm25": 1.0,
+        "dense": 0.6,
+        "full": 1.0
+      },
+      {
+        "query": "black shorts",
+        "category": "Shorts",
+        "color": "black",
+        "n_relevant": 46,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "black skirt",
+        "category": "Skirts",
+        "color": "black",
+        "n_relevant": 55,
+        "bm25": 0.4,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "black swimsuit",
+        "category": "Swimwear",
+        "color": "black",
+        "n_relevant": 23,
+        "bm25": 0.6,
+        "dense": 0.2,
+        "full": 1.0
+      },
+      {
+        "query": "black top",
+        "category": "Tops",
+        "color": "black",
+        "n_relevant": 2314,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "black trousers",
+        "category": "Trousers",
+        "color": "black",
+        "n_relevant": 408,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "blue dress",
+        "category": "Dresses",
+        "color": "blue",
+        "n_relevant": 644,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "blue jacket",
+        "category": "Coats & Jackets",
+        "color": "blue",
+        "n_relevant": 238,
+        "bm25": 0.9,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "blue jeans",
+        "category": "Jeans",
+        "color": "blue",
+        "n_relevant": 52,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "blue jumper",
+        "category": "Knitwear",
+        "color": "blue",
+        "n_relevant": 171,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "blue skirt",
+        "category": "Skirts",
+        "color": "blue",
+        "n_relevant": 20,
+        "bm25": 0.6,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "blue top",
+        "category": "Tops",
+        "color": "blue",
+        "n_relevant": 506,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "blue trousers",
+        "category": "Trousers",
+        "color": "blue",
+        "n_relevant": 91,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "brown dress",
+        "category": "Dresses",
+        "color": "brown",
+        "n_relevant": 302,
+        "bm25": 0.9,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "brown jacket",
+        "category": "Coats & Jackets",
+        "color": "brown",
+        "n_relevant": 335,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "brown jumper",
+        "category": "Knitwear",
+        "color": "brown",
+        "n_relevant": 148,
+        "bm25": 0.9,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "brown top",
+        "category": "Tops",
+        "color": "brown",
+        "n_relevant": 308,
+        "bm25": 0.8,
+        "dense": 0.6,
+        "full": 1.0
+      },
+      {
+        "query": "brown trousers",
+        "category": "Trousers",
+        "color": "brown",
+        "n_relevant": 109,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "burgundy dress",
+        "category": "Dresses",
+        "color": "burgundy",
+        "n_relevant": 85,
+        "bm25": 0.8,
+        "dense": 0.2,
+        "full": 1.0
+      },
+      {
+        "query": "burgundy jacket",
+        "category": "Coats & Jackets",
+        "color": "burgundy",
+        "n_relevant": 16,
+        "bm25": 0.4,
+        "dense": 0.5,
+        "full": 1.0
+      },
+      {
+        "query": "burgundy top",
+        "category": "Tops",
+        "color": "burgundy",
+        "n_relevant": 44,
+        "bm25": 0.8,
+        "dense": 0.4,
+        "full": 1.0
+      },
+      {
+        "query": "green dress",
+        "category": "Dresses",
+        "color": "green",
+        "n_relevant": 1147,
+        "bm25": 0.7,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "green hoodie",
+        "category": "Hoodies & Sweatshirts",
+        "color": "green",
+        "n_relevant": 15,
+        "bm25": 0.7,
+        "dense": 0.0,
+        "full": 0.9
+      },
+      {
+        "query": "green jacket",
+        "category": "Coats & Jackets",
+        "color": "green",
+        "n_relevant": 335,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "green jumper",
+        "category": "Knitwear",
+        "color": "green",
+        "n_relevant": 225,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "green shorts",
+        "category": "Shorts",
+        "color": "green",
+        "n_relevant": 29,
+        "bm25": 0.8,
+        "dense": 0.5,
+        "full": 1.0
+      },
+      {
+        "query": "green skirt",
+        "category": "Skirts",
+        "color": "green",
+        "n_relevant": 37,
+        "bm25": 0.6,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "green top",
+        "category": "Tops",
+        "color": "green",
+        "n_relevant": 614,
+        "bm25": 0.9,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "green trousers",
+        "category": "Trousers",
+        "color": "green",
+        "n_relevant": 155,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "grey dress",
+        "category": "Dresses",
+        "color": "grey",
+        "n_relevant": 309,
+        "bm25": 0.8,
+        "dense": 0.7,
+        "full": 1.0
+      },
+      {
+        "query": "grey hoodie",
+        "category": "Hoodies & Sweatshirts",
+        "color": "grey",
+        "n_relevant": 17,
+        "bm25": 0.8,
+        "dense": 0.4,
+        "full": 1.0
+      },
+      {
+        "query": "grey jacket",
+        "category": "Coats & Jackets",
+        "color": "grey",
+        "n_relevant": 161,
+        "bm25": 0.9,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "grey jumper",
+        "category": "Knitwear",
+        "color": "grey",
+        "n_relevant": 127,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "grey top",
+        "category": "Tops",
+        "color": "grey",
+        "n_relevant": 395,
+        "bm25": 0.9,
+        "dense": 0.7,
+        "full": 1.0
+      },
+      {
+        "query": "grey trousers",
+        "category": "Trousers",
+        "color": "grey",
+        "n_relevant": 137,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "khaki dress",
+        "category": "Dresses",
+        "color": "khaki",
+        "n_relevant": 197,
+        "bm25": 0.6,
+        "dense": 0.6,
+        "full": 1.0
+      },
+      {
+        "query": "khaki jacket",
+        "category": "Coats & Jackets",
+        "color": "khaki",
+        "n_relevant": 126,
+        "bm25": 1.0,
+        "dense": 0.3,
+        "full": 1.0
+      },
+      {
+        "query": "khaki jumper",
+        "category": "Knitwear",
+        "color": "khaki",
+        "n_relevant": 19,
+        "bm25": 1.0,
+        "dense": 0.0,
+        "full": 1.0
+      },
+      {
+        "query": "khaki top",
+        "category": "Tops",
+        "color": "khaki",
+        "n_relevant": 126,
+        "bm25": 0.9,
+        "dense": 0.6,
+        "full": 1.0
+      },
+      {
+        "query": "khaki trousers",
+        "category": "Trousers",
+        "color": "khaki",
+        "n_relevant": 97,
+        "bm25": 1.0,
+        "dense": 0.4,
+        "full": 1.0
+      },
+      {
+        "query": "navy dress",
+        "category": "Dresses",
+        "color": "navy",
+        "n_relevant": 228,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "navy jacket",
+        "category": "Coats & Jackets",
+        "color": "navy",
+        "n_relevant": 64,
+        "bm25": 1.0,
+        "dense": 0.6,
+        "full": 1.0
+      },
+      {
+        "query": "navy jumper",
+        "category": "Knitwear",
+        "color": "navy",
+        "n_relevant": 26,
+        "bm25": 0.9,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "navy top",
+        "category": "Tops",
+        "color": "navy",
+        "n_relevant": 82,
+        "bm25": 0.8,
+        "dense": 0.3,
+        "full": 1.0
+      },
+      {
+        "query": "navy trousers",
+        "category": "Trousers",
+        "color": "navy",
+        "n_relevant": 33,
+        "bm25": 1.0,
+        "dense": 0.3,
+        "full": 1.0
+      },
+      {
+        "query": "orange dress",
+        "category": "Dresses",
+        "color": "orange",
+        "n_relevant": 388,
+        "bm25": 0.9,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "orange jacket",
+        "category": "Coats & Jackets",
+        "color": "orange",
+        "n_relevant": 66,
+        "bm25": 0.9,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "orange jumper",
+        "category": "Knitwear",
+        "color": "orange",
+        "n_relevant": 74,
+        "bm25": 1.0,
+        "dense": 0.5,
+        "full": 1.0
+      },
+      {
+        "query": "orange top",
+        "category": "Tops",
+        "color": "orange",
+        "n_relevant": 213,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "orange trousers",
+        "category": "Trousers",
+        "color": "orange",
+        "n_relevant": 34,
+        "bm25": 0.9,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "pink dress",
+        "category": "Dresses",
+        "color": "pink",
+        "n_relevant": 904,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "pink jacket",
+        "category": "Coats & Jackets",
+        "color": "pink",
+        "n_relevant": 216,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "pink jumper",
+        "category": "Knitwear",
+        "color": "pink",
+        "n_relevant": 206,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "pink shorts",
+        "category": "Shorts",
+        "color": "pink",
+        "n_relevant": 15,
+        "bm25": 0.7,
+        "dense": 0.4,
+        "full": 1.0
+      },
+      {
+        "query": "pink skirt",
+        "category": "Skirts",
+        "color": "pink",
+        "n_relevant": 21,
+        "bm25": 0.6,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "pink top",
+        "category": "Tops",
+        "color": "pink",
+        "n_relevant": 573,
+        "bm25": 1.0,
+        "dense": 0.5,
+        "full": 1.0
+      },
+      {
+        "query": "pink trousers",
+        "category": "Trousers",
+        "color": "pink",
+        "n_relevant": 123,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "purple dress",
+        "category": "Dresses",
+        "color": "purple",
+        "n_relevant": 416,
+        "bm25": 0.9,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "purple jacket",
+        "category": "Coats & Jackets",
+        "color": "purple",
+        "n_relevant": 113,
+        "bm25": 0.9,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "purple jumper",
+        "category": "Knitwear",
+        "color": "purple",
+        "n_relevant": 110,
+        "bm25": 1.0,
+        "dense": 0.7,
+        "full": 1.0
+      },
+      {
+        "query": "purple skirt",
+        "category": "Skirts",
+        "color": "purple",
+        "n_relevant": 15,
+        "bm25": 0.3,
+        "dense": 0.5,
+        "full": 1.0
+      },
+      {
+        "query": "purple top",
+        "category": "Tops",
+        "color": "purple",
+        "n_relevant": 274,
+        "bm25": 0.9,
+        "dense": 0.5,
+        "full": 1.0
+      },
+      {
+        "query": "purple trousers",
+        "category": "Trousers",
+        "color": "purple",
+        "n_relevant": 69,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "red dress",
+        "category": "Dresses",
+        "color": "red",
+        "n_relevant": 345,
+        "bm25": 0.8,
+        "dense": 0.7,
+        "full": 1.0
+      },
+      {
+        "query": "red jacket",
+        "category": "Coats & Jackets",
+        "color": "red",
+        "n_relevant": 51,
+        "bm25": 0.9,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "red jumper",
+        "category": "Knitwear",
+        "color": "red",
+        "n_relevant": 66,
+        "bm25": 1.0,
+        "dense": 0.7,
+        "full": 1.0
+      },
+      {
+        "query": "red top",
+        "category": "Tops",
+        "color": "red",
+        "n_relevant": 187,
+        "bm25": 0.9,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "red trousers",
+        "category": "Trousers",
+        "color": "red",
+        "n_relevant": 44,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "white dress",
+        "category": "Dresses",
+        "color": "white",
+        "n_relevant": 660,
+        "bm25": 0.9,
+        "dense": 0.6,
+        "full": 1.0
+      },
+      {
+        "query": "white jacket",
+        "category": "Coats & Jackets",
+        "color": "white",
+        "n_relevant": 364,
+        "bm25": 0.9,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "white jumper",
+        "category": "Knitwear",
+        "color": "white",
+        "n_relevant": 379,
+        "bm25": 1.0,
+        "dense": 0.7,
+        "full": 1.0
+      },
+      {
+        "query": "white shorts",
+        "category": "Shorts",
+        "color": "white",
+        "n_relevant": 32,
+        "bm25": 0.8,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "white skirt",
+        "category": "Skirts",
+        "color": "white",
+        "n_relevant": 27,
+        "bm25": 0.8,
+        "dense": 0.7,
+        "full": 1.0
+      },
+      {
+        "query": "white top",
+        "category": "Tops",
+        "color": "white",
+        "n_relevant": 1526,
+        "bm25": 0.9,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "white trousers",
+        "category": "Trousers",
+        "color": "white",
+        "n_relevant": 133,
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "yellow dress",
+        "category": "Dresses",
+        "color": "yellow",
+        "n_relevant": 301,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "yellow jacket",
+        "category": "Coats & Jackets",
+        "color": "yellow",
+        "n_relevant": 67,
+        "bm25": 1.0,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "yellow jumper",
+        "category": "Knitwear",
+        "color": "yellow",
+        "n_relevant": 37,
+        "bm25": 1.0,
+        "dense": 0.6,
+        "full": 1.0
+      },
+      {
+        "query": "yellow top",
+        "category": "Tops",
+        "color": "yellow",
+        "n_relevant": 137,
+        "bm25": 1.0,
+        "dense": 0.9,
+        "full": 1.0
+      }
+    ],
+    "latency_ms_full_pipeline": {
+      "p50": 39.7,
+      "p95": 45.8,
+      "n": 89
+    }
+  },
+  "text_paraphrase": {
+    "n_queries": 15,
+    "precision_at_10": {
+      "bm25": 0.4,
+      "dense": 0.64,
+      "full": 0.713
+    },
+    "parser_exact_match": 0.6,
+    "per_query": [
+      {
+        "query": "crimson evening gown",
+        "category": "Dresses",
+        "color": "red",
+        "bm25": 0.0,
+        "dense": 0.3,
+        "full": 1.0
+      },
+      {
+        "query": "scarlet frock",
+        "category": "Dresses",
+        "color": "red",
+        "bm25": 0.2,
+        "dense": 0.5,
+        "full": 0.0
+      },
+      {
+        "query": "emerald slip dress",
+        "category": "Dresses",
+        "color": "green",
+        "bm25": 0.9,
+        "dense": 0.9,
+        "full": 1.0
+      },
+      {
+        "query": "ivory blouse",
+        "category": "Tops",
+        "color": "white",
+        "bm25": 1.0,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "cobalt puffer",
+        "category": "Coats & Jackets",
+        "color": "blue",
+        "bm25": 0.2,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "blush cardigan",
+        "category": "Knitwear",
+        "color": "pink",
+        "bm25": 0.2,
+        "dense": 0.8,
+        "full": 1.0
+      },
+      {
+        "query": "oatmeal knit sweater",
+        "category": "Knitwear",
+        "color": "beige",
+        "bm25": 0.5,
+        "dense": 0.5,
+        "full": 0.6
+      },
+      {
+        "query": "mustard jumper",
+        "category": "Knitwear",
+        "color": "yellow",
+        "bm25": 0.4,
+        "dense": 0.5,
+        "full": 1.0
+      },
+      {
+        "query": "rust midi skirt",
+        "category": "Skirts",
+        "color": "orange",
+        "bm25": 0.0,
+        "dense": 0.2,
+        "full": 0.5
+      },
+      {
+        "query": "sage green trousers",
+        "category": "Trousers",
+        "color": "green",
+        "bm25": 0.8,
+        "dense": 1.0,
+        "full": 1.0
+      },
+      {
+        "query": "charcoal wool coat",
+        "category": "Coats & Jackets",
+        "color": "grey",
+        "bm25": 0.5,
+        "dense": 0.5,
+        "full": 0.0
+      },
+      {
+        "query": "lavender sundress",
+        "category": "Dresses",
+        "color": "purple",
+        "bm25": 0.6,
+        "dense": 0.9,
+        "full": 0.8
+      },
+      {
+        "query": "chocolate leather jacket",
+        "category": "Coats & Jackets",
+        "color": "brown",
+        "bm25": 0.6,
+        "dense": 0.6,
+        "full": 0.6
+      },
+      {
+        "query": "jet black bodycon",
+        "category": "Dresses",
+        "color": "black",
+        "bm25": 0.0,
+        "dense": 0.7,
+        "full": 1.0
+      },
+      {
+        "query": "wine coloured knit",
+        "category": "Knitwear",
+        "color": "burgundy",
+        "bm25": 0.1,
+        "dense": 0.2,
+        "full": 0.2
+      }
+    ],
+    "latency_ms_full_pipeline": {
+      "p50": 40.8,
+      "p95": 52.1,
+      "n": 15
+    }
+  },
+  "image_to_catalog": {
+    "n_images": 200,
+    "metrics": {
+      "proxy_index_only": {
+        "exact_sku_hit@1": 0.18,
+        "exact_sku_hit@10": 0.48,
+        "mrr@100": 0.274,
+        "same_category_p@10": 0.617,
+        "same_color_p@10": 0.651
+      },
+      "text_index_only": {
+        "exact_sku_hit@1": 0.185,
+        "exact_sku_hit@10": 0.48,
+        "mrr@100": 0.289,
+        "same_category_p@10": 0.62,
+        "same_color_p@10": 0.648
+      },
+      "fused_production": {
+        "exact_sku_hit@1": 0.18,
+        "exact_sku_hit@10": 0.48,
+        "mrr@100": 0.275,
+        "same_category_p@10": 0.621,
+        "same_color_p@10": 0.651
+      }
+    },
+    "chance": {
+      "same_category": 0.221,
+      "same_color": 0.111,
+      "exact_sku_hit@10": 0.00033
+    },
+    "latency_ms_image_encode": {
+      "p50": 57.0,
+      "p95": 69.1,
+      "n": 200
+    }
+  }
+}

@@ -5,7 +5,7 @@ Single source of truth for what exists and its status. One `## F-NN` section per
 Status words: **VERIFIED** (a test, command or live call proved it; date given) · **PARTIAL** (some paths work, gaps named) · **PRESENT-UNVERIFIED** (code exists, nothing exercised it) · **PLANNED** (owner asked for it, not built) · **IDEA** (owner's future-work list, not committed). Code existing is never evidence it works.
 
 Last full audit 2026-11-20:
-- Backend: `py -3.11 -m pytest backend/tests -q` → 124 passed. Real engine: `ASOS_SMOKE=1 py -3.11 -m pytest backend/tests/test_smoke_real_engine.py -q` → 5 passed.
+- Backend: `py -3.11 -m pytest backend/tests -q` → 134 passed (2026-11-22). Real engine: `ASOS_SMOKE=1 py -3.11 -m pytest backend/tests/test_smoke_real_engine.py -q` → 5 passed.
 - Frontend: `npm run lint`, `npm run typecheck`, `npm run build` all clean; `npm audit` 0 vulnerabilities.
 - Browser (Playwright, production build + local real backend, desktop and 390 px): text search, filters, sort, multimodal, product page, 404, no horizontal scroll on all three pages.
 
@@ -28,7 +28,7 @@ VERIFIED 2026-11-20 (smoke test with `research/sample.png`). Scores normalised t
 VERIFIED 2026-11-20 (smoke test; browser: request carried text + `image_b64`). UI encodes the image to JPEG base64 (`api.ts fileToJpegBase64`) and keeps it for filter and top-N re-searches.
 
 ## F-06 Product detail page
-VERIFIED 2026-11-20 (browser + smoke). Gallery (real thumbnails only), info, accordions (no height cap), sizes with real out-of-stock sizes struck through (`sizes_out_of_stock`), "View on ASOS" link, style tags link to searches. Unknown SKU returns an HTTP 404 page. Outfit/similar failures hide their section instead of failing the page; no mock items in live mode. Files: `frontend/src/app/products/[sku]/page.tsx`, `components/product/`.
+VERIFIED 2026-11-20 (browser + smoke). Gallery (real thumbnails only), info, accordions (no height cap), sizes with real out-of-stock sizes struck through (`sizes_out_of_stock`), "View on ASOS" link, style tags link to searches. Unknown SKU returns an HTTP 404 page. Color swatch filled from `color_family` (was an empty circle: adapter sent `hex: ''`; fixed 2026-11-22, `lib/api.ts`), hidden for multi/other. Outfit/similar failures hide their section instead of failing the page; no mock items in live mode. Files: `frontend/src/app/products/[sku]/page.tsx`, `components/product/`.
 
 ## F-07 Outfit recommendations ("Complete the Look") and similar items ("You May Also Like")
 VERIFIED 2026-11-20 (smoke: 5 distinct similar SKUs excluding the source; outfit has only complementary categories). Similar items now carry color_family, gender, style tags, stock.
@@ -49,10 +49,13 @@ VERIFIED live 2026-11-20. Deploy branch `hf-clean`; runbook [DEPLOYMENT.md](DEPL
 VERIFIED 2026-11-20: one project, `interlace-multimodal-search-engine` → https://interlace-fashion.vercel.app, auto-deploys `main`. Duplicate project `frontend` deleted 2026-11-20.
 
 ## F-13 Data audit and offline evaluation endpoints
-PRESENT-UNVERIFIED, unused by UI: `GET /audit`, `POST /search/evaluate` (`engine/evaluator.py`). Evaluate input is validated and bounded (≤100 queries, k 1-100). No labeled query set exists (see F-30).
+PRESENT-UNVERIFIED, unused by UI: `GET /audit`, `POST /search/evaluate` (`engine/evaluator.py`). Evaluate input is validated and bounded (≤100 queries, k 1-100). No human-labeled query set exists (see F-30); the offline benchmark is F-17.
+
+## F-17 Offline retrieval benchmark
+VERIFIED 2026-11-22: `py -3.11 tools/benchmark.py` → `docs/benchmark/results.json`, write-up [BENCHMARK.md](BENCHMARK.md). Labels from catalog metadata (category + color_family, SKU), 89 generated literal queries, 15 hand-written paraphrases (`tools/benchmark_queries.json`), 200 catalog photos (fetched via Playwright + system Edge; the ASOS CDN blocks plain HTTP clients and bundled Chromium). Found the parser color-synonym bug (D-26). README screenshots: `tools/capture_readme_assets.py` + `tools/build_readme_assets.py`.
 
 ## F-14 Backend test suite
-VERIFIED 2026-11-20: 124 unit/API tests + 5 opt-in real-engine smoke tests. Run with a Python 3.11 that has torch/faiss (`py -3.11` on the owner's machine).
+VERIFIED 2026-11-22: 134 unit/API tests + 5 opt-in real-engine smoke tests. Run with a Python 3.11 that has torch/faiss (`py -3.11` on the owner's machine).
 
 ## F-15 Quality gates and CI
 VERIFIED locally 2026-11-20; CI first run pending on push. `.github/workflows/ci.yml`: backend pytest (CPU torch) + frontend lint/typecheck/build on every push and PR. No frontend unit tests.

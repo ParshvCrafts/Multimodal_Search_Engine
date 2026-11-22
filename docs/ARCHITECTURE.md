@@ -25,7 +25,7 @@ In-memory data: asos_clean.csv (29,971 rows, Pandas) + asos_engine/ (2 FAISS ind
 
 ## Repo layout
 ```text
-backend/app/        API + engine (see above);  backend/tests/  pytest (76 tests)
+backend/app/        API + engine (see above);  backend/tests/  pytest (134 tests)
 frontend/src/
   app/              page.tsx, search/page.tsx, products/[sku]/page.tsx, layout.tsx, globals.css
   components/       landing/, search/ (SearchBar, FilterBar, ProductGrid, ProductCard, OutfitStrip), product/, layout/

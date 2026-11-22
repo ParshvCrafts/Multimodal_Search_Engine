@@ -76,3 +76,9 @@ The server answers immediately during the 3-5 min cold start: `/health` says `lo
 
 ## D-25 Client-side sort; ESLint + CI gates (2026-11-20)
 Sorting reorders the retrieved results in the browser (instant, works for image search). `npm run lint` (eslint-config-next, `no-img-element` off per D-11), `npm run typecheck`, backend pytest run in GitHub Actions on every push. Next pinned to 16.4.5 (patched advisories; 16.4.6 skipped as under two weeks old at the time).
+
+## D-26 Parser color synonyms follow the catalog's normalization (2026-11-22)
+Parsed colors become hard filters, so a synonym must map to the family the catalog assigns (dominant `color_family` of single-word `color_clean`): charcoal → grey (was black), camel → beige, teal → green, coral → orange; added stone, ecru, oatmeal, wine, lime, mink, sand, peach, champagne, turquoise, mocha, oyster, lemon; "frock" → Dresses. Found by the benchmark (F-17): "charcoal wool coat" scored 0.0. Ambiguous words (natural, neutral, mono, floral, check) left unmapped. Tests: `TestColorSynonymsMatchCatalog`.
+
+## D-27 Benchmark labels come from catalog metadata (2026-11-22)
+No human relevance labels exist; "relevant" = matching category and color_family (text) or the same SKU (image). Cheap and reproducible, but narrow and partly circular for the full pipeline (its parser filters on the same fields). Reported as method comparison and regression check, not search quality.

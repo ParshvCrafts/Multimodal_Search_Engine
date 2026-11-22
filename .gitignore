@@ -4,6 +4,9 @@
 # LFS rules belong only on the hf-clean deploy branch (docs/DEPLOYMENT.md)
 /.gitattributes
 
+# Raw full-size screenshots (tools/capture_readme_assets.py); cropped copies live in docs/assets/
+docs/assets/raw/
+
 # Playwright MCP browser state
 .playwright-mcp/
 
