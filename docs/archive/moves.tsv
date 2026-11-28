@@ -19,3 +19,10 @@ sample.png	research/sample.png
 sample_2.png	research/sample_2.png
 frontend/README.md	(deleted: create-next-app boilerplate)
 frontend/public/{file,globe,next,vercel,window}.svg	(deleted: unreferenced create-next-app assets)
+Improving_ReadMe_Github.md (untracked)	docs/archive/readme-brief-2026-11/Improving_ReadMe_Github.md
+../ASOS_Multimodal_Search_Engine.ipynb (course folder)	research/notebook-history/ASOS_Multimodal_Search_Engine_v1_2026-03-10.ipynb
+../ASOS_Search_Engine_v2_corrected copy.ipynb (course folder)	research/notebook-history/ASOS_Search_Engine_v2_copy_2026-03-26.ipynb
+../ASOS_Search_Engine_v2_corrected.ipynb (course folder)	research/notebook-history/ASOS_Search_Engine_v2_corrected_2026-03-28.ipynb
+.superpowers/ (untracked)	(deleted: duplicate of docs/archive/brainstorm-2026-04 + server state)
+.playwright-mcp/ (untracked)	(deleted: QA screenshots and console logs)
+../asos-frontend-wt (worktree)	(removed: commit 0175af8 kept on chore/repo-cleanup)

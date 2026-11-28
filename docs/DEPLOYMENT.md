@@ -7,7 +7,6 @@
 | **Health check (ping this)** | `https://parshvpatel-multimodal-search-engine.hf.space/api/v1/health` |
 | **Full API** | `https://parshvpatel-multimodal-search-engine.hf.space` |
 | **Frontend** | `https://interlace-fashion.vercel.app` (Vercel project `interlace-multimodal-search-engine`) |
-| **Frontend (duplicate)** | `https://interlace-extra-running.vercel.app` (Vercel project `frontend`; also auto-deploys `main`, see FEATURES.md F-12) |
 | **HF Space page** | `https://huggingface.co/spaces/ParshvPatel/Multimodal_Search_Engine` |
 
 Health response when ready: `{"status":"ok","products":<n>,"engine_ready":true}`
@@ -15,8 +14,8 @@ Health response while loading: `{"status":"loading","products":0,"engine_ready":
 
 ## Current state (verified 2026-11-20)
 - HF backend: `/health` returned `{"status":"ok","products":29971,"engine_ready":true}`; `POST /api/v1/search {"query":"red floral summer dress"}` returned red dresses.
-- Both Vercel projects: last production deploy READY from `main` @ `c1fee57`; both bundles reference the `hf.space` API (live mode).
-- Branches: `main` = source of truth (GitHub). `hf-clean` = orphan deploy branch (no shared history with `main`), identical to `hf/main`; its `backend/` matched `main` as of 2026-11-20 except docstring comments. Old attempt `hf-deploy` was deleted; recoverable via tag `hf-deploy-final`.
+- Vercel: production deploys `main` and its bundle references the `hf.space` API (live mode). The duplicate project `frontend` was deleted (its URL returned 404 on 2026-11-28).
+- Branches: `main` = source of truth (GitHub). `hf-clean` = orphan deploy branch (no shared history with `main`). **Pending (2026-11-28):** `hf-clean` @ `2a1d4b4` holds `main`'s backend (exact filters, input limits, color-parser fix; 134 tests pass) and is one commit ahead of `hf/main` @ `5b6fdc0`, which is what is live. Ship it: `git push hf hf-clean:main`, then wait for `/health` → `engine_ready: true`; rollback: `git push hf 5b6fdc0:main --force`. Branch `chore/repo-cleanup` (frontend polish F-18 + docs) awaits merge to `main` (= Vercel deploy). Old attempt `hf-deploy` was deleted; recoverable via tag `hf-deploy-final`.
 - `.gitattributes` (LFS rules) belongs on `hf-clean` only; it is ignored on `main` so the tracked raw binaries there do not show as modified.
 - Order: when the frontend depends on a new API field (e.g. `filters`), deploy the backend first; an old backend silently ignores unknown fields.
 - Security (2026-11-20): the local `.env` `HF_TOKEN` matches the prefix of a token an April plan said was exposed and must be revoked. Rotate it at https://huggingface.co/settings/tokens and update the Space secret.

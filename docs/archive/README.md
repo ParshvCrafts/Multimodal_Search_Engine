@@ -13,5 +13,8 @@ Every move from the 2026-11-20 consolidation is listed in `moves.tsv`.
 | `superpowers/specs/`, `superpowers/plans/` | Backend modularization, frontend build, integration and HF deploy specs + step plans | Work done; decisions extracted to DECISIONS.md. Frontend design spec stayed live as DESIGN_SYSTEM.md |
 | `brainstorm-2026-04/` | HTML mockups from the 2026-04 design brainstorm (finals: landing-mockup-v6, search-mockup-v3, product-detail-mockup) | Design provenance |
 | `notebook-outlines/` | Section headings of the EDA and preprocessing notebook parts (no content) | Outline only; content lives in `research/` notebook and PROJECT_WRITEUP sec 7 |
+| `readme-brief-2026-11/` | Owner's README research + master agent prompt (was untracked `Improving_ReadMe_Github.md`) | Executed 2026-11-22 (current README); reusable method lives in the global `github-showcase` skill |
 
 Deleted (recoverable from git history): `frontend/README.md` (create-next-app boilerplate), five unused create-next-app SVGs in `frontend/public/`. Branch `hf-deploy` deleted; tag `hf-deploy-final` keeps it.
+
+2026-11-28 cleanup (also in `moves.tsv`): worktree `../asos-frontend-wt` removed (its commit `0175af8` lives on `chore/repo-cleanup`); untracked `.superpowers/` deleted (mockups already here in `brainstorm-2026-04/`), `.playwright-mcp/` QA screenshots/logs deleted, empty `asos_image_cache/` removed; three course-folder notebooks moved into `research/notebook-history/`.

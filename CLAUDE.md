@@ -13,6 +13,7 @@ Docs hub: `docs/INDEX.md`. Status of any feature: `docs/FEATURES.md` (grep `^## 
 
 ## Rules
 - `main` pushes redeploy Vercel. Backend deploys go through the `hf-clean` orphan branch only (`docs/DEPLOYMENT.md`); never push `main` to the `hf` remote. Deploy the backend before a frontend that depends on new API fields.
+- Finish every `hf-clean` deploy by checking `main` back out; never leave this folder on `hf-clean` or create sibling worktrees (both happened and split the project across folders, cleaned 2026-11-28). The course folder above holds only class files.
 - Runtime data `asos_clean.csv` and `asos_engine/` stay at repo root (paths in `backend/app/config.py`).
 - `docs/archive/` is history, hidden from search by `.ignore`; do not treat it as current.
 - After changing behavior, update the matching `docs/FEATURES.md` section (status + evidence + date).
