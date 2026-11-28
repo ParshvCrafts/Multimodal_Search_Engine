@@ -28,6 +28,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggle = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
     document.documentElement.classList.toggle('light', next === 'light')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f5f0e8' : '#080808')
     try { localStorage.setItem('interlace-theme', next) } catch { /* storage blocked */ }
     window.dispatchEvent(new Event(EVENT))
   }

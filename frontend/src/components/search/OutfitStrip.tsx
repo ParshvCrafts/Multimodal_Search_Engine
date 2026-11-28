@@ -16,19 +16,14 @@ export default function OutfitStrip({ items }: Props) {
         <span style={{ fontFamily: "'Georgia', serif", fontSize: '24px', fontWeight: 300, color: 'var(--text-primary)' }}>
           Complete the Look
         </span>
-        <span style={{ fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
+        <span style={{ fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
           Curated pairings
         </span>
       </div>
       <div className="product-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '20px' }}>
         {items.slice(0, 5).map(item => (
-          <Link key={item.sku} href={`/products/${item.sku}`} style={{ textDecoration: 'none' }}>
-            <div style={{
-              background: 'var(--bg-card)',
-              cursor: 'pointer',
-              border: '1px solid transparent',
-              transition: 'border-color 0.2s, transform 0.3s',
-            }}>
+          <Link key={item.sku} href={`/products/${item.sku}`} className="card-link">
+            <div className="card" style={{ background: 'var(--bg-card)', cursor: 'pointer', height: '100%' }}>
               <div style={{
                 width: '100%',
                 aspectRatio: '3/4',
@@ -39,14 +34,14 @@ export default function OutfitStrip({ items }: Props) {
               }}>
                 <ProductImage src={item.image_url} alt={item.name} />
               </div>
-              <div style={{ padding: '12px 2px 4px' }}>
+              <div style={{ padding: '12px 10px 10px' }}>
                 <div style={{ fontSize: '10px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '4px' }}>
                   {item.brand}
                 </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-primary)', lineHeight: 1.4, marginBottom: '6px', fontWeight: 300 }}>
+                <div className="clamp-2" style={{ fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.4, marginBottom: '6px', fontWeight: 300 }}>
                   {item.name}
                 </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                <div className="num" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                   £{item.price.toFixed(2)}
                 </div>
               </div>

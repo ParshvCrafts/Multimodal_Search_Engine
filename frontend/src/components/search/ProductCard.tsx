@@ -1,5 +1,3 @@
-'use client'
-import { useState } from 'react'
 import Link from 'next/link'
 import ProductImage from '@/components/common/ProductImage'
 import type { SearchResultItem } from '@/lib/types'
@@ -11,20 +9,17 @@ interface Props {
 }
 
 export default function ProductCard({ product, showScore, view = 'grid' }: Props) {
-  const [hovered, setHovered] = useState(false)
-
   // ── List layout ─────────────────────────────────────────────────────────────
   if (view === 'list') {
     return (
-      <Link href={`/products/${product.sku}`} style={{ textDecoration: 'none', display: 'block' }}>
+      <Link href={`/products/${product.sku}`} className="list-link" style={{ textDecoration: 'none', display: 'block' }}>
         <div
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
+          className="list-row"
           style={{
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'stretch',
-            background: hovered ? 'var(--bg-card)' : 'transparent',
+            background: 'transparent',
             borderBottom: '1px solid var(--border-hard)',
             cursor: 'pointer',
             transition: 'background 0.2s',
@@ -125,23 +120,23 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
             minWidth: '130px',
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-              <span style={{ fontSize: '17px', fontWeight: 300, color: 'var(--text-primary)', letterSpacing: '0.01em' }}>
+              <span className="num" style={{ fontSize: '17px', fontWeight: 300, color: 'var(--text-primary)', letterSpacing: '0.01em' }}>
                 £{product.price.toFixed(2)}
               </span>
               {showScore && (
-                <span style={{
-                  fontSize: '9px',
+                <span className="num" style={{
+                  fontSize: '10px',
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
                   color: 'var(--accent)',
-                  border: '1px solid rgba(201,169,110,0.25)',
+                  border: '1px solid var(--accent-line)',
                   padding: '2px 7px',
                 }}>
                   {Math.round(product.score * 100)}% match
                 </span>
               )}
               {!product.in_stock && (
-                <span style={{ fontSize: '9px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
+                <span style={{ fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
                   Out of stock
                 </span>
               )}
@@ -154,19 +149,16 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
 
   // ── Grid layout ─────────────────────────────────────────────────────────────
   return (
-    <Link href={`/products/${product.sku}`} style={{ textDecoration: 'none', display: 'block' }}>
+    <Link href={`/products/${product.sku}`} className="card-link">
       <div
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        className="card"
         style={{
           position: 'relative',
           background: 'var(--bg-card)',
           cursor: 'pointer',
           display: 'flex',
           flexDirection: 'column',
-          border: `1px solid ${hovered ? 'var(--border-soft)' : 'transparent'}`,
-          transform: hovered ? 'translateY(-4px)' : 'translateY(0)',
-          transition: 'border-color 0.25s, transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94)',
+          height: '100%',
         }}
       >
         {/* Image */}
@@ -185,17 +177,17 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
 
           {/* Score badge */}
           {showScore && (
-            <div style={{
+            <div className="num" style={{
               position: 'absolute',
               top: '8px',
               left: '8px',
-              fontSize: '9px',
+              fontSize: '10px',
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
               background: 'color-mix(in srgb, var(--bg-primary) 85%, transparent)',
               color: 'var(--accent)',
               padding: '3px 7px',
-              border: '1px solid rgba(201,169,110,0.25)',
+              border: '1px solid var(--accent-line)',
               pointerEvents: 'none',
             }}>
               {Math.round(product.score * 100)}% match
@@ -205,16 +197,16 @@ export default function ProductCard({ product, showScore, view = 'grid' }: Props
         </div>
 
         {/* Card body */}
-        <div style={{ padding: '12px 0 0', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <div style={{ padding: '12px 10px 10px', display: 'flex', flexDirection: 'column', flex: 1 }}>
           <div style={{ fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '5px' }}>
             {product.brand}
           </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-primary)', lineHeight: 1.45, fontWeight: 300, flex: 1, marginBottom: '8px' }}>
+          <div className="clamp-2" title={product.name} style={{ fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.45, fontWeight: 300, marginBottom: '10px' }}>
             {product.name}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingBottom: '2px' }}>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>£{product.price.toFixed(2)}</span>
-            <span style={{ fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
+            <span className="num" style={{ fontSize: '13px', color: 'var(--text-primary)' }}>£{product.price.toFixed(2)}</span>
+            <span style={{ fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginLeft: '8px' }}>
               {product.category}
             </span>
           </div>

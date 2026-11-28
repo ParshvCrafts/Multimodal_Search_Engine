@@ -24,7 +24,7 @@ export default function ProductInfo({ product }: Props) {
         </span>
         <span style={{
           fontSize: '10px', letterSpacing: '0.18em', textTransform: 'uppercase',
-          color: '#555', background: '#141414', border: '1px solid #222', padding: '4px 10px',
+          color: 'var(--text-secondary)', background: 'var(--surface-raised)', border: '1px solid var(--border-soft)', padding: '4px 10px',
         }}>
           {product.category}
         </span>
@@ -55,7 +55,7 @@ export default function ProductInfo({ product }: Props) {
           { label: 'Material', value: product.material },
         ].filter(r => r.value).map(({ label, value }) => (
           <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888' }}>{label}</span>
+            <span style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{label}</span>
             <span style={{ fontSize: '13px', color: 'var(--text-primary)', letterSpacing: '0.03em' }}>{value}</span>
           </div>
         ))}
@@ -64,7 +64,7 @@ export default function ProductInfo({ product }: Props) {
       {/* Color swatches */}
       {product.available_colors && product.available_colors.length > 0 && (
         <div style={{ marginBottom: '28px', paddingBottom: '28px', borderBottom: '1px solid var(--border-hard)' }}>
-          <div style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888', marginBottom: '12px' }}>
+          <div style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px' }}>
             Color
           </div>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -80,7 +80,7 @@ export default function ProductInfo({ product }: Props) {
                   padding: 0,
                   width: '28px', height: '28px', borderRadius: '50%',
                   background: c.hex,
-                  border: selectedColor === i ? '2px solid var(--text-primary)' : '2px solid #333',
+                  border: selectedColor === i ? '2px solid var(--text-primary)' : '2px solid var(--border-strong)',
                   cursor: 'pointer',
                   transform: selectedColor === i ? 'scale(1.12)' : 'scale(1)',
                   transition: 'border-color 0.2s, transform 0.2s',
@@ -96,7 +96,7 @@ export default function ProductInfo({ product }: Props) {
       {allSizes.length > 0 && (
         <div style={{ marginBottom: '28px', paddingBottom: '28px', borderBottom: '1px solid var(--border-hard)' }}>
           <div style={{ marginBottom: '12px' }}>
-            <span style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888' }}>Size</span>
+            <span style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Size</span>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {allSizes.map(size => {
@@ -105,6 +105,9 @@ export default function ProductInfo({ product }: Props) {
               return (
                 <button
                   key={size}
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={unavailable ? `${size}, out of stock` : size}
                   disabled={unavailable}
                   onClick={() => !unavailable && setSelectedSize(isSelected ? null : size)}
                   style={{
@@ -112,10 +115,11 @@ export default function ProductInfo({ product }: Props) {
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase',
                     background: isSelected ? 'var(--text-primary)' : 'var(--bg-card)',
-                    border: `1px solid ${isSelected ? 'var(--text-primary)' : '#222'}`,
-                    color: unavailable ? '#2e2e2e' : isSelected ? 'var(--bg-primary)' : '#888',
+                    border: `1px solid ${isSelected ? 'var(--text-primary)' : 'var(--border-soft)'}`,
+                    color: unavailable ? 'var(--text-dim)' : isSelected ? 'var(--bg-primary)' : 'var(--text-primary)',
                     cursor: unavailable ? 'not-allowed' : 'pointer',
                     textDecoration: unavailable ? 'line-through' : 'none',
+                    opacity: unavailable ? 0.5 : 1,
                     transition: 'all 0.2s', padding: '0 12px',
                   }}
                 >
@@ -134,6 +138,7 @@ export default function ProductInfo({ product }: Props) {
             href={product.url}
             target="_blank"
             rel="noopener noreferrer"
+            className="btn-solid"
             style={{
               flex: 1, height: '52px', background: 'var(--text-primary)', color: 'var(--bg-primary)',
               border: 'none', fontSize: '13px', letterSpacing: '0.2em', textTransform: 'uppercase',
@@ -151,10 +156,10 @@ export default function ProductInfo({ product }: Props) {
           onClick={() => setSaved(s => !s)}
           style={{
             width: '52px', height: '52px', background: 'var(--bg-card)',
-            border: `1px solid ${saved ? 'rgba(232,64,64,0.3)' : '#2a2a2a'}`,
+            border: `1px solid ${saved ? 'var(--saved)' : 'var(--border-strong)'}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: '20px', cursor: 'pointer',
-            color: saved ? '#e84040' : '#555', transition: 'all 0.2s', flexShrink: 0,
+            color: saved ? 'var(--saved)' : 'var(--text-secondary)', transition: 'all 0.2s', flexShrink: 0,
           }}
         >
           {saved ? '\u2665' : '\u2661'}
@@ -164,13 +169,13 @@ export default function ProductInfo({ product }: Props) {
       {/* Style tags */}
       {product.style_tags.length > 0 && (
         <div style={{ marginBottom: '28px', paddingBottom: '28px', borderBottom: '1px solid var(--border-hard)' }}>
-          <div style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888', marginBottom: '10px' }}>Style</div>
+          <div style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '10px' }}>Style</div>
           <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
             {product.style_tags.map(tag => (
-              <Link key={tag} href={`/search?q=${encodeURIComponent(tag)}`} style={{
+              <Link key={tag} href={`/search?q=${encodeURIComponent(tag)}`} className="chip" style={{
                 textDecoration: 'none',
                 fontSize: '10px', letterSpacing: '0.14em', textTransform: 'uppercase',
-                color: '#666', background: '#111', border: '1px solid #1e1e1e',
+                color: 'var(--text-secondary)', background: 'var(--surface-raised)', border: '1px solid var(--border-soft)',
                 padding: '5px 12px', cursor: 'pointer', transition: 'all 0.2s',
               }}>
                 {tag}

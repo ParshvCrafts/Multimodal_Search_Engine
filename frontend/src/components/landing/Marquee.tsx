@@ -14,8 +14,8 @@ export default function Marquee() {
   return (
     <div style={{
       background: 'var(--bg-secondary)',
-      borderTop: '1px solid #181818',
-      borderBottom: '1px solid #181818',
+      borderTop: '1px solid var(--border-hard)',
+      borderBottom: '1px solid var(--border-hard)',
       padding: '17px 0',
       overflow: 'hidden',
       whiteSpace: 'nowrap',

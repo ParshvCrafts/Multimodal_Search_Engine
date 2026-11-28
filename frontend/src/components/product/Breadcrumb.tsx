@@ -27,7 +27,7 @@ export default function Breadcrumb({ name, category, gender }: Props) {
         style={{
           display: 'flex', alignItems: 'center', gap: '8px',
           fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase',
-          color: '#555', cursor: 'pointer', background: 'none', border: 'none',
+          color: 'var(--text-secondary)', cursor: 'pointer', background: 'none', border: 'none',
           transition: 'color 0.2s', padding: 0,
         }}
       >
@@ -39,16 +39,16 @@ export default function Breadcrumb({ name, category, gender }: Props) {
         { text: name, href: null },
       ].map(({ text, href }, i) => (
         <span key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ color: '#2a2a2a', fontSize: '10px' }}>&#8250;</span>
+          <span aria-hidden="true" style={{ color: 'var(--text-dim)', fontSize: '10px' }}>&#8250;</span>
           {href ? (
             <Link href={href} style={{
               fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase',
-              color: '#555', textDecoration: 'none',
+              color: 'var(--text-secondary)', textDecoration: 'none',
             }}>
               {text}
             </Link>
           ) : (
-            <span style={{ fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#888' }}>
+            <span style={{ fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
               {text}
             </span>
           )}

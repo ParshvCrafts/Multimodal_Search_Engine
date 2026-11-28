@@ -1,14 +1,38 @@
 'use client'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useTheme } from '@/hooks/useTheme'
+
+const NAV_LINKS = [
+  { label: 'Collections', href: '/search' },
+  { label: 'About', href: '/#about' },
+  { label: 'Technology', href: '/#features' },
+]
+
+function MoonIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+    </svg>
+  )
+}
+
+function SunIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </svg>
+  )
+}
 
 export default function Navbar() {
   const { theme, toggle } = useTheme()
-  const router = useRouter()
+  const pathname = usePathname()
+  const onSearch = pathname === '/search'
 
   return (
-    <nav className="site-nav" style={{
+    <nav aria-label="Main" className="site-nav" style={{
       position: 'fixed', top: 0, left: 0, right: 0, zIndex: 200,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       padding: '0 56px', height: '68px',
@@ -18,7 +42,7 @@ export default function Navbar() {
       borderBottom: '1px solid var(--border-hard)',
       transition: 'background 0.3s',
     }}>
-      <Link href="/" style={{
+      <Link href="/" aria-label="Interlace home" style={{
         fontFamily: "'Georgia', serif",
         fontSize: '17px',
         letterSpacing: '0.45em',
@@ -26,16 +50,13 @@ export default function Navbar() {
         fontWeight: 300,
         color: 'var(--text-primary)',
         textDecoration: 'none',
+        padding: '10px 0',
       }}>
         Interlace
       </Link>
 
       <div className="nav-links" style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
-        {[
-          { label: 'Collections', href: '/search' },
-          { label: 'About', href: '/#about' },
-          { label: 'Technology', href: '/#features' },
-        ].map(({ label, href }) => (
+        {NAV_LINKS.map(({ label, href }) => (
           <Link key={label} href={href} className="nav-link" style={{
             fontSize: '13px',
             letterSpacing: '0.18em',
@@ -48,47 +69,46 @@ export default function Navbar() {
           </Link>
         ))}
 
-        <button
-          type="button"
-          onClick={() => router.push('/search')}
+        <Link
+          href="/search"
+          className="btn-solid"
+          aria-current={onSearch ? 'page' : undefined}
           style={{
             fontSize: '13px',
             letterSpacing: '0.15em',
             textTransform: 'uppercase',
-            color: theme === 'dark' ? '#080808' : '#f5f0e8',
-            background: theme === 'dark' ? '#e8e2d9' : '#1a1a1a',
+            color: 'var(--bg-primary)',
+            background: 'var(--text-primary)',
             padding: '10px 24px',
-            border: 'none',
-            cursor: 'pointer',
+            textDecoration: 'none',
             whiteSpace: 'nowrap',
-            transition: 'background 0.3s, color 0.3s',
           }}
         >
           Search
-        </button>
+        </Link>
 
         <button
           type="button"
           onClick={toggle}
+          className="theme-toggle"
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          title="Toggle light / dark mode"
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           style={{
-            width: '36px',
-            height: '36px',
+            width: '40px',
+            height: '40px',
             borderRadius: '50%',
-            background: theme === 'dark' ? '#1a1a1a' : '#e0d9ce',
-            border: `1px solid ${theme === 'dark' ? '#2e2e2e' : '#c8bfb2'}`,
+            background: 'var(--surface-raised)',
+            border: '1px solid var(--border-strong)',
+            color: 'var(--accent)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            fontSize: '16px',
-            lineHeight: '1',
-            transition: 'background 0.3s, border-color 0.3s, transform 0.35s',
+            transition: 'background 0.3s, border-color 0.3s',
             flexShrink: 0,
           }}
         >
-          {theme === 'dark' ? '🌙' : '☀️'}
+          {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
         </button>
       </div>
     </nav>

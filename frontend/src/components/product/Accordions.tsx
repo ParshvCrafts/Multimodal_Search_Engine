@@ -50,11 +50,11 @@ export default function Accordions({ product }: Props) {
               background: 'none', border: 'none',
             }}
           >
-            <span style={{ fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#888' }}>
+            <span style={{ fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
               {title}
             </span>
             <span style={{
-              fontSize: '11px', color: '#444',
+              fontSize: '11px', color: 'var(--text-secondary)',
               transform: openId === id ? 'rotate(45deg)' : 'none',
               transition: 'transform 0.25s', display: 'inline-block',
             }}>
@@ -72,12 +72,12 @@ export default function Accordions({ product }: Props) {
             }}
           >
             <div style={{ overflow: 'hidden', minHeight: 0 }}>
-            <div style={{ paddingBottom: '18px', fontSize: '13px', color: '#888', lineHeight: 1.7, letterSpacing: '0.02em' }}>
+            <div style={{ paddingBottom: '18px', fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.7, letterSpacing: '0.02em' }}>
               {type === 'list' && Array.isArray(content) ? (
                 <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {(content as string[]).map((item, i) => (
                     <li key={i} style={{ display: 'flex', gap: '10px' }}>
-                      <span style={{ color: '#333', flexShrink: 0 }}>-</span>
+                      <span aria-hidden="true" style={{ color: 'var(--text-dim)', flexShrink: 0 }}>-</span>
                       {item}
                     </li>
                   ))}

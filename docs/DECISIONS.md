@@ -82,3 +82,6 @@ Parsed colors become hard filters, so a synonym must map to the family the catal
 
 ## D-27 Benchmark labels come from catalog metadata (2026-11-22)
 No human relevance labels exist; "relevant" = matching category and color_family (text) or the same SKU (image). Cheap and reproducible, but narrow and partly circular for the full pipeline (its parser filters on the same fields). Reported as method comparison and regression check, not search quality.
+
+## D-28 Text tokens raised to WCAG AA (2026-11-28)
+Dark `--text-dim` #444 -> #7d7d7d; light `--text-secondary` #9a8a7a -> #5f5346, `--text-dim` #b8a898 -> #6e6152. The old values measured 2.0-2.9:1 on their backgrounds (AA needs 4.5:1) and were used for real text (mode label, pagination, labels). Accent, backgrounds and fonts unchanged. Added tokens `--border-strong`, `--surface-raised`, `--accent-wash`, `--accent-line`, `--danger`, `--saved`, `--shadow-pop` so components stop hardcoding dark-only hexes. Trade-off: light mode secondary text reads slightly darker than the April mockups.

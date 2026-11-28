@@ -65,6 +65,9 @@ VERIFIED 2026-11-20 at 390 px (no horizontal scroll on landing, search, product)
 
 ---
 
+## F-18 Search UX polish and theme/contrast pass (2026-11-28)
+BUILT on branch `feat/frontend-polish`, not yet deployed. Verified in a real browser against the live backend (prod build, 1440 and 390 px, dark + light): chosen image shows as a thumbnail with remove; drag-and-drop and paste attach an image; non-image files get an inline error; example-query chips on the empty state run a search; the text query syncs to `?q=` (shareable, survives reload); loading shows a card-shaped skeleton and, after 6 s, a cold-start note; errors offer "Try again". Photo + "in black" returned 20 black blazers. Hardcoded dark hexes replaced with tokens (product page no longer shows black blocks in light mode); axe colour-contrast violations on /search went from 42 to 0 (D-28). Navbar/hero CTAs are real links; SVG icons replace emoji/glyphs; card hover is CSS (also on keyboard focus); product names clamp to 2 lines; carousel autoplay pauses on focus and is off for reduced motion. Files: `frontend/src/app/search/page.tsx`, `components/search/SearchBar.tsx`, `app/globals.css`.
+
 ## F-20 Browser check of image-only upload from the UI
 PLANNED. Multimodal UI path is verified; image-only path verified via API smoke test only.
 

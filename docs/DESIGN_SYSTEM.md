@@ -52,6 +52,8 @@
 
 **Rules:** No purple. No gradients. No em dashes in content.
 
+**2026-11-28:** text tokens raised to WCAG AA and new shared tokens added; live values are in `frontend/src/app/globals.css` (see DECISIONS D-28). Components must use tokens, not hex values, so both themes work.
+
 ---
 
 ## 3. Typography

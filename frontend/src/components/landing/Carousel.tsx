@@ -109,9 +109,9 @@ export default function Carousel() {
     }
   }, [])
 
-  // Auto-advance every 3.5s; pauses while hovered
+  // Auto-advance every 3.5s; pauses while hovered or focused, off for reduced motion
   useEffect(() => {
-    if (hovered) return
+    if (hovered || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = setInterval(autoAdvance, 3500)
     return () => clearInterval(id)
   }, [hovered])
@@ -147,7 +147,7 @@ export default function Carousel() {
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
         padding: '0 56px 28px', marginBottom: '44px',
-        borderBottom: '1px solid #151515',
+        borderBottom: '1px solid var(--border-hard)',
       }}>
         <span style={{
           fontFamily: "'Georgia', serif", fontSize: '36px',
@@ -156,7 +156,7 @@ export default function Carousel() {
           Featured Pieces
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <Link href="/search" style={{
+          <Link href="/search" className="text-link" style={{
             fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase',
             color: 'var(--text-secondary)', textDecoration: 'none', transition: 'color 0.2s',
           }}>
@@ -169,8 +169,8 @@ export default function Carousel() {
             <button key={label} type="button" onClick={() => step(delta)}
               aria-label={name} style={{
               width: '44px', height: '44px',
-              border: '1px solid #2a2a2a', background: 'transparent',
-              color: '#888', fontSize: '16px', cursor: 'pointer',
+              border: '1px solid var(--border-strong)', background: 'transparent',
+              color: 'var(--text-secondary)', fontSize: '16px', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'all 0.25s',
             }}>
@@ -185,6 +185,8 @@ export default function Carousel() {
         style={{ overflow: 'hidden', padding: '0 56px' }}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onFocus={handleMouseEnter}
+        onBlur={handleMouseLeave}
       >
         <div
           ref={trackRef}
@@ -200,7 +202,7 @@ export default function Carousel() {
             return (
             <Link
               key={`${card.sku}-${i}`}
-              className="carousel-slide"
+              className="carousel-slide card-link"
               href={`/products/${card.sku}`}
               aria-hidden={isClone ? 'true' : undefined}
               tabIndex={isClone ? -1 : undefined}
@@ -211,18 +213,16 @@ export default function Carousel() {
                 minWidth: 0,
               }}
             >
-              <div className="carousel-card" style={{
+              <div className="carousel-card card" style={{
                 background: 'var(--bg-card)',
                 cursor: 'pointer',
                 display: 'flex',
                 flexDirection: 'column',
-                transition: 'transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94), border-color 0.25s',
-                border: '1px solid transparent',
               }}>
                 {/* Image */}
                 <div style={{
                   width: '100%', aspectRatio: '3/4',
-                  background: '#161616',
+                  background: 'var(--bg-card)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   flexShrink: 0,
                   overflow: 'hidden',
@@ -235,7 +235,7 @@ export default function Carousel() {
                       style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                     />
                   ) : (
-                    <span style={{ fontSize: '11px', letterSpacing: '0.2em', color: '#2a2a2a', textTransform: 'uppercase' }}>
+                    <span style={{ fontSize: '11px', letterSpacing: '0.2em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
                       Product Image
                     </span>
                   )}
@@ -245,11 +245,11 @@ export default function Carousel() {
                   <div style={{ fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '7px' }}>
                     {card.brand}
                   </div>
-                  <div style={{ fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.5, fontWeight: 300, flex: 1, marginBottom: '12px' }}>
+                  <div className="clamp-2" style={{ fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.5, fontWeight: 300, marginBottom: '12px' }}>
                     {card.name}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
-                    <span style={{ fontSize: '13px', color: '#888' }}>&pound;{card.price.toFixed(2)}</span>
+                    <span className="num" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>&pound;{card.price.toFixed(2)}</span>
                     <span style={{ fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{card.category}</span>
                   </div>
                 </div>
@@ -267,12 +267,15 @@ export default function Carousel() {
             key={i}
             type="button"
             aria-label={`Go to slide ${i + 1}`}
+            aria-current={activeDot === i ? 'true' : undefined}
             onClick={() => jumpToDot(i)}
             style={{
-              height: '2px',
+              // 2px bar drawn inside a 24px-tall hit area (content-box clip)
+              height: '24px',
               width: activeDot === i ? '56px' : '28px',
-              background: activeDot === i ? 'var(--accent)' : '#222',
-              border: 'none', padding: 0, cursor: 'pointer',
+              background: activeDot === i ? 'var(--accent)' : 'var(--border-strong)',
+              backgroundClip: 'content-box',
+              border: 'none', padding: '11px 0', cursor: 'pointer',
               transition: 'background 0.3s, width 0.35s',
             }}
           />

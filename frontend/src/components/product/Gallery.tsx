@@ -40,7 +40,7 @@ export default function Gallery({ imageUrls, imageUrl, score, productName }: Pro
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
         ) : (
-          <span style={{ fontSize: '11px', letterSpacing: '0.18em', color: '#2a2a2a', textTransform: 'uppercase' }}>No Image</span>
+          <span style={{ fontSize: '11px', letterSpacing: '0.18em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>No Image</span>
         )}
 
         {/* Match score badge - top left */}
@@ -48,8 +48,8 @@ export default function Gallery({ imageUrls, imageUrl, score, productName }: Pro
           <div style={{
             position: 'absolute', top: '16px', left: '16px',
             fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase',
-            background: 'rgba(8,8,8,0.88)', color: 'var(--accent)',
-            padding: '5px 10px', border: '1px solid rgba(201,169,110,0.3)', zIndex: 2,
+            background: 'color-mix(in srgb, var(--bg-primary) 88%, transparent)', color: 'var(--accent)',
+            padding: '5px 10px', border: '1px solid var(--accent-line)', zIndex: 2,
             pointerEvents: 'none',
           }}>
             {Math.round(score * 100)}% match

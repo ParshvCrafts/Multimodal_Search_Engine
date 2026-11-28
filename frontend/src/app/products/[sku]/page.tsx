@@ -56,7 +56,8 @@ export default async function ProductDetailPage({ params }: Props) {
       <CompleteTheLook
         items={relatedItems}
         title="You May Also Like"
-        subtitle="View all"
+        subtitle={product.category ? `More ${product.category}` : 'More like this'}
+        subtitleHref={`/search?q=${encodeURIComponent(product.category || product.name)}`}
       />
       <Footer />
     </main>

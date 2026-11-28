@@ -37,7 +37,7 @@ export default function SearchTeaser() {
       </h2>
       <p style={{
         fontSize: '16px',
-        color: '#888',
+        color: 'var(--text-secondary)',
         marginBottom: '52px',
         letterSpacing: '0.02em',
         lineHeight: 1.65,
@@ -70,11 +70,13 @@ export default function SearchTeaser() {
             letterSpacing: '0.03em',
           }}
         />
-        <div style={{ width: '1px', background: 'var(--border-hard)', flexShrink: 0 }} />
-        <Link href="/search" style={{ padding: '19px 22px', fontSize: '14px', color: '#777', cursor: 'pointer', display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+        <div className="divider" style={{ width: '1px', background: 'var(--border-hard)', flexShrink: 0 }} />
+        <Link href="/search" className="btn-ghost" style={{ padding: '19px 22px', fontSize: '14px', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
           Upload
         </Link>
         <button
+          type="button"
+          className="btn-solid"
           onClick={handleSearch}
           style={{
             padding: '19px 30px',

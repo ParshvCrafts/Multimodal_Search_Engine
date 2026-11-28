@@ -155,7 +155,7 @@ export default function FilterBar({
             minWidth:    `${DROPDOWN_W}px`,
             height:      `${panelH}px`,
             overflowY:   scrollable ? 'auto' : 'hidden',
-            boxShadow:   '0 12px 40px rgba(0,0,0,0.55)',
+            boxShadow:   'var(--shadow-pop)',
           }}
         >
           {opts.map(option => {
@@ -165,6 +165,7 @@ export default function FilterBar({
                 key={option}
                 type="button"
                 role="option"
+                className="dropdown-option"
                 aria-selected={isSelected}
                 onMouseDown={e => e.stopPropagation()} // don't trigger outside-click handler
                 onClick={() => handleOptionClick(dropdown.label, option)}
@@ -178,7 +179,7 @@ export default function FilterBar({
                   fontSize:        '12px',
                   letterSpacing:   '0.1em',
                   color:           isSelected ? 'var(--accent)' : 'var(--text-primary)',
-                  background:      isSelected ? 'rgba(201,169,110,0.07)' : 'transparent',
+                  background:      isSelected ? 'var(--accent-wash)' : 'transparent',
                   border:          'none',
                   borderBottom:    '1px solid var(--border-hard)',
                   cursor:          'pointer',
@@ -266,13 +267,11 @@ export default function FilterBar({
               {activeVal
                 ? <span style={{ color: 'var(--accent)' }}>{activeVal}</span>
                 : label}
-              <span style={{
-                fontSize:   '8px',
-                opacity:    0.45,
+              <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3" style={{
+                opacity:    0.6,
                 transform:  isOpen ? 'rotate(180deg)' : 'none',
                 transition: 'transform 0.2s',
-                display:    'inline-block',
-              }}>▼</span>
+              }}><path d="M1.5 3.5L5 7l3.5-3.5" /></svg>
             </button>
           )
         })}
@@ -340,7 +339,10 @@ export default function FilterBar({
           ))}
 
           {/* View toggle */}
-          {([{ v: 'grid', icon: '⊞' }, { v: 'list', icon: '≡' }] as const).map(({ v, icon }) => (
+          {([
+            { v: 'grid', icon: <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2"><rect x="1" y="1" width="5" height="5" /><rect x="8" y="1" width="5" height="5" /><rect x="1" y="8" width="5" height="5" /><rect x="8" y="8" width="5" height="5" /></svg> },
+            { v: 'list', icon: <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M1 3h12M1 7h12M1 11h12" /></svg> },
+          ] as const).map(({ v, icon }) => (
             <button
               key={v}
               type="button"

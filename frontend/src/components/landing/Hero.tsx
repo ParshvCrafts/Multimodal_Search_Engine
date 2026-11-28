@@ -1,11 +1,10 @@
 'use client'
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 export default function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const heroImgRef = useRef<HTMLImageElement>(null)
-  const router = useRouter()
   const [imageLoaded, setImageLoaded] = useState(false)
   const [imageError, setImageError] = useState(false)
 
@@ -58,7 +57,7 @@ export default function Hero() {
         <img
           ref={heroImgRef}
           src="/main.png?v=2"
-          alt="Interlace Fashion"
+          alt="A woman in a camel overcoat and blue suit walking down a city street"
           onLoad={onHeroLoad}
           onError={onHeroError}
           style={{
@@ -94,13 +93,13 @@ export default function Hero() {
             <div style={{
               width: '80px',
               height: '80px',
-              border: '1px solid #222',
+              border: '1px solid var(--border-soft)',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '28px',
-              color: '#333',
+              color: 'var(--text-dim)',
             }}>
               ✦
             </div>
@@ -189,17 +188,18 @@ export default function Hero() {
         </p>
 
         {/* CTA */}
-        <button
-          onClick={() => router.push('/search')}
+        <Link
+          href="/search"
+          className="btn-solid"
           style={{
+            display: 'inline-block',
             fontSize: '13px', letterSpacing: '0.2em', textTransform: 'uppercase',
             color: 'var(--bg-primary)', background: 'var(--text-primary)',
-            padding: '15px 36px', border: 'none', cursor: 'pointer',
-            transition: 'opacity 0.2s',
+            padding: '15px 36px', textDecoration: 'none',
           }}
         >
           Explore Search
-        </button>
+        </Link>
       </div>
     </div>
   )

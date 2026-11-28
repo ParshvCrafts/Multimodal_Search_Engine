@@ -47,7 +47,7 @@ export default function ProductGrid({ products, total, view }: Props) {
         borderBottom: '1px solid var(--border-hard)',
       }}>
         <span style={{ fontSize: '13px', color: 'var(--text-secondary)', letterSpacing: '0.05em' }}>
-          <strong style={{ color: 'var(--text-primary)', fontWeight: 'normal' }}>{total}</strong> results
+          <strong className="num" style={{ color: 'var(--text-primary)', fontWeight: 'normal' }}>{total}</strong> {total === 1 ? 'result' : 'results'}
         </span>
         {showPagination && (
           <span style={{
@@ -84,7 +84,7 @@ export default function ProductGrid({ products, total, view }: Props) {
                   textTransform: 'uppercase',
                   cursor: 'pointer',
                   background: safePage === i ? 'var(--text-primary)' : 'var(--bg-card)',
-                  color: safePage === i ? 'var(--bg-primary)' : 'var(--text-dim)',
+                  color: safePage === i ? 'var(--bg-primary)' : 'var(--text-secondary)',
                   border: `1px solid ${safePage === i ? 'var(--text-primary)' : 'var(--border-soft)'}`,
                   transition: 'all 0.2s',
                 }}
@@ -99,7 +99,7 @@ export default function ProductGrid({ products, total, view }: Props) {
       {/* Product grid */}
       {products.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '80px 0', color: 'var(--text-secondary)' }}>
-          <div style={{ fontFamily: "'Georgia', serif", fontSize: '24px', fontWeight: 300, marginBottom: '16px' }}>
+          <div style={{ fontFamily: "'Georgia', serif", fontSize: '24px', fontWeight: 300, marginBottom: '16px', color: 'var(--text-primary)' }}>
             No results found
           </div>
           <div style={{ fontSize: '14px' }}>Try a different search term, remove a filter, or upload an image.</div>
