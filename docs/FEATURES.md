@@ -19,7 +19,7 @@ VERIFIED (unit, 15 tests). Dictionary translation FR/ES/DE/IT only; spell correc
 
 ## F-03 Filters (Gender/Category/Color/Size/Price), sort, retrieve count
 VERIFIED 2026-11-20 (test_filters.py 34 tests, smoke test, browser: Skirts + Black gave 20/20 black skirts). UI sends structured `filters` to `POST /search`; the backend filters the whole catalog first, then ranks (D-21), and never relaxes a UI filter (D-22). Category list matches the catalog (no Bags/Shoes: the data has 0 and 3). Sort is client-side over retrieved results. Files: `frontend/src/components/search/FilterBar.tsx` (`toSearchFilters`), `engine/search_engine.py` (`_apply_explicit_filters`, `_filtered_retrieval`), `engine/reranker.py` (`size_matches`, `locked`).
-LIVE GAP (checked 2026-11-28): the deployed HF backend predates this, ignores `filters`, so filters do nothing on the live site ("summer" + category Shoes returned Tops/Underwear). Fix ready as local commit `2a1d4b4` on `hf-clean`, awaiting push (DEPLOYMENT.md).
+LIVE since 2026-11-28 (`hf-clean` @ `2a1d4b4`): live API "summer" + Shoes gave 3/3 Shoes, Skirts + Black gave 10/10 black skirts. Before that the live backend ignored `filters`.
 History: until 2026-11-20 filters were appended as query words; the parser ignored most of them (8/15 categories, both genders, 10/13 sizes) and size never matched "UK 8"-style values.
 
 ## F-04 Image upload search
@@ -44,7 +44,7 @@ PRESENT-UNVERIFIED after 2026-11-20 rewrite to `useSyncExternalStore` (no flash,
 PRESENT-UNVERIFIED. Active when `NEXT_PUBLIC_API_URL` is unset. `lib/mock-data.ts`.
 
 ## F-11 Backend deployment (HuggingFace Spaces)
-VERIFIED live 2026-11-20 (health ok again 2026-11-28), but live code is `hf/main` @ `5b6fdc0`, older than `main`'s backend: missing exact filters (F-03), input limits and the color-parser fix (D-26). Deploy branch `hf-clean`; runbook [DEPLOYMENT.md](DEPLOYMENT.md). Engine loads in a background thread: `/health` reports `loading`, then `ok` (or `error` if loading crashed). Sleeps after 48 h idle; cold start 3-5 min.
+VERIFIED live 2026-11-28: `hf/main` @ `2a1d4b4` (= `main` backend) RUNNING, health ok, exact filters and color-parser fix confirmed via live API ("charcoal wool coat" → grey coats). Deploy branch `hf-clean`; runbook [DEPLOYMENT.md](DEPLOYMENT.md). Engine loads in a background thread: `/health` reports `loading`, then `ok` (or `error` if loading crashed). Sleeps after 48 h idle; cold start 3-5 min.
 
 ## F-12 Frontend deployment (Vercel)
 VERIFIED 2026-11-20: one project, `interlace-multimodal-search-engine` → https://interlace-fashion.vercel.app, auto-deploys `main`. Duplicate project `frontend` deleted 2026-11-20.
@@ -67,7 +67,7 @@ VERIFIED 2026-11-20 at 390 px (no horizontal scroll on landing, search, product)
 ---
 
 ## F-18 Search UX polish and theme/contrast pass (2026-11-28)
-BUILT (commit `0175af8`, now on branch `chore/repo-cleanup`), not yet merged to `main` or deployed. Verified in a real browser against the live backend (prod build, 1440 and 390 px, dark + light): chosen image shows as a thumbnail with remove; drag-and-drop and paste attach an image; non-image files get an inline error; example-query chips on the empty state run a search; the text query syncs to `?q=` (shareable, survives reload); loading shows a card-shaped skeleton and, after 6 s, a cold-start note; errors offer "Try again". Photo + "in black" returned 20 black blazers. Hardcoded dark hexes replaced with tokens (product page no longer shows black blocks in light mode); axe colour-contrast violations on /search went from 42 to 0 (D-28). Navbar/hero CTAs are real links; SVG icons replace emoji/glyphs; card hover is CSS (also on keyboard focus); product names clamp to 2 lines; carousel autoplay pauses on focus and is off for reduced motion. Files: `frontend/src/app/search/page.tsx`, `components/search/SearchBar.tsx`, `app/globals.css`.
+Merged to `main` and pushed 2026-11-28 (commit `0175af8`; Vercel production deploy). Verified in a real browser against the live backend (prod build, 1440 and 390 px, dark + light): chosen image shows as a thumbnail with remove; drag-and-drop and paste attach an image; non-image files get an inline error; example-query chips on the empty state run a search; the text query syncs to `?q=` (shareable, survives reload); loading shows a card-shaped skeleton and, after 6 s, a cold-start note; errors offer "Try again". Photo + "in black" returned 20 black blazers. Hardcoded dark hexes replaced with tokens (product page no longer shows black blocks in light mode); axe colour-contrast violations on /search went from 42 to 0 (D-28). Navbar/hero CTAs are real links; SVG icons replace emoji/glyphs; card hover is CSS (also on keyboard focus); product names clamp to 2 lines; carousel autoplay pauses on focus and is off for reduced motion. Files: `frontend/src/app/search/page.tsx`, `components/search/SearchBar.tsx`, `app/globals.css`.
 
 ## F-20 Browser check of image-only upload from the UI
 PLANNED. Multimodal UI path is verified; image-only path verified via API smoke test only.
