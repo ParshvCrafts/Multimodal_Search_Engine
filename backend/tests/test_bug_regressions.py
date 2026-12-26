@@ -22,6 +22,7 @@ def _tiny_engine(n=3, dim=4):
     engine.metadata = pd.DataFrame({
         "sku": [str(100 + i) for i in range(n)],
         "name": [f"item {i}" for i in range(n)],
+        "color_clean": ["black"] * n,
         "price": [10.0 * (i + 1) for i in range(n)],
         "primary_image_url": ["https://x/y.jpg"] * n,
         "search_text": [f"item {i}" for i in range(n)],

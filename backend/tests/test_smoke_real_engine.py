@@ -88,3 +88,25 @@ def test_structured_filters_are_exact(client):
     for item in r.json()["results"][:5]:
         detail = client.get(f"/api/v1/products/{item['sku']}").json()
         assert size_matches("8", detail["sizes_available"])
+
+
+def test_photo_plus_colour_keeps_the_garment_in_the_photo(client):
+    """Regression: a trench coat photo + "in green" returned trousers and shirts."""
+    b64 = base64.b64encode(SAMPLE_IMAGE.read_bytes()).decode()
+    body = client.post("/api/v1/search", json={"query": "in green", "image_b64": b64, "top_n": 8}).json()
+    assert body["query_info"]["parsed_category"] == "Coats & Jackets"
+    assert body["query_info"]["category_from_image"] is True
+    assert {i["category"] for i in body["results"]} == {"Coats & Jackets"}
+    assert {i["color_family"] for i in body["results"]} == {"green"}
+
+    # Words that name a garment win over the photo.
+    body = client.post("/api/v1/search", json={"query": "green dress", "image_b64": b64, "top_n": 5}).json()
+    assert body["query_info"]["category_from_image"] is False
+    assert {i["category"] for i in body["results"]} == {"Dresses"}
+
+
+@pytest.mark.parametrize("query", ["anorak jacket in green", "formal coat in black", "red dress"])
+def test_results_never_repeat_a_product(client, query):
+    items = client.post("/api/v1/search", json={"query": query, "top_n": 50}).json()["results"]
+    keys = [(i["name"], i["color"]) for i in items]
+    assert len(keys) == len(set(keys))

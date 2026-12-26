@@ -45,6 +45,12 @@ class MultilingualHandler:
         'mini': 'mini', 'maxi': 'maxi', 'midi': 'midi',
         'pas cher': 'budget', 'luxe': 'luxury', 'bon marché': 'cheap',
 
+        # French inflected forms
+        'robes': 'dresses', 'noire': 'black', 'noires': 'black', 'noirs': 'black',
+        'blanche': 'white', 'blanches': 'white', 'verte': 'green', 'vertes': 'green',
+        'bleue': 'blue', 'bleues': 'blue', 'grise': 'grey', 'fleurie': 'floral',
+        'fleurs': 'floral', 'rayée': 'striped', 'élégante': 'elegant',
+
         # Spanish
         'vestido': 'dress', 'falda': 'skirt', 'camisa': 'shirt',
         'pantalón': 'trousers', 'pantalones': 'trousers', 'chaqueta': 'jacket',
@@ -58,6 +64,9 @@ class MultilingualHandler:
         'algodón': 'cotton', 'seda': 'silk', 'cuero': 'leather',
         'verano': 'summer', 'invierno': 'winter',
 
+        # Spanish inflected forms
+        'roja': 'red', 'negra': 'black', 'blanca': 'white', 'amarilla': 'yellow',
+
         # German
         'kleid': 'dress', 'rock': 'skirt', 'hemd': 'shirt', 'bluse': 'blouse',
         'hose': 'trousers', 'jacke': 'jacket', 'mantel': 'coat',
@@ -70,6 +79,12 @@ class MultilingualHandler:
         'seide': 'silk', 'baumwolle': 'cotton', 'leder': 'leather',
         'sommer': 'summer', 'winter': 'winter',
 
+        # German inflected forms
+        'schwarzes': 'black', 'schwarze': 'black', 'schwarzer': 'black',
+        'rotes': 'red', 'roter': 'red', 'weißes': 'white', 'weiße': 'white',
+        'blaues': 'blue', 'blaue': 'blue', 'grünes': 'green', 'grüne': 'green',
+        'gelbes': 'yellow', 'graue': 'grey', 'grauer': 'grey', 'braune': 'brown',
+
         # Italian
         'abito': 'dress', 'gonna': 'skirt', 'camicia': 'shirt',
         'giacca': 'jacket', 'cappotto': 'coat', 'scarpe': 'shoes',
@@ -78,6 +93,9 @@ class MultilingualHandler:
         'grigio': 'grey', 'giallo': 'yellow', 'donna': 'women', 'uomo': 'men',
         'seta': 'silk', 'cotone': 'cotton', 'pelle': 'leather',
         'estate': 'summer', 'inverno': 'winter',
+
+        # Italian inflected forms
+        'rossa': 'red', 'nera': 'black', 'bianca': 'white', 'gialla': 'yellow',
 
         # Portuguese
         'vestido': 'dress', 'saia': 'skirt', 'calça': 'trousers',
@@ -177,11 +195,16 @@ class MultilingualHandler:
 
             word = words[i]
             if word in cls.FASHION_DICT:
-                translated.append(cls.FASHION_DICT[word])
-                was_translated = True
+                english = cls.FASHION_DICT[word]
+                translated.append(english)
+                # Words shared with English ("orange", "floral") are not a translation.
+                was_translated = was_translated or english != word
             else:
                 translated.append(word)
             i += 1
+
+        if not was_translated and lang == 'other':
+            return query, 'en', False
 
         result = ' '.join(translated)
         if was_translated:

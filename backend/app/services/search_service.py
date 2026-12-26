@@ -153,6 +153,7 @@ def search(engine: ASOSSearchEngine, request: SearchRequest) -> SearchResponse:
         was_spell_corrected=bool(raw_qi.get("was_spell_corrected", False)),
         spell_suggestion=raw_qi.get("spell_suggestion"),
         parsed_category=raw_qi.get("parsed_category"),
+        category_from_image=bool(raw_qi.get("category_from_image", False)),
         parsed_color=raw_qi.get("parsed_color"),
         parsed_price_range=list(raw_qi.get("parsed_price_range", [None, None])),
         parsed_gender=raw_qi.get("parsed_gender"),

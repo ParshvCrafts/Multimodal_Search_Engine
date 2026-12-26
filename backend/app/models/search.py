@@ -63,6 +63,8 @@ class QueryInfo(BaseModel):
     was_spell_corrected: bool = False
     spell_suggestion: Optional[str] = None
     parsed_category: Optional[str] = None
+    # True when the category came from the uploaded photo, not from the words.
+    category_from_image: bool = False
     parsed_color: Optional[str] = None
     parsed_price_range: list[Optional[float]] = [None, None]
     parsed_gender: Optional[str] = None
