@@ -30,9 +30,9 @@ POST /search/evaluate          → offline evaluation (not used by frontend, una
 
 ## Frontend Routes
 ```
-/                 Landing — brand story, featured carousel, search teaser
-/search           Search — text/image/multimodal input, results grid, outfit strip
-/products/[sku]   Product detail — gallery, info, accordions, "Complete the Look", "You May Also Like"
+/                 Landing: live search field, example searches, photo + words, how it works
+/search           Search — text/image/multimodal input, results grid
+/products/[sku]   Product detail — photos, facts, sizes, similar items, "Wear it with"
 ```
 
 ## Non-Functional Requirements

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-22",
+  "generated": "2026-12-25",
   "hardware": {
     "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
     "device": "cpu",
@@ -818,7 +818,7 @@
       }
     ],
     "latency_ms_full_pipeline": {
-      "p50": 40.9,
+      "p50": 41.4,
       "p95": 44.3,
       "n": 89
     }
@@ -955,7 +955,7 @@
     ],
     "latency_ms_full_pipeline": {
       "p50": 42.9,
-      "p95": 54.9,
+      "p95": 45.8,
       "n": 15
     }
   },
@@ -963,25 +963,25 @@
     "n_images": 200,
     "metrics": {
       "proxy_index_only": {
-        "exact_sku_hit@1": 0.18,
-        "exact_sku_hit@10": 0.48,
-        "mrr@100": 0.274,
-        "same_category_p@10": 0.617,
-        "same_color_p@10": 0.651
+        "exact_sku_hit@1": 0.14,
+        "exact_sku_hit@10": 0.495,
+        "mrr@100": 0.253,
+        "same_category_p@10": 0.615,
+        "same_color_p@10": 0.649
       },
       "text_index_only": {
-        "exact_sku_hit@1": 0.185,
-        "exact_sku_hit@10": 0.48,
-        "mrr@100": 0.289,
-        "same_category_p@10": 0.62,
-        "same_color_p@10": 0.648
+        "exact_sku_hit@1": 0.12,
+        "exact_sku_hit@10": 0.49,
+        "mrr@100": 0.243,
+        "same_category_p@10": 0.621,
+        "same_color_p@10": 0.65
       },
       "fused_production": {
-        "exact_sku_hit@1": 0.18,
-        "exact_sku_hit@10": 0.48,
-        "mrr@100": 0.275,
-        "same_category_p@10": 0.621,
-        "same_color_p@10": 0.651
+        "exact_sku_hit@1": 0.14,
+        "exact_sku_hit@10": 0.495,
+        "mrr@100": 0.251,
+        "same_category_p@10": 0.618,
+        "same_color_p@10": 0.65
       }
     },
     "chance": {
@@ -990,8 +990,8 @@
       "exact_sku_hit@10": 0.00033
     },
     "latency_ms_image_encode": {
-      "p50": 65.3,
-      "p95": 78.6,
+      "p50": 54.7,
+      "p95": 65.4,
       "n": 200
     }
   }

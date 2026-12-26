@@ -15,7 +15,7 @@ Interlace is an end-to-end multimodal semantic search engine built over a real A
 
 The system spans the full ML engineering stack: data acquisition, heavy preprocessing, embedding-based retrieval, hybrid reranking, a production-grade REST API, and a polished consumer-facing frontend with dark/light mode, filters, outfit recommendations, and product detail views.
 
-**The core problem it solves:** keyword search fails fashion. A query like "effortless summer look, not too casual" has no exact keyword match in a product database, but it has a clear meaning that an embedding-based system can retrieve against. Interlace makes that possible.
+**The core problem it solves:** keyword search fails fashion. A query like "crimson evening gown" may share no words with the right product's title, but it has a clear meaning that an embedding-based system can retrieve against. Interlace makes that possible.
 
 ---
 
@@ -51,7 +51,7 @@ The project followed a realistic industry arc from messy real-world data to a de
 
 **Modularization and API layer:** The notebook code was broken into focused modules: encoder, dual FAISS index, BM25, query parser, NLP utilities, reranker, and the main search engine class. A FastAPI application wraps these with typed Pydantic schemas, a lifespan startup hook that initializes the engine, CORS middleware, and structured error handling.
 
-**Frontend:** A Next.js 15 App Router frontend with TypeScript strict mode was built to provide a consumer-quality UI. It includes a landing page with a featured product carousel (curated from real ASOS SKUs), a full search page with filters and result views, product detail pages with gallery, accordions, outfit completion, and similar product recommendations.
+**Frontend:** A Next.js 15 App Router frontend with TypeScript strict mode was built to provide a consumer-quality UI. It includes a landing page with a live search field and real example results, a search page with filters that shows what the engine understood, and product pages with photos, sizes and similar items.
 
 **Deployment:** The backend is containerized with Docker and deployed on HuggingFace Spaces (free CPU tier). Pre-built FAISS indexes and the product CSV are baked into the Docker image to avoid a 3-5 hour rebuild on cold start. The frontend is deployed on Vercel.
 
@@ -59,7 +59,7 @@ The project followed a realistic industry arc from messy real-world data to a de
 
 ## 4. Core Technical Concepts
 
-**Embeddings** are dense numerical vector representations of data — text or images — where similar meanings are encoded as nearby points in high-dimensional space. A 512-dimensional embedding of "black leather jacket" and "dark moto jacket" will be close together; "summer floral dress" will be far away. All retrieval in this system is distance-based in embedding space.
+**Embeddings** are dense numerical vector representations of data — text or images — where similar meanings are encoded as nearby points in high-dimensional space. A 512-dimensional embedding of "crimson evening gown" and "long red satin dress" will be close together; "camel trench coat" will be far away. All retrieval in this system is distance-based in embedding space.
 
 **Semantic search** uses these embeddings to retrieve by meaning. Instead of asking "does this document contain the word X?", it asks "is this document's embedding close to the query's embedding?" This enables vocabulary-invariant retrieval.
 
@@ -124,7 +124,7 @@ HuggingFace Spaces — FastAPI Backend (Docker, CPU)
 
 **Next.js 15 (App Router)** was chosen for file-based routing, server component architecture, TypeScript strictness support, Vercel zero-config deployment, and its maturity in the React ecosystem.
 
-**Tailwind CSS v4** with a custom design system (dark serif editorial aesthetic: `--bg-primary: #080808`, `--accent: #c9a96e`, Georgia/Palatino type stack). GSAP powers the hero animation.
+**CSS Modules** with one token file ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)). The first version used Tailwind, GSAP and Framer Motion; the 2026-12 redesign needed none of them.
 
 ---
 
@@ -213,12 +213,12 @@ When price intent is detected, the weight distribution shifts to include a **pri
 | Progressive filter relaxation | Always return results, never empty page | Ordered constraint dropping in 4 phases |
 | Prompt ensembling | More stable CLIP text embeddings | 5-template average + re-normalize |
 | BM25 hybrid ranking | Exact keyword recall complementing CLIP | Custom BM25 implementation |
-| Outfit recommendations | "Complete the Look" | Category compatibility graph + color harmony |
+| Outfit recommendations | "Wear it with" | Category compatibility graph + color harmony |
 | Similar products | Visual neighbors for a given product | CLIP embedding nearest neighbor |
 | Suggested searches | Related query ideas from result set | Color, brand, style tag, price suggestions |
 | Price proximity ranking | Budget-aware reranking | Gaussian decay from stated price |
-| Filter UI | Gender, Category, Color, Size, Price | Frontend dropdowns → query term injection |
-| Dark/light mode | Noir editorial + clean light theme | CSS variables + localStorage + blocking script |
+| Filter UI | Gender, Category, Color, Size, Price | Frontend dropdowns → structured `filters`, applied before ranking |
+| Dark/light mode | Pale studio + charcoal theme | CSS variables + localStorage + blocking script |
 | Mock mode | Frontend-only development without backend | ENV var toggle, in-memory mock data |
 
 ---
@@ -233,14 +233,14 @@ The project includes a formal `SearchEvaluator` class (`backend/app/engine/evalu
 - **MRR (Mean Reciprocal Rank)**: The reciprocal of the rank of the first relevant result, averaged across queries. Measures how quickly a relevant product surfaces — critical for user experience.
 - **Latency (ms)**: Wall-clock time from query to results, measured per query and aggregated as mean and median.
 
-**Formal benchmark numbers** were not locked in during this project iteration — the evaluator is structurally ready but a labeled test set with ground-truth relevant SKUs per query was not assembled as a fixed evaluation artifact. Informal qualitative testing showed the hybrid pipeline outperforming either CLIP-alone or BM25-alone on intent-rich queries and structural queries with price/color/category constraints. The target non-functional requirement is sub-2-second response after engine warm-up.
+**Measured numbers** are in [BENCHMARK.md](BENCHMARK.md) (labels from catalog metadata). A human-labeled query set does not exist yet. The target non-functional requirement is sub-2-second response after engine warm-up.
 
 ---
 
 ## 11. Capabilities, Limitations, and Trade-Offs
 
 **Strengths:**
-- Handles vocabulary-agnostic, aesthetic, and vibe-driven queries that keyword search cannot.
+- Finds products described in words their titles do not use, which keyword search cannot.
 - Degrades gracefully under tight filter constraints via progressive relaxation rather than returning zero results.
 - The dual-index RRF architecture is more robust than either retrieval system alone.
 - Prompt ensembling reduces embedding variance from arbitrary query phrasing.
