@@ -331,17 +331,27 @@ class ASOSSearchEngine:
         )
 
         # Encode query
+        category_from_image = False
         if query_image is not None:
             query_vec = self.encoder.encode_multimodal_query(
                 parsed.vibe_text, query_image, text_weight
             )
+            if parsed.category_filter is None:
+                # "in green" + a coat photo means a green coat: words that name no
+                # garment only edit the photo, so keep the garment it shows.
+                inferred = self._category_from_image(self.encoder.encode_images([query_image])[0])
+                if inferred:
+                    parsed.category_filter = inferred
+                    locked = locked | {'category_filter'}
+                    category_from_image = True
         else:
             query_vec = self.encoder.encode_query_text(parsed.vibe_text)
 
         # Retrieval with RRF over the image-proxy and text embeddings.
         if locked:
-            # Explicit UI filters: filter the whole catalog first, then rank that
-            # subset, so strict filters are not starved by a 300-item ANN pool.
+            # Explicit UI filters (or the photo's garment type): filter the whole
+            # catalog first, then rank that subset, so strict filters are not
+            # starved by a 300-item ANN pool.
             candidate_indices, rrf_scores = self._filtered_retrieval(query_vec[0], parsed, locked)
         else:
             candidate_indices, rrf_scores = self.dual_index.search_fused(
@@ -373,7 +383,7 @@ class ASOSSearchEngine:
             'product_details', 'materials', 'url',
         ]
         available_cols = [c for c in result_cols if c in ranked.columns]
-        results = ranked[available_cols].head(top_n).reset_index(drop=True)
+        results = self._drop_repeats(ranked[available_cols]).head(top_n).reset_index(drop=True)
 
         # ── Apply sort ──
         if sort_by != 'relevance' and sort_by in self.SORT_OPTIONS:
@@ -396,6 +406,7 @@ class ASOSSearchEngine:
             'was_spell_corrected': was_spell_corrected,
             'spell_suggestion': spell_suggestion,
             'parsed_category': parsed.category_filter,
+            'category_from_image': category_from_image,
             'parsed_color': parsed.color_filter,
             'parsed_price_range': [parsed.price_min, parsed.price_max],
             'parsed_gender': parsed.gender_filter,
@@ -421,6 +432,32 @@ class ASOSSearchEngine:
         'color': 'color_filter', 'size': 'size_filter',
         'price_min': 'price_min', 'price_max': 'price_max',
     }
+
+    # Share of the photo's nearest products that must agree on a category
+    # before the engine trusts it, and how many neighbours vote.
+    _CATEGORY_VOTERS = 20
+    _CATEGORY_MIN_SHARE = 0.6
+
+    def _category_from_image(self, image_vec: np.ndarray) -> Optional[str]:
+        """Garment category shown in a photo, or None when neighbours disagree."""
+        indices, _ = self.dual_index.search_fused(
+            image_vec, self._CATEGORY_VOTERS, image_weight=0.8, text_weight=0.2,
+        )
+        if not indices:
+            return None
+        shares = self.metadata.iloc[indices]['category'].value_counts(normalize=True)
+        category, share = shares.index[0], shares.iloc[0]
+        if share < self._CATEGORY_MIN_SHARE or category == 'Other':
+            return None
+        return str(category)
+
+    @staticmethod
+    def _drop_repeats(ranked: pd.DataFrame) -> pd.DataFrame:
+        """Keep the best-ranked copy of products the catalog lists under several SKUs.
+
+        ~340 products appear 2+ times with the same name, colour and photo.
+        """
+        return ranked[~ranked.duplicated(subset=['name', 'color_clean'], keep='first')]
 
     def _apply_explicit_filters(self, parsed: ParsedQuery, filters: Dict) -> frozenset:
         """Override parsed intent with UI filters; return the attrs to lock."""
@@ -472,15 +509,18 @@ class ASOSSearchEngine:
         idx = match.index[0]
         query_vec = self.image_embeddings[idx]
 
-        dists, ids = self.dual_index.search_image_index(query_vec, top_n + 1)
+        # Over-fetch: repeats of the source and of its neighbours are dropped below.
+        dists, ids = self.dual_index.search_image_index(query_vec, top_n * 2 + 5)
         ids, dists = ids[0], dists[0]
         # FAISS pads with -1 when fewer neighbours exist; iloc[-1] would be the last product.
         mask = (ids != idx) & (ids >= 0)
-        ids, dists = ids[mask][:top_n], dists[mask][:top_n]
+        ids, dists = ids[mask], dists[mask]
 
         results = self.metadata.iloc[ids].copy()
         results['similarity_score'] = dists
-        return results.reset_index(drop=True)
+        source = self.metadata.iloc[idx]
+        is_source = (results['name'] == source['name']) & (results['color_clean'] == source['color_clean'])
+        return self._drop_repeats(results[~is_source]).head(top_n).reset_index(drop=True)
 
     def search_by_image(self, image: Image.Image, top_n: int = 20) -> pd.DataFrame:
         """Search using an uploaded image only (no text query)."""
@@ -490,12 +530,13 @@ class ASOSSearchEngine:
             self.encoder = FashionCLIPEncoder(self.config)
         img_emb = self.encoder.encode_images([image])
         indices, scores = self.dual_index.search_fused(
-            img_emb[0], top_n, image_weight=0.8, text_weight=0.2,
+            img_emb[0], top_n * 2, image_weight=0.8, text_weight=0.2,
         )
         results = self.metadata.iloc[indices].copy()
         # Raw RRF scores are ~1/61; scale to 0-1 (best match = 1) like text search.
         top = max(scores) if scores else 0.0
         results['score'] = [s / top for s in scores] if top > 0 else scores
+        results = self._drop_repeats(results).head(top_n)
         results.index = range(1, len(results) + 1)
         results.index.name = 'rank'
         return results

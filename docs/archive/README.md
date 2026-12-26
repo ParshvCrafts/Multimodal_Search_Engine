@@ -10,7 +10,8 @@ Every move from the 2026-11-20 consolidation is listed in `moves.tsv`.
 | `documentation-2026-04/progress.md` | Phase 1-6 work log with 2026-04 verification list | Status moved to FEATURES.md; log kept as evidence |
 | `documentation-2026-04/plan.md` | Phase plan | Stale (Railway/Render, "Phase 4 next") |
 | `documentation-2026-04/flow.md`, `techstack.md` | API flow and stack | Merged into ARCHITECTURE.md (techstack had wrong libs) |
-| `superpowers/specs/`, `superpowers/plans/` | Backend modularization, frontend build, integration and HF deploy specs + step plans | Work done; decisions extracted to DECISIONS.md. Frontend design spec stayed live as DESIGN_SYSTEM.md |
+| `superpowers/specs/`, `superpowers/plans/` | Backend modularization, frontend build, integration and HF deploy specs + step plans | Work done; decisions extracted to DECISIONS.md. Decisions extracted. |
+| `DESIGN_SYSTEM_noir_2026-04.md` | Black and gold / cream design spec | Replaced 2026-12-25 by the studio look (D-29) |
 | `brainstorm-2026-04/` | HTML mockups from the 2026-04 design brainstorm (finals: landing-mockup-v6, search-mockup-v3, product-detail-mockup) | Design provenance |
 | `notebook-outlines/` | Section headings of the EDA and preprocessing notebook parts (no content) | Outline only; content lives in `research/` notebook and PROJECT_WRITEUP sec 7 |
 | `readme-brief-2026-11/` | Owner's README research + master agent prompt (was untracked `Improving_ReadMe_Github.md`) | Executed 2026-11-22 (current README); reusable method lives in the global `github-showcase` skill |

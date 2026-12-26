@@ -9,7 +9,7 @@ Contains:
 
 import re
 import logging
-from typing import List, Tuple, Set
+from typing import Dict, List, Optional, Set, Tuple
 from collections import Counter
 
 __all__ = ["MultilingualHandler", "SpellCorrector"]
@@ -45,6 +45,12 @@ class MultilingualHandler:
         'mini': 'mini', 'maxi': 'maxi', 'midi': 'midi',
         'pas cher': 'budget', 'luxe': 'luxury', 'bon marché': 'cheap',
 
+        # French inflected forms
+        'robes': 'dresses', 'noire': 'black', 'noires': 'black', 'noirs': 'black',
+        'blanche': 'white', 'blanches': 'white', 'verte': 'green', 'vertes': 'green',
+        'bleue': 'blue', 'bleues': 'blue', 'grise': 'grey', 'fleurie': 'floral',
+        'fleurs': 'floral', 'rayée': 'striped', 'élégante': 'elegant',
+
         # Spanish
         'vestido': 'dress', 'falda': 'skirt', 'camisa': 'shirt',
         'pantalón': 'trousers', 'pantalones': 'trousers', 'chaqueta': 'jacket',
@@ -58,6 +64,9 @@ class MultilingualHandler:
         'algodón': 'cotton', 'seda': 'silk', 'cuero': 'leather',
         'verano': 'summer', 'invierno': 'winter',
 
+        # Spanish inflected forms
+        'roja': 'red', 'negra': 'black', 'blanca': 'white', 'amarilla': 'yellow',
+
         # German
         'kleid': 'dress', 'rock': 'skirt', 'hemd': 'shirt', 'bluse': 'blouse',
         'hose': 'trousers', 'jacke': 'jacket', 'mantel': 'coat',
@@ -70,6 +79,12 @@ class MultilingualHandler:
         'seide': 'silk', 'baumwolle': 'cotton', 'leder': 'leather',
         'sommer': 'summer', 'winter': 'winter',
 
+        # German inflected forms
+        'schwarzes': 'black', 'schwarze': 'black', 'schwarzer': 'black',
+        'rotes': 'red', 'roter': 'red', 'weißes': 'white', 'weiße': 'white',
+        'blaues': 'blue', 'blaue': 'blue', 'grünes': 'green', 'grüne': 'green',
+        'gelbes': 'yellow', 'graue': 'grey', 'grauer': 'grey', 'braune': 'brown',
+
         # Italian
         'abito': 'dress', 'gonna': 'skirt', 'camicia': 'shirt',
         'giacca': 'jacket', 'cappotto': 'coat', 'scarpe': 'shoes',
@@ -78,6 +93,9 @@ class MultilingualHandler:
         'grigio': 'grey', 'giallo': 'yellow', 'donna': 'women', 'uomo': 'men',
         'seta': 'silk', 'cotone': 'cotton', 'pelle': 'leather',
         'estate': 'summer', 'inverno': 'winter',
+
+        # Italian inflected forms
+        'rossa': 'red', 'nera': 'black', 'bianca': 'white', 'gialla': 'yellow',
 
         # Portuguese
         'vestido': 'dress', 'saia': 'skirt', 'calça': 'trousers',
@@ -177,11 +195,16 @@ class MultilingualHandler:
 
             word = words[i]
             if word in cls.FASHION_DICT:
-                translated.append(cls.FASHION_DICT[word])
-                was_translated = True
+                english = cls.FASHION_DICT[word]
+                translated.append(english)
+                # Words shared with English ("orange", "floral") are not a translation.
+                was_translated = was_translated or english != word
             else:
                 translated.append(word)
             i += 1
+
+        if not was_translated and lang == 'other':
+            return query, 'en', False
 
         result = ' '.join(translated)
         if was_translated:
@@ -193,6 +216,31 @@ class MultilingualHandler:
 # ═══════════════════════════════════════════════════════════════════════════════
 # QUERY SPELL-CORRECTION
 # ═══════════════════════════════════════════════════════════════════════════════
+def _edit_distance(a: str, b: str) -> int:
+    """Damerau-Levenshtein distance: insert, delete, replace, swap neighbours."""
+    far = len(a) + len(b)
+    last_row: Dict[str, int] = {}
+    d = [[far] * (len(b) + 2) for _ in range(len(a) + 2)]
+    for i in range(len(a) + 1):
+        d[i + 1][1] = i
+    for j in range(len(b) + 1):
+        d[1][j + 1] = j
+    for i, ca in enumerate(a, 1):
+        last_col = 0
+        for j, cb in enumerate(b, 1):
+            k, m = last_row.get(cb, 0), last_col
+            if ca == cb:
+                last_col = j
+            d[i + 1][j + 1] = min(
+                d[i][j] + (ca != cb),
+                d[i + 1][j] + 1,
+                d[i][j + 1] + 1,
+                d[k][m] + (i - k - 1) + 1 + (j - m - 1),
+            )
+        last_row[ca] = i
+    return d[-1][-1]
+
+
 class SpellCorrector:
     """
     Lightweight spell correction for fashion search queries.
@@ -202,6 +250,7 @@ class SpellCorrector:
 
     def __init__(self):
         self.word_freq: Counter = Counter()
+        self._common: List[Tuple[str, Set[str]]] = []
         self._ready = False
 
     def fit(self, texts: List[str]):
@@ -227,6 +276,9 @@ class SpellCorrector:
         for w in fashion_boost:
             self.word_freq[w] += 1000
 
+        # Most common first, so the first match is the best one.
+        self._common = [(w, set(w)) for w, n in self.word_freq.most_common() if n > 50]
+
         self._ready = True
         logger.info(f"SpellCorrector fitted with {len(self.word_freq):,} words")
 
@@ -240,9 +292,24 @@ class SpellCorrector:
         inserts = [L + c + R for L, R in splits for c in letters]
         return set(deletes + transposes + replaces + inserts)
 
-    def _edits2(self, word: str) -> Set[str]:
-        """All edits that are two edits away from `word`."""
-        return set(e2 for e1 in self._edits1(word) for e2 in self._edits1(e1))
+    def _common_word_within_two(self, word: str) -> Optional[str]:
+        """
+        Most common catalog word at most two edits from `word`.
+
+        Compares against the vocabulary instead of generating every two-edit
+        string: that set grows with the square of the word length, and one
+        60-letter "word" kept the server busy for half a minute.
+        """
+        letters = set(word)
+        for known, known_letters in self._common:
+            # Cheap necessary conditions first: two edits change the length and
+            # the set of letters by at most two.
+            if (abs(len(known) - len(word)) <= 2
+                    and len(known_letters - letters) <= 2
+                    and len(letters - known_letters) <= 2
+                    and _edit_distance(known, word) <= 2):
+                return known
+        return None
 
     def _known(self, words: Set[str]) -> Set[str]:
         """Subset of words that are in the vocabulary."""
@@ -268,11 +335,7 @@ class SpellCorrector:
 
         # Edit distance 2 (only for longer words)
         if len(word_lower) >= 5:
-            candidates = self._known(self._edits2(word_lower))
-            if candidates:
-                best = max(candidates, key=self.word_freq.get)
-                if self.word_freq[best] > 50:
-                    return best
+            return self._common_word_within_two(word_lower) or word
 
         return word
 

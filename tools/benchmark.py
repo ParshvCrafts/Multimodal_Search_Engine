@@ -33,6 +33,7 @@ sys.path.insert(0, str(REPO))
 
 from backend.app.config import SearchConfig, Settings  # noqa: E402
 from backend.app.engine.search_engine import ASOSSearchEngine  # noqa: E402
+from asos_photos import fetch_photos  # noqa: E402
 
 SEED = 0
 K = 10
@@ -124,50 +125,6 @@ def summarize(ms):
 
 # ── Image: product photo -> catalog ──────────────────────────────────────────
 
-def fetch_images(urls_by_sku):
-    """Download photos once via a real browser; returns {sku: Path}."""
-    CACHE.mkdir(parents=True, exist_ok=True)
-    have = {s: CACHE / f"{s}.jpg" for s in urls_by_sku if (CACHE / f"{s}.jpg").exists()}
-    todo = {s: u for s, u in urls_by_sku.items() if s not in have}
-    if not todo:
-        return have
-    from playwright.sync_api import sync_playwright
-    ua = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-          "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-    failures = []
-    with sync_playwright() as p:
-        browser = None
-        for channel in ("msedge", "chrome"):
-            try:
-                browser = p.chromium.launch(channel=channel)
-                break
-            except Exception:
-                continue
-        if browser is None:
-            raise RuntimeError("Image test needs Edge or Chrome for Playwright (CDN blocks bundled Chromium).")
-        page = browser.new_context(user_agent=ua, extra_http_headers={"Accept": "image/jpeg,image/png"}).new_page()
-        for sku, url in todo.items():
-            # 480 px variant: enough for CLIP's 224 px input, ~10x smaller than the 1920 px default.
-            url = url.replace("$n_1920w$", "$n_480w$").replace("wid=1926", "wid=476")
-            for attempt in range(3):
-                try:
-                    r = page.goto(url, timeout=30000)
-                    if r and r.ok and r.headers.get("content-type", "").startswith("image/"):
-                        path = CACHE / f"{sku}.jpg"
-                        path.write_bytes(r.body())
-                        have[sku] = path
-                        break
-                except Exception:
-                    pass
-                time.sleep(1.5 * (attempt + 1))
-            else:
-                failures.append(sku)
-        browser.close()
-    if failures:
-        print(f"  {len(failures)} images failed to download (skipped): {failures[:5]}...")
-    return have
-
-
 def run_image(engine):
     from PIL import Image
 
@@ -175,7 +132,7 @@ def run_image(engine):
     rng = random.Random(SEED)
     sample = rng.sample(range(len(meta)), IMAGE_SAMPLE)
     urls = {meta.at[i, "sku"]: meta.at[i, "primary_image_url"] for i in sample}
-    paths = fetch_images(urls)
+    paths = fetch_photos(urls, CACHE)
     sku_to_idx = {meta.at[i, "sku"]: i for i in sample}
 
     configs = {"proxy_index_only": (1.0, 0.0), "text_index_only": (0.0, 1.0),
@@ -241,6 +198,11 @@ def main():
     }
     if not args.skip_image:
         report["image_to_catalog"] = run_image(engine)
+    elif OUT.exists():
+        # Keep the last photo results instead of dropping them from the file.
+        saved = json.loads(OUT.read_text()).get("image_to_catalog")
+        if saved:
+            report["image_to_catalog"] = saved
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, indent=2))

@@ -12,19 +12,23 @@ export function isMockMode() {
 /** Turn a failed response into a message a visitor can act on. */
 async function fail(res: Response, what: string): Promise<never> {
   if (res.status === 503) {
-    throw new Error('The search engine is waking up (free hosting sleeps when idle). Try again in a minute.')
+    throw new Error('The search engine is waking up. Its free server sleeps when idle and takes 3 to 5 minutes to start. Try again shortly.')
   }
   let detail = ''
   try { detail = (await res.json())?.detail ?? '' } catch { /* non-JSON body */ }
   throw new Error(`${what} failed (${res.status})${typeof detail === 'string' && detail ? `: ${detail}` : ''}`)
 }
 
+// The catalog is a fixed snapshot, so product pages can be served from cache for a
+// day. They stay fast, and keep working while the free backend is asleep.
+const CATALOG_CACHE: RequestInit = { next: { revalidate: 86400 } }
+
 /** fetch() that reports a sleeping/unreachable backend clearly instead of "Failed to fetch". */
 async function request(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init)
   } catch {
-    throw new Error('Cannot reach the search engine. It may be waking up; try again in a minute.')
+    throw new Error('Cannot reach the search engine. Check your connection, or wait a few minutes if the free server is waking up.')
   }
 }
 
@@ -80,8 +84,11 @@ export async function searchProducts(params: {
 /**
  * Convert any browser-supported image File to a JPEG Blob via Canvas.
  * This ensures the backend (PIL) can always decode the image, even when
- * modern browsers supply AVIF, WebP, or HEIC formats.
+ * modern browsers supply AVIF, WebP, or HEIC formats. Large photos are scaled
+ * down: the model sees 224 px, so 12 MP phone uploads only cost time.
  */
+const MAX_UPLOAD_SIDE = 1024
+
 async function convertToJpeg(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const img = new Image()
@@ -89,11 +96,15 @@ async function convertToJpeg(file: File): Promise<Blob> {
     img.onload = () => {
       URL.revokeObjectURL(objectUrl)
       const canvas = document.createElement('canvas')
-      canvas.width = img.naturalWidth
-      canvas.height = img.naturalHeight
+      const scale = Math.min(1, MAX_UPLOAD_SIDE / Math.max(img.naturalWidth, img.naturalHeight))
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
       const ctx = canvas.getContext('2d')
       if (!ctx) { reject(new Error('Canvas not supported')); return }
-      ctx.drawImage(img, 0, 0)
+      // JPEG has no transparency: put cut-out PNGs on white, not black.
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
       canvas.toBlob(
         blob => blob ? resolve(blob) : reject(new Error('Canvas toBlob failed')),
         'image/jpeg',
@@ -137,40 +148,23 @@ export async function searchByImage(file: File, topN: number): Promise<SearchRes
   return res.json()
 }
 
-// Catalog color_family values (backend lowercases them) -> swatch color.
-const COLOR_FAMILY_HEX: Record<string, string> = {
-  black: '#111111', white: '#f4f4f1', navy: '#1f2a44', blue: '#3b6fb6',
-  red: '#c0392b', pink: '#e8a0b4', green: '#4a7c59', grey: '#8a8a8a',
-  brown: '#6f4e37', beige: '#d9c7a7', yellow: '#e3c04f', orange: '#d9772b',
-  purple: '#7b5ea7', burgundy: '#6d1f2e', khaki: '#8f8a5a',
-}
-
 /** Returns null for an unknown SKU (404) so the page can render notFound(). */
 export async function getProduct(sku: string): Promise<ProductDetail | null> {
   if (mockEnabled()) {
     await new Promise(r => setTimeout(r, 200))
     return { ...MOCK_PRODUCT_DETAIL, sku }
   }
-  const res = await request(`${BASE}/api/v1/products/${encodeURIComponent(sku)}`)
+  const res = await request(`${BASE}/api/v1/products/${encodeURIComponent(sku)}`, CATALOG_CACHE)
   if (res.status === 404) return null
   if (!res.ok) return fail(res, 'Product')
   const raw = await res.json()
-  // Backend returns sizes_available, no available_colors array
   return {
     ...raw,
+    image_urls: raw.image_urls ?? [],
+    style_tags: raw.style_tags ?? [],
     materials: raw.materials ?? [],
-    material: Array.isArray(raw.materials) && raw.materials.length > 0
-      ? raw.materials.join(', ')
-      : undefined,
-    description: raw.product_details ?? undefined,
-    product_details: raw.product_details ?? undefined,
     available_sizes: raw.sizes_available ?? [],
     unavailable_sizes: raw.sizes_out_of_stock ?? [],
-    // One swatch for the product's color family; families without a single
-    // color (multi, other) get no swatch rather than an empty circle.
-    available_colors: raw.color && COLOR_FAMILY_HEX[raw.color_family]
-      ? [{ name: raw.color, hex: COLOR_FAMILY_HEX[raw.color_family] }]
-      : [],
   }
 }
 
@@ -185,7 +179,7 @@ export async function getOutfit(sku: string): Promise<OutfitResponse> {
       })),
     }
   }
-  const res = await request(`${BASE}/api/v1/products/${encodeURIComponent(sku)}/outfit`)
+  const res = await request(`${BASE}/api/v1/products/${encodeURIComponent(sku)}/outfit`, CATALOG_CACHE)
   if (!res.ok) return fail(res, 'Outfit')
   const raw = await res.json()
   // Backend returns { source, outfit: { [category]: OutfitItem[] } }
@@ -205,7 +199,7 @@ export async function getSimilar(sku: string, topN = 5): Promise<SearchResponse>
       total: MOCK_RELATED.length,
     }
   }
-  const res = await request(`${BASE}/api/v1/search/similar/${encodeURIComponent(sku)}?top_n=${topN}`)
+  const res = await request(`${BASE}/api/v1/search/similar/${encodeURIComponent(sku)}?top_n=${topN}`, CATALOG_CACHE)
   if (!res.ok) return fail(res, 'Similar items')
   const raw = await res.json()
   // Backend returns SimilarResponse { source, results: SimilarProductItem[], total };

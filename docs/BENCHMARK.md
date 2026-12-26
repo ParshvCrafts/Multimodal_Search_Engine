@@ -1,9 +1,9 @@
 # Retrieval benchmark
 
-`tools/benchmark.py` measures the search engine offline against the full catalog (29,971 products). Raw output: [benchmark/results.json](benchmark/results.json). Last run 2026-11-22 on an Intel Core i9-14900HX, CPU only (PyTorch 2.7.1+cpu), model `patrickjohncyh/fashion-clip`.
+`tools/benchmark.py` measures the search engine offline against the full catalog (29,971 products). Raw output: [benchmark/results.json](benchmark/results.json). Last run 2026-12-25 on an Intel Core i9-14900HX, CPU only (PyTorch 2.7.1+cpu), model `patrickjohncyh/fashion-clip`.
 
 ```bash
-py -3.11 tools/benchmark.py              # ~2 min after the first run; needs Edge or Chrome for the image test
+py -3.11 tools/benchmark.py              # ~2 min after the first run; needs Chrome or Edge for the image test
 py -3.11 tools/benchmark.py --skip-image # text tests only
 ```
 
@@ -46,14 +46,16 @@ Important context: neither FAISS index contains photo embeddings. Both are built
 
 | Metric | Image-proxy index only | Text index only | Fused (production, 0.8/0.2) | Chance |
 |---|---:|---:|---:|---:|
-| Exact product in top 1 | 0.18 | 0.19 | 0.18 | 0.00003 |
-| Exact product in top 10 | 0.48 | 0.48 | 0.48 | 0.0003 |
-| MRR (top 100) | 0.27 | 0.29 | 0.28 | |
+| Exact product in top 1 | 0.14 | 0.12 | 0.14 | 0.00003 |
+| Exact product in top 10 | 0.50 | 0.49 | 0.50 (99 of 200) | 0.0003 |
+| MRR (top 100) | 0.25 | 0.24 | 0.25 | |
 | Same category, precision@10 | 0.62 | 0.62 | 0.62 | 0.22 |
 | Same color family, precision@10 | 0.65 | 0.65 | 0.65 | 0.11 |
+
+The November run gave 0.18 (top 1) and 0.48 (top 10) with the same sample and the same retrieval. What changed is the photo files: ASOS now serves JPEG XL, so photos are re-encoded to JPEG before the test. Read differences of a few points as noise at this sample size.
 
 How to read it:
 - From a single photo, the engine finds the exact product among ~30K in the top 10 about half the time, and its neighbors share the category and color far above chance.
 - The two indexes perform the same. The "image-proxy" index (text embedded with a photo-style prompt) adds nothing measurable for image queries over the plain text index. Real photo embeddings are the change most likely to move these numbers (FEATURES.md F-30).
-- Image encoding latency: p50 65 ms per photo on the same CPU.
+- Image encoding latency: p50 55 ms per photo on the same CPU.
 - Bias: the query photos are the catalog's own studio shots, which is the easiest case. Shopper photos (worn, cluttered background, phone camera) will score lower.

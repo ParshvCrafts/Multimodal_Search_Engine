@@ -1,50 +1,34 @@
 'use client'
-import { useState, useEffect, useEffectEvent, useMemo, useRef, Suspense } from 'react'
+import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import SearchBar from '@/components/search/SearchBar'
 import FilterBar, { toSearchFilters } from '@/components/search/FilterBar'
 import ProductGrid from '@/components/search/ProductGrid'
-import OutfitStrip from '@/components/search/OutfitStrip'
-import Footer from '@/components/layout/Footer'
-import { isMockMode, searchProducts, searchByImage, fileToJpegBase64 } from '@/lib/api'
-import { MOCK_PRODUCTS, MOCK_OUTFIT_ITEMS } from '@/lib/mock-data'
-import type { SearchResultItem, SortOption } from '@/lib/types'
-
-// Queries checked against the live catalog (2026-11-28) to return relevant results.
-const EXAMPLE_QUERIES = ['red floral summer dress', 'black leather jacket', 'sequin party dress', 'navy wool coat', 'oversized grey hoodie']
+import QueryReading from '@/components/search/QueryReading'
+import SearchField from '@/components/search/SearchField'
+import s from '@/components/search/Search.module.css'
+import { fileToJpegBase64, searchByImage, searchProducts } from '@/lib/api'
+import { dyePage, SAMPLE, toDye } from '@/lib/dye'
+import { peekPendingPhoto, setPendingPhoto } from '@/lib/photo'
+import { readSession, saveSession, type SubmittedSearch } from '@/lib/search-session'
+import { TEXT_SEARCHES } from '@/lib/showcase'
+import type { QueryInfo, SearchResultItem, SortOption } from '@/lib/types'
 
 // After this long, tell the visitor why: the free backend may be starting up.
 const SLOW_SEARCH_MS = 6000
 
-// ── Loading: skeleton shaped like the results it replaces ────────────────────
-function ResultsSkeleton({ view, slow }: { view: 'grid' | 'list'; slow: boolean }) {
+function ResultsSkeleton({ slow }: { slow: boolean }) {
   return (
-    <div role="status" aria-live="polite" className="page-gutter" style={{ padding: '28px 56px 80px', background: 'var(--bg-primary)' }}>
-      <div style={{ fontSize: '13px', color: 'var(--text-secondary)', letterSpacing: '0.05em', paddingBottom: '18px', marginBottom: '20px', borderBottom: '1px solid var(--border-hard)', minHeight: '37px' }}>
-        {slow ? 'Still searching. The free server sleeps when idle, so the first search can take a minute.' : 'Searching the catalog'}
-      </div>
-      {view === 'list' ? (
-        Array.from({ length: 4 }, (_, i) => (
-          <div key={i} style={{ display: 'flex', gap: '24px', padding: '0 0 16px', marginBottom: '16px', borderBottom: '1px solid var(--border-hard)' }}>
-            <div className="skeleton" style={{ width: '160px', height: '176px', flexShrink: 0 }} />
-            <div style={{ flex: 1, paddingTop: '20px' }}>
-              <div className="skeleton" style={{ width: '90px', height: '10px', marginBottom: '12px' }} />
-              <div className="skeleton" style={{ width: '60%', height: '14px' }} />
-            </div>
+    <div role="status">
+      <p className={s.status}>{slow ? 'Still searching. The free server sleeps when idle, so the first search can take a few minutes.' : 'Searching'}</p>
+      <div className={s.grid} aria-hidden="true">
+        {Array.from({ length: 10 }, (_, i) => (
+          <div key={i}>
+            <div className="photo skeleton" />
+            <div className={`skeleton ${s.skelText}`} style={{ width: '35%' }} />
+            <div className={`skeleton ${s.skelText}`} style={{ width: '85%' }} />
           </div>
-        ))
-      ) : (
-        <div className="product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '16px' }}>
-          {Array.from({ length: 10 }, (_, i) => (
-            <div key={i}>
-              <div className="skeleton" style={{ aspectRatio: '3/4', marginBottom: '12px' }} />
-              <div className="skeleton" style={{ width: '45%', height: '9px', marginBottom: '8px' }} />
-              <div className="skeleton" style={{ width: '85%', height: '11px', marginBottom: '6px' }} />
-              <div className="skeleton" style={{ width: '25%', height: '11px' }} />
-            </div>
-          ))}
-        </div>
-      )}
+        ))}
+      </div>
     </div>
   )
 }
@@ -57,97 +41,122 @@ function sortResults(items: SearchResultItem[], sort: SortOption): SearchResultI
   return [...items].sort((a, b) => dir * (a.price - b.price))
 }
 
-/** The last search the user submitted; filters and top-N changes re-run it. */
-interface SubmittedSearch {
-  text: string
-  image?: File
-}
-
-// ── Core search page (needs Suspense for useSearchParams) ─────────────────────
 function SearchPageContent() {
-  const mockMode = isMockMode()
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const initialQuery = searchParams.get('q') ?? ''
-  const [query, setQuery] = useState(initialQuery)
-  const [slow, setSlow] = useState(false)
+  const urlQuery = useSearchParams().get('q') ?? ''
+  const [initialQuery] = useState(urlQuery)
+  // A photo handed over from another page, or the session this tab already has.
+  const [initialPhoto] = useState(peekPendingPhoto)
+  const [restored] = useState(() => (initialPhoto ? null : readSession(initialQuery)))
 
-  const [results, setResults] = useState<SearchResultItem[]>(mockMode ? MOCK_PRODUCTS : [])
-  const [total, setTotal] = useState(mockMode ? MOCK_PRODUCTS.length : 0)
-  const [loading, setLoading] = useState(false)
-  const [topN, setTopN] = useState(20)
-  const [sort, setSort] = useState<SortOption>('relevance')
-  const [submitted, setSubmitted] = useState<SubmittedSearch>({ text: initialQuery })
-  const [hasSearched, setHasSearched] = useState(mockMode)
+  const [query, setQuery] = useState(initialQuery)
+  const [photo, setPhoto] = useState<File | null>(initialPhoto ?? restored?.submitted.photo ?? null)
+  const [submitted, setSubmitted] = useState<SubmittedSearch>(restored?.submitted ?? { text: initialQuery, photo: initialPhoto })
+  const [filters, setFilters] = useState<Record<string, string>>(restored?.filters ?? {})
+  const [topN, setTopN] = useState(restored?.topN ?? 20)
+  const [sort, setSort] = useState<SortOption>(restored?.sort ?? 'relevance')
+  const [view, setView] = useState<'grid' | 'list'>(restored?.view ?? 'grid')
+
+  // null = nothing searched yet
+  const [results, setResults] = useState<SearchResultItem[] | null>(restored?.results ?? null)
+  const [info, setInfo] = useState<QueryInfo | null>(restored?.info ?? null)
+  const [loading, setLoading] = useState(!restored && (!!initialQuery || !!initialPhoto))
+  const [slow, setSlow] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [view, setView] = useState<'grid' | 'list'>('grid')
-  const [activeFilters, setActiveFilters] = useState<Record<string, string>>({})
 
   // Only the newest request may update the page; older responses are dropped.
   const requestId = useRef(0)
-  // Base64 of the submitted image, cached so filter changes don't re-encode it.
-  const imageB64 = useRef<{ file: File; b64: string } | null>(null)
+  // Base64 of the submitted photo, cached so filter changes don't re-encode it.
+  const encoded = useRef<{ file: File; b64: string } | null>(null)
+  // Queries this page put in the URL itself; any other change came from a link.
+  const ownUrls = useRef(new Set([initialQuery]))
 
-  async function runSearch(search: SubmittedSearch, filters: Record<string, string>, n: number) {
+  async function runSearch(search: SubmittedSearch, active: Record<string, string>, n: number) {
+    const id = ++requestId.current
     const text = search.text.trim()
-    const structured = toSearchFilters(filters)
+    const structured = toSearchFilters(active)
     const hasFilters = Object.keys(structured).length > 0
 
-    if (!text && !search.image && !hasFilters) {
-      requestId.current++
+    setError(null)
+    if (!text && !search.photo && !hasFilters) {
       setLoading(false)
-      setError(null)
-      setHasSearched(false)
-      setResults(mockMode ? MOCK_PRODUCTS : [])
-      setTotal(mockMode ? MOCK_PRODUCTS.length : 0)
+      setResults(null)
+      setInfo(null)
       return
     }
 
-    const id = ++requestId.current
     setLoading(true)
-    setError(null)
-    setHasSearched(true)
     try {
       let res
-      if (search.image && !text && !hasFilters) {
-        res = await searchByImage(search.image, n)
+      if (search.photo && !text && !hasFilters) {
+        res = await searchByImage(search.photo, n)
       } else {
         let b64: string | undefined
-        if (search.image) {
-          if (imageB64.current?.file !== search.image) {
-            imageB64.current = { file: search.image, b64: await fileToJpegBase64(search.image) }
+        if (search.photo) {
+          if (encoded.current?.file !== search.photo) {
+            encoded.current = { file: search.photo, b64: await fileToJpegBase64(search.photo) }
           }
-          b64 = imageB64.current.b64
+          b64 = encoded.current.b64
         }
         // The backend needs some text to embed; with filters only, describe them.
-        const query = text || Object.values(filters).join(' ')
-        res = await searchProducts({ query, imageB64: b64, topN: n, sortBy: 'relevance', filters: structured })
+        res = await searchProducts({ query: text || Object.values(active).join(' '), imageB64: b64, topN: n, sortBy: 'relevance', filters: structured })
       }
       if (id !== requestId.current) return
       setResults(res.results)
-      setTotal(res.total)
+      // With filters only, the query was ours, not the visitor's: nothing to explain.
+      setInfo(text || search.photo ? res.query_info : null)
     } catch (err) {
       if (id !== requestId.current) return
-      setResults([])
-      setTotal(0)
-      setError(err instanceof Error ? err.message : 'Search failed')
+      console.error('[interlace] search failed', { text, photo: !!search.photo, filters: structured, topN: n }, err)
+      setResults(null)
+      setInfo(null)
+      setError(err instanceof Error ? err.message : 'Search failed. Try again.')
     } finally {
       if (id === requestId.current) setLoading(false)
     }
   }
 
-  const handleSearch = (text: string, image?: File) => {
-    const next = { text, image }
+  const submit = (text: string, withPhoto: File | null) => {
+    const next = { text: text.trim(), photo: withPhoto }
+    setQuery(next.text)
     setSubmitted(next)
-    runSearch(next, activeFilters, topN)
+    runSearch(next, filters, topN)
     // Keep the text query in the URL so results can be shared and survive a reload.
-    router.replace(text ? `/search?q=${encodeURIComponent(text)}` : '/search', { scroll: false })
+    if (next.text !== urlQuery) ownUrls.current.add(next.text)
+    router.replace(next.text ? `/search?q=${encodeURIComponent(next.text)}` : '/search', { scroll: false })
   }
 
-  const runExample = (q: string) => {
-    setQuery(q)
-    handleSearch(q)
+  const changeFilters = (next: Record<string, string>) => {
+    setFilters(next)
+    runSearch(submitted, next, topN)
   }
+  const changeFilter = (key: string, value: string | null) => {
+    const next = { ...filters }
+    if (value === null) delete next[key]
+    else next[key] = value
+    changeFilters(next)
+  }
+  const changeTopN = (n: number) => {
+    setTopN(n)
+    if (results) runSearch(submitted, filters, n)
+  }
+
+  // First visit with ?q= or a photo from another page: run it once.
+  const start = useEffectEvent(() => {
+    setPendingPhoto(null)
+    if (!restored && (initialQuery || initialPhoto)) runSearch(submitted, filters, topN)
+  })
+  // Fetching once on mount is the intended external sync here.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { start() }, [])
+
+  // "Search" in the nav while already on this page: follow the new URL.
+  const followUrl = useEffectEvent((q: string) => {
+    if (ownUrls.current.delete(q)) return
+    setPhoto(null)
+    submit(q, null)
+  })
+  useEffect(() => { followUrl(urlQuery) }, [urlQuery])
 
   // Flag slow searches so the loading state can explain a cold start.
   useEffect(() => {
@@ -156,121 +165,83 @@ function SearchPageContent() {
     return () => { clearTimeout(id); setSlow(false) }
   }, [loading])
 
-  const handleTopNChange = (n: number) => {
-    setTopN(n)
-    if (hasSearched && !mockMode) runSearch(submitted, activeFilters, n)
-  }
+  // The page wears the colour the engine read, or the colour filter if set.
+  const dye = filters.Color ?? info?.parsed_color
+  useEffect(() => { if (!loading) dyePage(dye) }, [dye, loading])
 
-  const handleFilterChange = (key: string, value: string | null) => {
-    const next = { ...activeFilters }
-    if (value === null) delete next[key]
-    else next[key] = value
-    setActiveFilters(next)
-    runSearch(submitted, next, topN)
-  }
+  useEffect(() => {
+    if (loading) return
+    saveSession(results ? { submitted, filters, topN, sort, view, results, info } : null)
+  }, [submitted, filters, topN, sort, view, results, info, loading])
 
-  // Auto-run the search when arriving with ?q= (landing teaser, breadcrumbs, tags).
-  const searchFromUrl = useEffectEvent(() => {
-    if (initialQuery) runSearch({ text: initialQuery }, {}, topN)
-  })
-  // Fetching once on mount from the URL is the intended external sync here.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { searchFromUrl() }, [])
-
-  const sortedResults = useMemo(() => sortResults(results, sort), [results, sort])
+  const sorted = useMemo(() => (results ? sortResults(results, sort) : []), [results, sort])
+  const hasFilters = Object.keys(filters).length > 0
+  const suggestions = (info?.suggested_searches ?? []).filter(q => q.toLowerCase() !== submitted.text.toLowerCase())
 
   return (
-    <main>
-      <SearchBar onSearch={handleSearch} loading={loading} query={query} onQueryChange={setQuery} />
-      <FilterBar
-        topN={topN}
-        onTopNChange={handleTopNChange}
-        sort={sort}
-        onSortChange={setSort}
-        view={view}
-        onViewChange={setView}
-        activeFilters={activeFilters}
-        onFilterChange={handleFilterChange}
-      />
+    <main id="main" className={s.page}>
+      <div className={`wrap ${s.head}`}>
+        <h1 className={results || loading ? 'sr-only' : undefined}>What are you looking for?</h1>
+        <SearchField query={query} onQueryChange={setQuery} photo={photo} onPhotoChange={setPhoto} onSubmit={() => submit(query, photo)} loading={loading} />
+        {loading ? <div className={`${s.reading} ${s.readingHold}`} aria-hidden="true" /> : info && <QueryReading info={info} hasPhoto={!!submitted.photo} />}
+      </div>
 
-      {error && !loading && (
-        <div role="alert" className="page-gutter" style={{
-          padding: '20px 56px 0',
-          background: 'var(--bg-primary)',
-          color: 'var(--danger)',
-          fontSize: '14px',
-          letterSpacing: '0.02em',
-          display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap',
-        }}>
-          <span>{error}</span>
-          <button
-            type="button"
-            className="chip"
-            onClick={() => runSearch(submitted, activeFilters, topN)}
-            style={{
-              padding: '8px 16px', fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase',
-              color: 'var(--text-primary)', background: 'transparent', border: '1px solid var(--border-strong)', cursor: 'pointer',
-            }}
-          >
-            Try again
-          </button>
-        </div>
-      )}
+      <div className="wrap">
+        <FilterBar
+          topN={topN} onTopNChange={changeTopN}
+          sort={sort} onSortChange={setSort}
+          view={view} onViewChange={setView}
+          activeFilters={filters} onFilterChange={changeFilter} onClearFilters={() => changeFilters({})}
+        />
+      </div>
 
-      {loading ? (
-        <ResultsSkeleton view={view} slow={slow} />
-      ) : hasSearched ? (
-        <ProductGrid products={sortedResults} total={total} view={view} />
-      ) : (
-        <div className="page-gutter" style={{
-          padding: '48px 56px 96px',
-          background: 'var(--bg-primary)',
-          color: 'var(--text-secondary)',
-        }}>
-          <h2 style={{ fontFamily: "'Georgia', serif", fontSize: '24px', fontWeight: 300, color: 'var(--text-primary)', marginBottom: '12px' }}>
-            Search 29,971 ASOS products
-          </h2>
-          <p style={{ fontSize: '15px', lineHeight: 1.7, maxWidth: '60ch', marginBottom: '28px' }}>
-            Describe what you want, drop in a photo, or combine them, like a photo plus &ldquo;in black&rdquo;.
-          </p>
-          <div style={{ fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '14px' }}>
-            Try
+      <div className={`wrap ${s.results}`}>
+        {loading ? (
+          <ResultsSkeleton slow={slow} />
+        ) : error ? (
+          <div role="alert" className={s.notice}>
+            <h2>The search did not go through</h2>
+            <p>{error}</p>
+            <div className={s.actions}><button type="button" className="btn btn-dye" onClick={() => runSearch(submitted, filters, topN)}>Try again</button></div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-            {EXAMPLE_QUERIES.map(q => (
-              <button
-                key={q}
-                type="button"
-                className="chip"
-                onClick={() => runExample(q)}
-                style={{
-                  padding: '10px 18px',
-                  fontFamily: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif",
-                  fontStyle: 'italic',
-                  fontSize: '15px',
-                  color: 'var(--text-secondary)',
-                  background: 'var(--bg-card)',
-                  border: '1px solid var(--border-soft)',
-                  cursor: 'pointer',
-                }}
-              >
-                {q}
-              </button>
-            ))}
+        ) : results === null ? (
+          <div className={s.notice}>
+            <p>Describe it, add a photo, or do both. Or start with one of these:</p>
+            <div className={s.actions}>
+              {TEXT_SEARCHES.map(t => (
+                <button key={t.query} type="button" className="chip" onClick={() => submit(t.query, null)}>
+                  <span className="swatch" style={{ '--sample': SAMPLE[toDye(t.color)] } as React.CSSProperties} />{t.query}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-
-      {mockMode && <OutfitStrip items={MOCK_OUTFIT_ITEMS} />}
-      <Footer />
+        ) : results.length === 0 ? (
+          <div role="status" className={s.notice}>
+            <h2>Nothing matches all of that</h2>
+            <p>{hasFilters ? 'Your filters rule everything out. Clear them, or loosen one.' : 'Try fewer words, or name the garment and a color.'}</p>
+            {hasFilters && <div className={s.actions}><button type="button" className="btn btn-dye" onClick={() => changeFilters({})}>Clear filters</button></div>}
+          </div>
+        ) : (
+          <>
+            <p className={s.status} role="status"><strong className="num">{results.length}</strong> {results.length === 1 ? 'result' : 'results'}</p>
+            <ProductGrid products={sorted} view={view} />
+            {suggestions.length > 0 && (
+              <section className={s.keep} aria-labelledby="keep-looking">
+                <h2 id="keep-looking">Keep looking</h2>
+                <div>{suggestions.map(q => <button key={q} type="button" className="chip" onClick={() => { submit(q, null); setPhoto(null); window.scrollTo({ top: 0 }) }}>{q}</button>)}</div>
+              </section>
+            )}
+          </>
+        )}
+      </div>
     </main>
   )
 }
 
-// ── Page export (Suspense required for useSearchParams in App Router) ─────────
+// Suspense is required for useSearchParams in the App Router.
 export default function SearchPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<main id="main" className={s.page} />}>
       <SearchPageContent />
     </Suspense>
   )

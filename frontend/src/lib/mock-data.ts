@@ -37,19 +37,10 @@ export const MOCK_PRODUCT_DETAIL: ProductDetail = {
   score: 0.92,
   style_tags: ['Floral', 'Wrap', 'Midi', 'Occasion', 'Boho', 'Summer', 'Elegant'],
   in_stock: true,
-  fit: 'Regular',
   materials: ['Viscose'],
-  material: 'Viscose',
   available_sizes: ['XS', 'S', 'M', 'L'],
   unavailable_sizes: ['XL', 'XXL'],
-  available_colors: [
-    { name: 'Ivory', hex: '#f5f0e2' },
-    { name: 'Dusty Rose', hex: '#c9a0a0' },
-  ],
-  description: 'A flowing wrap midi dress featuring an all-over floral print, V-neckline, and adjustable tie waist. Cut from lightweight viscose for effortless drape.',
-  care_instructions: ['Machine wash cold', 'Do not tumble dry', 'Cool iron if needed', 'Do not bleach'],
-  sizing_info: "True to size. Model is 5'9\" wearing size S.",
-  delivery_info: 'Free standard delivery on orders over £35. Express delivery available. Free returns within 28 days.',
+  product_details: 'A flowing wrap midi dress with an all-over floral print, V-neckline and adjustable tie waist.',
 }
 
 export const MOCK_OUTFIT_ITEMS: SearchResultItem[] = MOCK_PRODUCTS.filter(p =>

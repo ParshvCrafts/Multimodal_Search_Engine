@@ -30,7 +30,8 @@ Dropped notebook display helpers, print → logging. Monolith kept as provenance
 Chosen over Pages Router in the 2026-04 brainstorm (`docs/archive/brainstorm-2026-04/approaches.html`, option A). Now on Next 16.2.
 
 ## D-10 Visual direction: Noir Editorial dark + Cream Luxury light
-Dark `#080808`/accent `#c9a96e`, light `#f5f0e8`/accent `#7a5c3a`, Georgia/Palatino. Rules: no purple, no gradients, no em dashes in UI copy. Details: DESIGN_SYSTEM.md. Mockups: `docs/archive/brainstorm-2026-04/`.
+SUPERSEDED by D-29 (2026-12-25).
+Dark `#080808`/accent `#c9a96e`, light `#f5f0e8`/accent `#7a5c3a`, Georgia/Palatino. Rules: no purple, no gradients, no em dashes in UI copy. Details: archive/DESIGN_SYSTEM_noir_2026-04.md. Mockups: `docs/archive/brainstorm-2026-04/`.
 
 ## D-11 Raw `<img>` for ASOS CDN images, not `next/image`
 Avoids remote-image config/optimizer limits for the CDN.
@@ -45,6 +46,7 @@ React 19 prohibits script nodes in the component tree, so not `next/script`. Pre
 SUPERSEDED by D-21 (2026-11-20): the parser ignored most filter words, so filters silently did nothing.
 
 ## D-15 Carousel: card-by-card CSS transitions, 3x clone loop, 12 curated real products
+SUPERSEDED by D-29 (2026-12-25): carousel removed.
 No snap-back glitch; `lib/featured-products.ts` chosen for diversity of category/gender/color/price.
 
 ## D-16 `NEXT_PUBLIC_API_URL` is compile-time; unset means mock mode
@@ -84,4 +86,20 @@ Parsed colors become hard filters, so a synonym must map to the family the catal
 No human relevance labels exist; "relevant" = matching category and color_family (text) or the same SKU (image). Cheap and reproducible, but narrow and partly circular for the full pipeline (its parser filters on the same fields). Reported as method comparison and regression check, not search quality.
 
 ## D-28 Text tokens raised to WCAG AA (2026-11-28)
+SUPERSEDED by D-29 (2026-12-25): new tokens, same AA rule.
 Dark `--text-dim` #444 -> #7d7d7d; light `--text-secondary` #9a8a7a -> #5f5346, `--text-dim` #b8a898 -> #6e6152. The old values measured 2.0-2.9:1 on their backgrounds (AA needs 4.5:1) and were used for real text (mode label, pagination, labels). Accent, backgrounds and fonts unchanged. Added tokens `--border-strong`, `--surface-raised`, `--accent-wash`, `--accent-line`, `--danger`, `--saved`, `--shadow-pop` so components stop hardcoding dark-only hexes. Trade-off: light mode secondary text reads slightly darker than the April mockups.
+
+## D-29 Visual direction: Studio, dyed by search (2026-12-25)
+Owner's choice over keeping black and gold. A pale studio backdrop matched to the ASOS photos, ink type, and one accent: the color the engine understood. Reasons: photos shot on pale grey looked boxed-in on black, and the accent now shows the product working. Plain CSS Modules plus one token file replaced Tailwind, inline styles, GSAP and Framer Motion. Trade-off: 14 dyes in two themes to keep at AA contrast.
+
+## D-30 Only searches checked by eye are shown (2026-12-25)
+Owner's rule for the site, README, GitHub and video: show searches whose results match and look good, with no duplicate-looking photos. The approved set is `tools/capture_showcase.py` → `frontend/src/lib/showcase.json`. Avoid "black leather jacket" (two results share a photo), menswear (153 products) and mood queries. Weak spots are written up honestly in [LIMITATIONS.md](LIMITATIONS.md) instead, and benchmark caveats stay in BENCHMARK.md.
+
+## D-31 Photo + words keeps the photo's garment; repeats dropped (2026-12-25)
+A trench photo + "in green" used to return green dresses: the words filtered by color and nothing kept the garment. Now, if the words name no garment, the photo's 20 nearest products vote and a 60% majority sets the category. Results with the same name and color appear once. Trade-off: a photo of a full outfit can vote for the wrong garment; naming it in words overrides the vote.
+
+## D-32 Exclusions are parsed first (2026-12-25)
+"not black" set color=black, because every attribute was read from the full query. Exclusions are now removed before anything else is parsed, embedded or word-matched. One word per exclusion (two for fixed pairs such as "faux leather"), so "not black dress" still wants a dress.
+
+## D-33 Spell correction compares against the vocabulary (2026-12-25)
+Generating every string two edits away grows with the square of word length, and one 60-letter word held the free server for 30 s. The corrector now scans the 1,435 common catalog words by edit distance. Same answers on 892 random typos, about 48 times faster.

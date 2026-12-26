@@ -1,189 +1,83 @@
-'use client'
-import { useState } from 'react'
-import Link from 'next/link'
+import { ExternalIcon } from '@/components/common/Icons'
+import { SAMPLE, toDye } from '@/lib/dye'
 import type { ProductDetail } from '@/lib/types'
+import PhotoSearchButton from './PhotoSearchButton'
+import s from './Product.module.css'
 
-interface Props { product: ProductDetail }
+// The catalog stores details as one run-on line ("Crew neck Drop shoulders").
+// A capitalised word after a plain lowercase one starts a new point, unless a
+// joining word shows it is a name ("by Topshop").
+function detailLines(text: string, brand: string): string[] {
+  // The line opens with "Dresses by BRAND", already on the page.
+  const lead = text.indexOf(` by ${brand}`)
+  const rest = lead > 0 && lead < 40 ? text.slice(lead + brand.length + 4) : text
+  const lines = rest.trim().split(/(?<=\b(?!(?:by|in|from|with|the|and|for|of|x)\s)[a-z][a-z-]*[.,!]?)\s+(?=[A-Z][a-z])/).filter(Boolean)
+  return [...new Set(lines)]
+}
 
-export default function ProductInfo({ product }: Props) {
-  const [selectedSize, setSelectedSize] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
-  const [selectedColor, setSelectedColor] = useState(0)
+/** UK 4, UK 6, ... or XS, S, M ...: the order a shopper expects. */
+const LETTER_SIZES = ['2XS', 'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL']
+function sizeRank(size: string): number {
+  const letter = LETTER_SIZES.indexOf(size.split(' ')[0].toUpperCase())
+  if (letter !== -1) return letter
+  const n = size.match(/\d+(\.\d+)?/)
+  return n ? 100 + Number(n[0]) : 1000
+}
 
-  const allSizes = [
-    ...(product.available_sizes ?? []),
-    ...(product.unavailable_sizes ?? []),
+// Everything here comes from the catalog; a missing field hides its row.
+export default function ProductInfo({ product }: { product: ProductDetail }) {
+  // The sample shows the colour family, so only next to a colour it really matches
+  // (an emerald dot beside "sage green" would be wrong).
+  const sample = product.color.toLowerCase() === product.color_family.toLowerCase() ? SAMPLE[toDye(product.color_family)] : undefined
+  const facts: [string, React.ReactNode][] = [
+    ['Color', product.color && <>{sample && <span className="swatch" style={{ '--sample': sample } as React.CSSProperties} />}{product.color}</>],
+    ['Material', [...new Set(product.materials)].join(', ')],
+    ['Style', product.style_tags.join(', ')],
+    ['For', product.gender],
   ]
+  const sizes = [
+    ...product.available_sizes.map(size => ({ size, sold: false })),
+    ...product.unavailable_sizes.map(size => ({ size, sold: true })),
+  ].sort((a, b) => sizeRank(a.size) - sizeRank(b.size))
+  const named = product.name.toLowerCase().startsWith(product.brand.toLowerCase())
 
   return (
-    <div className="page-gutter product-info" style={{ padding: '40px 56px 40px 40px', borderLeft: '1px solid var(--border-hard)', display: 'flex', flexDirection: 'column' }}>
-      {/* Brand + category tag */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-        <span style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--accent)' }}>
-          {product.brand}
-        </span>
-        <span style={{
-          fontSize: '10px', letterSpacing: '0.18em', textTransform: 'uppercase',
-          color: 'var(--text-secondary)', background: 'var(--surface-raised)', border: '1px solid var(--border-soft)', padding: '4px 10px',
-        }}>
-          {product.category}
-        </span>
-      </div>
+    <div className={s.info}>
+      {!named && <p className={s.brand}>{product.brand}</p>}
+      <h1>{product.name}</h1>
+      <p className={`num ${s.price}`}>£{product.price.toFixed(2)}{!product.in_stock && <span>Sold out in this data</span>}</p>
 
-      {/* Product name */}
-      <h1 style={{
-        fontFamily: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif",
-        fontSize: '28px', fontWeight: 400, color: 'var(--text-primary)',
-        lineHeight: 1.3, letterSpacing: '-0.01em', marginBottom: '20px',
-      }}>
-        {product.name}
-      </h1>
-
-      {/* Price (single price only) */}
-      <div style={{ marginBottom: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--border-hard)' }}>
-        <span style={{ fontFamily: "'Georgia', serif", fontSize: '26px', color: 'var(--text-primary)', fontWeight: 300 }}>
-          &#163;{product.price.toFixed(2)}
-        </span>
-      </div>
-
-      {/* 2x2 attribute grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px 24px', marginBottom: '28px', paddingBottom: '28px', borderBottom: '1px solid var(--border-hard)' }}>
-        {[
-          { label: 'Gender', value: product.gender },
-          { label: 'Color', value: product.color },
-          { label: 'Fit', value: product.fit },
-          { label: 'Material', value: product.material },
-        ].filter(r => r.value).map(({ label, value }) => (
-          <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{label}</span>
-            <span style={{ fontSize: '13px', color: 'var(--text-primary)', letterSpacing: '0.03em' }}>{value}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Color swatches */}
-      {product.available_colors && product.available_colors.length > 0 && (
-        <div style={{ marginBottom: '28px', paddingBottom: '28px', borderBottom: '1px solid var(--border-hard)' }}>
-          <div style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-            Color
-          </div>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            {product.available_colors.map((c, i) => (
-              <button
-                type="button"
-                key={c.name}
-                onClick={() => setSelectedColor(i)}
-                title={c.name}
-                aria-label={c.name}
-                aria-pressed={selectedColor === i}
-                style={{
-                  padding: 0,
-                  width: '28px', height: '28px', borderRadius: '50%',
-                  background: c.hex,
-                  border: selectedColor === i ? '2px solid var(--text-primary)' : '2px solid var(--border-strong)',
-                  cursor: 'pointer',
-                  transform: selectedColor === i ? 'scale(1.12)' : 'scale(1)',
-                  transition: 'border-color 0.2s, transform 0.2s',
-                  position: 'relative',
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Size selector */}
-      {allSizes.length > 0 && (
-        <div style={{ marginBottom: '28px', paddingBottom: '28px', borderBottom: '1px solid var(--border-hard)' }}>
-          <div style={{ marginBottom: '12px' }}>
-            <span style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Size</span>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            {allSizes.map(size => {
-              const unavailable = product.unavailable_sizes?.includes(size)
-              const isSelected = selectedSize === size
-              return (
-                <button
-                  key={size}
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-label={unavailable ? `${size}, out of stock` : size}
-                  disabled={unavailable}
-                  onClick={() => !unavailable && setSelectedSize(isSelected ? null : size)}
-                  style={{
-                    minWidth: '52px', height: '42px',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase',
-                    background: isSelected ? 'var(--text-primary)' : 'var(--bg-card)',
-                    border: `1px solid ${isSelected ? 'var(--text-primary)' : 'var(--border-soft)'}`,
-                    color: unavailable ? 'var(--text-dim)' : isSelected ? 'var(--bg-primary)' : 'var(--text-primary)',
-                    cursor: unavailable ? 'not-allowed' : 'pointer',
-                    textDecoration: unavailable ? 'line-through' : 'none',
-                    opacity: unavailable ? 0.5 : 1,
-                    transition: 'all 0.2s', padding: '0 12px',
-                  }}
-                >
-                  {size}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* CTA row */}
-      <div style={{ display: 'flex', gap: '12px', marginBottom: '28px' }}>
+      <div className={s.actions}>
         {product.url && (
-          <a
-            href={product.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-solid"
-            style={{
-              flex: 1, height: '52px', background: 'var(--text-primary)', color: 'var(--bg-primary)',
-              border: 'none', fontSize: '13px', letterSpacing: '0.2em', textTransform: 'uppercase',
-              cursor: 'pointer', transition: 'opacity 0.2s', textDecoration: 'none',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}
-          >
-            View on ASOS
-          </a>
+          <a className="btn btn-dye" href={product.url} target="_blank" rel="noopener noreferrer">View on ASOS<ExternalIcon /></a>
         )}
-        <button
-          type="button"
-          aria-label={saved ? 'Remove from saved' : 'Save item'}
-          aria-pressed={saved}
-          onClick={() => setSaved(s => !s)}
-          style={{
-            width: '52px', height: '52px', background: 'var(--bg-card)',
-            border: `1px solid ${saved ? 'var(--saved)' : 'var(--border-strong)'}`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '20px', cursor: 'pointer',
-            color: saved ? 'var(--saved)' : 'var(--text-secondary)', transition: 'all 0.2s', flexShrink: 0,
-          }}
-        >
-          {saved ? '\u2665' : '\u2661'}
-        </button>
+        {product.image_url && <PhotoSearchButton imageUrl={product.image_url} sku={product.sku} />}
       </div>
 
-      {/* Style tags */}
-      {product.style_tags.length > 0 && (
-        <div style={{ marginBottom: '28px', paddingBottom: '28px', borderBottom: '1px solid var(--border-hard)' }}>
-          <div style={{ fontSize: '10px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '10px' }}>Style</div>
-          <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
-            {product.style_tags.map(tag => (
-              <Link key={tag} href={`/search?q=${encodeURIComponent(tag)}`} className="chip" style={{
-                textDecoration: 'none',
-                fontSize: '10px', letterSpacing: '0.14em', textTransform: 'uppercase',
-                color: 'var(--text-secondary)', background: 'var(--surface-raised)', border: '1px solid var(--border-soft)',
-                padding: '5px 12px', cursor: 'pointer', transition: 'all 0.2s',
-              }}>
-                {tag}
-              </Link>
+      <dl className={s.facts}>
+        {facts.filter(([, value]) => value).map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+
+      {sizes.length > 0 && (
+        <section className={s.block}>
+          <h2>Sizes</h2>
+          <ul className={s.sizes}>
+            {sizes.map(({ size, sold }) => (
+              <li key={size} data-sold={sold || undefined}>{size}{sold && <span className="sr-only">, sold out</span>}</li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
+
+      {product.product_details && (
+        <section className={s.block}>
+          <h2>Details</h2>
+          <ul className={s.details}>{detailLines(product.product_details, product.brand).map(line => <li key={line}>{line}</li>)}</ul>
+        </section>
+      )}
+      <p className={s.note}>Prices and stock are from a saved copy of the catalog. ASOS has the current ones.</p>
     </div>
   )
 }

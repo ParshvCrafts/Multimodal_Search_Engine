@@ -1,3 +1,7 @@
+import time
+
+import pytest
+
 from backend.app.engine.nlp import MultilingualHandler, SpellCorrector
 
 
@@ -81,3 +85,30 @@ class TestSpellCorrector:
         result, was_corrected = sc.correct_query("blak dress")
         assert result == "blak dress"
         assert was_corrected is False
+
+
+class TestTwoEditCorrection:
+    def _corrector(self):
+        sc = SpellCorrector()
+        sc.fit(["trousers cardigan"] * 60 + ["rareword"] * 20)
+        return sc
+
+    @pytest.mark.parametrize("typo, word", [
+        ("trouzerz", "trousers"),    # two replacements
+        ("cardgian", "cardigan"),    # swapped neighbours
+        ("cardiggann", "cardigan"),  # two extra letters
+        ("trusrs", "trousers"),      # two missing letters
+    ])
+    def test_fixes_words_two_edits_away(self, typo, word):
+        assert self._corrector().correct_word(typo) == word
+
+    def test_leaves_three_edits_and_rare_matches_alone(self):
+        sc = self._corrector()
+        assert sc.correct_word("trozzerz") == "trozzerz"
+        assert sc.correct_word("rarewrrdd") == "rarewrrdd"
+
+    def test_a_very_long_word_does_not_hang_the_search(self):
+        # 60 letters used to take about 30 s on the live server.
+        started = time.perf_counter()
+        assert self._corrector().correct_word("a" * 500) == "a" * 500
+        assert time.perf_counter() - started < 1
