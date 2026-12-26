@@ -7,6 +7,7 @@ Search 29,971 ASOS products by describing them, uploading a photo, or both. Fash
 
 **[Live demo](https://interlace-fashion.vercel.app)** · [API docs](https://parshvpatel-multimodal-search-engine.hf.space/docs) · [Benchmark](docs/BENCHMARK.md) · [Architecture](docs/ARCHITECTURE.md)
 Full write-up → https://parshvpatel.com/writing/interlace-multimodal-fashion-search
+Portfolio: https://portfolio.parshvpatel.com
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/search-light.jpg">
