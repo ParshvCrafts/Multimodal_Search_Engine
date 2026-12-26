@@ -5,7 +5,7 @@
 [![CI](https://github.com/ParshvCrafts/Multimodal_Search_Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/ParshvCrafts/Multimodal_Search_Engine/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**[Live demo](https://interlace-fashion.vercel.app)** · [API docs](https://parshvpatel-multimodal-search-engine.hf.space/docs) · [Benchmark](docs/BENCHMARK.md) · [Architecture](docs/ARCHITECTURE.md) · [Write-up](https://parshvpatel.com/writing/interlace-multimodal-fashion-search)
+**[Live demo](https://interlace-fashion.vercel.app)** · [API docs](https://parshvpatel-multimodal-search-engine.hf.space/docs) · [Benchmark](docs/BENCHMARK.md) · [Architecture](docs/ARCHITECTURE.md) · [Write-up](https://parshvpatel.com/writing/interlace-multimodal-fashion-search) · [Portfolio](https://portfolio.parshvpatel.com)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/home-dark.jpg">

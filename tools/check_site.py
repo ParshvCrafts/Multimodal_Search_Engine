@@ -17,7 +17,8 @@ from pathlib import Path
 
 from playwright.async_api import Page, async_playwright, expect
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100").rstrip("/")
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100"
+BASE = URL.split("?")[0].rstrip("/")  # a protected Vercel preview needs its ?_vercel_share= link
 SHOWCASE = json.loads((Path(__file__).parents[1] / "frontend/src/lib/showcase.json").read_text(encoding="utf8"))
 SEARCH_API = re.compile(r"/api/v1/search")
 JUMPER = "115694624"
@@ -314,6 +315,8 @@ async def main() -> int:
             async with slots:
                 ctx = await browser.new_context(user_agent=ua, viewport={"width": 1280, "height": 860})
                 page = await ctx.new_page()
+                if "?" in URL:
+                    await page.goto(URL)  # sets the preview's access cookie
                 noise: list[str] = []
                 page.on("console", lambda m: noise.append(m.text[:200]) if m.type == "error" else None)
                 page.on("pageerror", lambda e: noise.append(f"pageerror: {e}"[:200]))
