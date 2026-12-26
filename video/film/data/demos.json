@@ -1,0 +1,517 @@
+{
+ "captured": "2026-12-25",
+ "source": {
+  "sku": "115694624",
+  "name": "ASOS DESIGN crew neck jumper with cable in cream",
+  "brand": "ASOS DESIGN",
+  "price": 30.0,
+  "category": "Knitwear",
+  "image_url": "https://images.asos-media.com/products/asos-design-crew-neck-jumper-with-cable-in-cream/202089991-4?$n_1920w$&wid=1926&fit=constrain"
+ },
+ "searches": {
+  "gown": {
+   "query": "crimson evening gown",
+   "read_as": "crimson evening gown",
+   "color": "red",
+   "category": "Dresses",
+   "results": [
+    {
+     "sku": "119209366",
+     "name": "Yaura sweetheart drape maxi dress in pillarbox red",
+     "brand": "Yaura",
+     "price": 130.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/yaura-sweetheart-drape-maxi-dress-in-pillarbox-red/202965784-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "120612364",
+     "name": "Femme Luxe one shoulder front spilt satin maxi dress in red",
+     "brand": "Femme Luxe",
+     "price": 37.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/femme-luxe-one-shoulder-front-spilt-satin-maxi-dress-in-red/203322180-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119223999",
+     "name": "Yaura Plus sweetheart drape maxi dress in pillarbox red",
+     "brand": "Yaura Plus",
+     "price": 59.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/yaura-plus-sweetheart-drape-maxi-dress-in-pillarbox-red/202967802-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119128371",
+     "name": "Little Mistress Tall pleated maxi dress in autumn red",
+     "brand": "Little Mistress Tall",
+     "price": 64.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/little-mistress-tall-pleated-maxi-dress-in-autumn-red/202940935-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119170755",
+     "name": "Little Mistress pleated maxi dress in autumn red",
+     "brand": "Little Mistress",
+     "price": 64.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/little-mistress-pleated-maxi-dress-in-autumn-red/202949314-1-autumnred?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "123669488",
+     "name": "True Violet cami maxi dress with split in red",
+     "brand": "True Violet",
+     "price": 150.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/true-violet-cami-maxi-dress-with-split-in-red/203971841-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  },
+  "blazer": {
+   "query": "pinc blazr",
+   "read_as": "pink blazer",
+   "color": "pink",
+   "category": "Coats & Jackets",
+   "results": [
+    {
+     "sku": "115959978",
+     "name": "Missyempire blazer co-ord in pink",
+     "brand": "Missyempire",
+     "price": 19.0,
+     "category": "Coats & Jackets",
+     "image_url": "https://images.asos-media.com/products/missyempire-blazer-co-ord-in-pink/202174756-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119793539",
+     "name": "Missyempire oversized blazer in pink",
+     "brand": "Missyempire",
+     "price": 31.5,
+     "category": "Coats & Jackets",
+     "image_url": "https://images.asos-media.com/products/missyempire-oversized-blazer-in-pink/203131019-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "123083570",
+     "name": "Only cropped blazer co-ord in pink",
+     "brand": "Only",
+     "price": 35.0,
+     "category": "Coats & Jackets",
+     "image_url": "https://images.asos-media.com/products/only-cropped-blazer-co-ord-in-pink/203831792-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "123652060",
+     "name": "Pieces tailored blazer in pink",
+     "brand": "Pieces",
+     "price": 45.0,
+     "category": "Coats & Jackets",
+     "image_url": "https://images.asos-media.com/products/pieces-tailored-blazer-in-pink/203959943-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "125073510",
+     "name": "Pimkie single breast straight fit blazer in pink",
+     "brand": "Pimkie",
+     "price": 44.0,
+     "category": "Coats & Jackets",
+     "image_url": "https://images.asos-media.com/products/pimkie-single-breast-straight-fit-blazer-in-pink/204113930-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "123155988",
+     "name": "Only oversized blazer in pink",
+     "brand": "Only",
+     "price": 48.0,
+     "category": "Coats & Jackets",
+     "image_url": "https://images.asos-media.com/products/only-oversized-blazer-in-pink/203860973-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  },
+  "robe": {
+   "query": "robe rouge",
+   "read_as": "dress red",
+   "color": "red",
+   "category": "Dresses",
+   "results": [
+    {
+     "sku": "119170754",
+     "name": "Little Mistress tea dress in autumn red",
+     "brand": "Little Mistress",
+     "price": 58.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/little-mistress-tea-dress-in-autumn-red/202949284-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "118998415",
+     "name": "Style Cheat high neck ruffle midi dress in pillarbox red",
+     "brand": "Style Cheat",
+     "price": 68.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/style-cheat-high-neck-ruffle-midi-dress-in-pillarbox-red/202943251-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "125273454",
+     "name": "Style Cheat cold shoulder satin midi dress in red",
+     "brand": "Style Cheat",
+     "price": 72.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/style-cheat-cold-shoulder-satin-midi-dress-in-red/204119984-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "120648771",
+     "name": "ASYOU bandeau nylon buckle detail mini dress in red",
+     "brand": "ASYOU",
+     "price": 27.99,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/asyou-bandeau-nylon-buckle-detail-mini-dress-in-red/203353994-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119209366",
+     "name": "Yaura sweetheart drape maxi dress in pillarbox red",
+     "brand": "Yaura",
+     "price": 130.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/yaura-sweetheart-drape-maxi-dress-in-pillarbox-red/202965784-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119278818",
+     "name": "Rare London satin midi dress with strap details in red",
+     "brand": "Rare London",
+     "price": 44.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/rare-london-satin-midi-dress-with-strap-details-in-red/202992243-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  },
+  "vestido": {
+   "query": "vestido rojo",
+   "read_as": "dress red",
+   "color": "red",
+   "category": "Dresses",
+   "results": [
+    {
+     "sku": "119170754",
+     "name": "Little Mistress tea dress in autumn red",
+     "brand": "Little Mistress",
+     "price": 58.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/little-mistress-tea-dress-in-autumn-red/202949284-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "118998415",
+     "name": "Style Cheat high neck ruffle midi dress in pillarbox red",
+     "brand": "Style Cheat",
+     "price": 68.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/style-cheat-high-neck-ruffle-midi-dress-in-pillarbox-red/202943251-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "125273454",
+     "name": "Style Cheat cold shoulder satin midi dress in red",
+     "brand": "Style Cheat",
+     "price": 72.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/style-cheat-cold-shoulder-satin-midi-dress-in-red/204119984-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "120648771",
+     "name": "ASYOU bandeau nylon buckle detail mini dress in red",
+     "brand": "ASYOU",
+     "price": 27.99,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/asyou-bandeau-nylon-buckle-detail-mini-dress-in-red/203353994-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119209366",
+     "name": "Yaura sweetheart drape maxi dress in pillarbox red",
+     "brand": "Yaura",
+     "price": 130.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/yaura-sweetheart-drape-maxi-dress-in-pillarbox-red/202965784-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119278818",
+     "name": "Rare London satin midi dress with strap details in red",
+     "brand": "Rare London",
+     "price": 44.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/rare-london-satin-midi-dress-with-strap-details-in-red/202992243-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  },
+  "kleid": {
+   "query": "kleid rot",
+   "read_as": "dress red",
+   "color": "red",
+   "category": "Dresses",
+   "results": [
+    {
+     "sku": "119170754",
+     "name": "Little Mistress tea dress in autumn red",
+     "brand": "Little Mistress",
+     "price": 58.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/little-mistress-tea-dress-in-autumn-red/202949284-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "118998415",
+     "name": "Style Cheat high neck ruffle midi dress in pillarbox red",
+     "brand": "Style Cheat",
+     "price": 68.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/style-cheat-high-neck-ruffle-midi-dress-in-pillarbox-red/202943251-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "125273454",
+     "name": "Style Cheat cold shoulder satin midi dress in red",
+     "brand": "Style Cheat",
+     "price": 72.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/style-cheat-cold-shoulder-satin-midi-dress-in-red/204119984-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "120648771",
+     "name": "ASYOU bandeau nylon buckle detail mini dress in red",
+     "brand": "ASYOU",
+     "price": 27.99,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/asyou-bandeau-nylon-buckle-detail-mini-dress-in-red/203353994-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119209366",
+     "name": "Yaura sweetheart drape maxi dress in pillarbox red",
+     "brand": "Yaura",
+     "price": 130.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/yaura-sweetheart-drape-maxi-dress-in-pillarbox-red/202965784-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119278818",
+     "name": "Rare London satin midi dress with strap details in red",
+     "brand": "Rare London",
+     "price": 44.0,
+     "category": "Dresses",
+     "image_url": "https://images.asos-media.com/products/rare-london-satin-midi-dress-with-strap-details-in-red/202992243-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  },
+  "pink": {
+   "query": "in pink",
+   "read_as": "in pink",
+   "color": "pink",
+   "category": "Knitwear",
+   "results": [
+    {
+     "sku": "120218530",
+     "name": "Signature 8 knitted collar jumper in pink",
+     "brand": "Signatur",
+     "price": 20.5,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/signature-8-knitted-collar-jumper-in-pink/203223357-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "123111071",
+     "name": "Pull&Bear crew neck long sleeve jumper in pink",
+     "brand": "Pull&Bear",
+     "price": 22.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/pullbear-crew-neck-long-sleeve-jumper-in-pink/203850219-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "115886857",
+     "name": "ASOS DESIGN jumper with collar in pink",
+     "brand": "ASOS DESIGN",
+     "price": 15.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/asos-design-jumper-with-collar-in-pink/202120756-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "122018989",
+     "name": "In The Style x Jac Jossa exclusive  knitted patterned jumper in pink",
+     "brand": "In The Style",
+     "price": 25.5,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/in-the-style-x-jac-jossa-exclusive-knitted-patterned-jumper-in-pink/203665941-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119991106",
+     "name": "ASOS DESIGN jumper in tinsel yarn in pink",
+     "brand": "ASOS DESIGN",
+     "price": 26.5,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/asos-design-jumper-in-tinsel-yarn-in-pink/203188768-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "124345566",
+     "name": "Stradivarius oversized knit jumper with splits in pink",
+     "brand": "Stradivarius",
+     "price": 13.99,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/stradivarius-oversized-knit-jumper-with-splits-in-pink/204046020-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  },
+  "green": {
+   "query": "in green",
+   "read_as": "in green",
+   "color": "green",
+   "category": "Knitwear",
+   "results": [
+    {
+     "sku": "120218531",
+     "name": "Signature 8 knitted collar jumper in green",
+     "brand": "Signatur",
+     "price": 34.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/signature-8-knitted-collar-jumper-in-green/203223380-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "115885393",
+     "name": "ASOS DESIGN jumper with collar in green",
+     "brand": "ASOS DESIGN",
+     "price": 13.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/asos-design-jumper-with-collar-in-green/202119485-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "121168386",
+     "name": "Pieces roll neck top in bright green",
+     "brand": "Pieces",
+     "price": 18.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/pieces-roll-neck-top-in-bright-green/203493354-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "123114334",
+     "name": "JDY crew neck jumper in green",
+     "brand": "JDY",
+     "price": 18.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/jdy-crew-neck-jumper-in-green/203845016-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "113763957",
+     "name": "Pieces jumper with diamante buttons in green",
+     "brand": "Pieces",
+     "price": 35.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/pieces-jumper-with-diamante-buttons-in-green/201563478-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "1932914",
+     "name": "Only Exclusive cardigan co-ord in green",
+     "brand": "Only",
+     "price": 11.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/only-exclusive-cardigan-co-ord-in-green/23204988-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  },
+  "blue": {
+   "query": "in blue",
+   "read_as": "in blue",
+   "color": "blue",
+   "category": "Knitwear",
+   "results": [
+    {
+     "sku": "2025762",
+     "name": "Wednesday's Girl ultimate high neck jumper in blue",
+     "brand": "Wednesday's Girl",
+     "price": 15.5,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/wednesdays-girl-ultimate-high-neck-jumper-in-blue/24319021-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "121190491",
+     "name": "ASOS DESIGN jumper with 3D textured stitch in blue",
+     "brand": "ASOS DESIGN",
+     "price": 25.5,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/asos-design-jumper-with-3d-textured-stitch-in-blue/203504347-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "118783655",
+     "name": "Pieces high neck jumper in blue",
+     "brand": "Pieces",
+     "price": 26.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/pieces-high-neck-jumper-in-blue/202826901-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "123833376",
+     "name": "Pull&Bear crew neck long sleeve jumper in blue",
+     "brand": "Pull&Bear",
+     "price": 19.99,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/pullbear-crew-neck-long-sleeve-jumper-in-blue/203989232-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "120479469",
+     "name": "In The Style exclusive knitted cut out detail jumper in blue",
+     "brand": "In The Style",
+     "price": 23.8,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/in-the-style-exclusive-knitted-cut-out-detail-jumper-in-blue/203239635-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119364994",
+     "name": "Wednesday's Girl oversized jumper button front collar jumper in blue",
+     "brand": "Wednesday's Girl",
+     "price": 25.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/wednesdays-girl-oversized-jumper-button-front-collar-jumper-in-blue/203021439-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  },
+  "red": {
+   "query": "in red",
+   "read_as": "in red",
+   "color": "red",
+   "category": "Knitwear",
+   "results": [
+    {
+     "sku": "110569503",
+     "name": "JDY polo jumper with button detail in red",
+     "brand": "JDY",
+     "price": 11.25,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/jdy-polo-jumper-with-button-detail-in-red/201203811-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "121613376",
+     "name": "Morgan knitted high neck panel jumper in red",
+     "brand": "Morgan",
+     "price": 24.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/morgan-knitted-high-neck-panel-jumper-in-red/203595077-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "122679139",
+     "name": "Only textured crew neck jumper in red",
+     "brand": "Only",
+     "price": 14.5,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/only-textured-crew-neck-jumper-in-red/203715462-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "113733846",
+     "name": "Morgan knitted jumper with belt detail in red",
+     "brand": "Morgan",
+     "price": 15.5,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/morgan-knitted-jumper-with-belt-detail-in-red/201564163-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "124158380",
+     "name": "Morgan knitted button detail jumper in red",
+     "brand": "Morgan",
+     "price": 24.5,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/morgan-knitted-button-detail-jumper-in-red/204003312-4?$n_1920w$&wid=1926&fit=constrain"
+    },
+    {
+     "sku": "119949344",
+     "name": "ASOS DESIGN jumper with scoop neck with rib bust detail in dark red",
+     "brand": "ASOS DESIGN",
+     "price": 18.0,
+     "category": "Knitwear",
+     "image_url": "https://images.asos-media.com/products/asos-design-jumper-with-scoop-neck-with-rib-bust-detail-in-dark-red/203166547-4?$n_1920w$&wid=1926&fit=constrain"
+    }
+   ]
+  }
+ }
+}

@@ -10,6 +10,7 @@
 | Frontend colors, type, layout rules | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 | See measured retrieval quality and how it is computed | [BENCHMARK.md](BENCHMARK.md) |
 | See what it is not good at yet, and why | [LIMITATIONS.md](LIMITATIONS.md) |
+| See how the launch film was made, and what each claim in it rests on | [../video/video.md](../video/video.md) |
 | Present or explain the project (interview prep) | [PROJECT_WRITEUP.md](PROJECT_WRITEUP.md) |
 | See how the backend was derived from the notebook | `research/` (earlier notebook versions: `research/notebook-history/`) |
 | Read old plans, specs, progress logs, mockups | `docs/archive/` (ledger: [archive/README.md](archive/README.md)) |

@@ -103,3 +103,6 @@ A trench photo + "in green" used to return green dresses: the words filtered by 
 
 ## D-33 Spell correction compares against the vocabulary (2026-12-25)
 Generating every string two edits away grows with the square of word length, and one 60-letter word held the free server for 30 s. The corrector now scans the 1,435 common catalog words by edit distance. Same answers on 892 random typos, about 48 times faster.
+
+## D-34 Launch film: "The whole store moves" (2026-12-25)
+Owner picked it over two other concepts, with 50 to 60 s and a runway track. A wall of real product photos rearranges for every search and turns out to be one picture. The tiles are drawn with one WebGL2 canvas inside Remotion instead of DOM elements: about 5,000 moving photos with real motion blur are not feasible in the DOM. Trade-off: rendering needs a GPU. Plan and claims: `video/video.md`; MP4s, photos and music stay out of git.

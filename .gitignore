@@ -72,3 +72,13 @@ Thumbs.db
 # Jupyter
 .ipynb_checkpoints/
 notebooks/**/.ipynb_checkpoints/
+
+# Launch film: real product photos, music, renders
+video/film/node_modules/
+video/film/public/wall/
+video/film/public/hero/
+video/film/data/_*
+video/film/public/atlas/
+video/film/public/audio/
+video/film/out/
+video/**/*.mp4

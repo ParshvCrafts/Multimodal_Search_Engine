@@ -12,7 +12,7 @@ from pathlib import Path
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36")
-RENDITION_PX = {480: 476, 640: 634, 960: 952, 1920: 1926}
+RENDITION_PX = {320: 317, 480: 476, 640: 634, 960: 952, 1920: 1926}
 TABS = 8
 
 TO_JPEG = """async url => {
