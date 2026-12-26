@@ -22,6 +22,12 @@ Health response while loading: `{"status":"loading","products":0,"engine_ready":
 
 ---
 
+### Going back to the old site
+The black and gold site (live until 2026-12-25) is kept as tag `site-v1-black-gold` and branch `archive/site-v1-black-gold`; do not delete either.
+- **Look at it:** `git checkout site-v1-black-gold`, then run the frontend. Vercel also keeps its last production build (`interlace-multimodal-search-engine-66e2afc6o.vercel.app`).
+- **Put it back online in a minute:** Vercel dashboard → project `interlace-multimodal-search-engine` → Deployments → the production deployment from commit `263f9d1` → ⋯ → Instant Rollback.
+- **Put it back for good:** `git revert -m 1 5e86471` on `main` and push. The old frontend works with the current backend.
+
 ## HuggingFace Spaces Keep-Alive Policy
 
 - **Free tier sleeps after 48 hours of inactivity** — not 1 hour as commonly assumed
