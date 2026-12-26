@@ -19,10 +19,16 @@ export interface QueryInfo {
   processed_query: string
   detected_language: string
   was_translated: boolean
-  parsed_category?: string
-  parsed_color?: string
+  was_spell_corrected?: boolean
+  parsed_category?: string | null
+  /** The category came from the uploaded photo, not from the words. */
+  category_from_image?: boolean
+  parsed_color?: string | null
   parsed_price_range: [number | null, number | null]
-  parsed_gender?: string
+  parsed_gender?: string | null
+  parsed_material?: string | null
+  parsed_size?: string | null
+  parsed_exclusions?: string[]
   sort_by: string
   suggested_searches: string[]
 }
@@ -49,16 +55,9 @@ export interface ProductDetail {
   style_tags: string[]
   materials: string[]
   in_stock: boolean
-  fit?: string
-  material?: string
   available_sizes: string[]
   unavailable_sizes: string[]
-  available_colors: { name: string; hex: string }[]
-  description?: string
   product_details?: string
-  care_instructions?: string[]
-  sizing_info?: string
-  delivery_info?: string
 }
 
 export interface OutfitItem {

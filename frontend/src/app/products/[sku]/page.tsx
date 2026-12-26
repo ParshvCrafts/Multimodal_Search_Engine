@@ -1,65 +1,58 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import PageDye from '@/components/common/PageDye'
 import Breadcrumb from '@/components/product/Breadcrumb'
 import Gallery from '@/components/product/Gallery'
 import ProductInfo from '@/components/product/ProductInfo'
-import Accordions from '@/components/product/Accordions'
-import CompleteTheLook from '@/components/product/CompleteTheLook'
-import Footer from '@/components/layout/Footer'
-import { notFound } from 'next/navigation'
-import { getProduct, getOutfit, getSimilar } from '@/lib/api'
-import type { OutfitResponse, SearchResponse } from '@/lib/types'
+import ProductRow from '@/components/product/ProductRow'
+import s from '@/components/product/Product.module.css'
+import { getOutfit, getProduct, getSimilar } from '@/lib/api'
+import { photoUrl } from '@/lib/photo'
+import type { OutfitItem, SearchResultItem } from '@/lib/types'
 
-interface Props {
-  params: Promise<{ sku: string }>
+interface Props { params: Promise<{ sku: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { sku } = await params
+  // A sleeping backend should show the error page, not break the metadata.
+  const product = await getProduct(sku).catch(() => null)
+  if (!product) return { title: 'Product' }
+  return {
+    title: product.name,
+    description: `${product.name} by ${product.brand}, £${product.price.toFixed(2)}.`,
+    openGraph: product.image_url ? { images: [photoUrl(product.image_url, 960)] } : undefined,
+  }
+}
+
+// Optional sections: if a call fails, log it and hide the section, keep the page.
+async function optional<T>(what: string, sku: string, call: Promise<T[]>): Promise<T[]> {
+  try {
+    return await call
+  } catch (err) {
+    console.error(`[interlace] ${what} failed for ${sku}`, err)
+    return []
+  }
 }
 
 export default async function ProductDetailPage({ params }: Props) {
   const { sku } = await params
-
-  // The product itself is required (404 / error page if missing). Outfit and
-  // similar items are optional sections: if either call fails, hide that section
-  // instead of failing the whole page. In mock mode api.ts returns demo data.
   const [product, outfit, similar] = await Promise.all([
     getProduct(sku),
-    getOutfit(sku).catch((): OutfitResponse => ({ items: [] })),
-    getSimilar(sku, 5).catch((): SearchResponse | null => null),
+    optional<OutfitItem>('outfit', sku, getOutfit(sku).then(r => r.items)),
+    optional<SearchResultItem>('similar items', sku, getSimilar(sku, 5).then(r => r.results)),
   ])
   if (!product) notFound()
 
-  const outfitItems = outfit.items
-  const relatedItems = similar?.results ?? []
-
   return (
-    <main>
-      <Breadcrumb name={product.name} category={product.category} gender={product.gender} />
-
-      {/* 58/42 split layout */}
-      <div className="product-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 58fr) minmax(0, 42fr)' }}>
-        {/* Left: Gallery */}
-        <Gallery
-          imageUrls={product.image_urls ?? []}
-          imageUrl={product.image_url}
-          score={product.score}
-          productName={product.name}
-        />
-
-        {/* Right: Info + Accordions */}
-        <div>
-          <ProductInfo product={product} />
-          <div className="page-gutter" style={{ padding: '0 56px 40px 40px' }}>
-            <Accordions product={product} />
-          </div>
-        </div>
+    <main id="main">
+      <PageDye color={product.color_family} />
+      <Breadcrumb category={product.category} />
+      <div className={`wrap ${s.layout}`}>
+        <Gallery imageUrls={product.image_urls} imageUrl={product.image_url} productName={product.name} />
+        <ProductInfo product={product} />
       </div>
-
-      {/* Full-width sections */}
-      <CompleteTheLook items={outfitItems} title="Complete the Look" subtitle="Curated outfit pairings" />
-      <CompleteTheLook
-        items={relatedItems}
-        title="You May Also Like"
-        subtitle={product.category ? `More ${product.category}` : 'More like this'}
-        subtitleHref={`/search?q=${encodeURIComponent(product.category || product.name)}`}
-      />
-      <Footer />
+      <ProductRow title="More like this" items={similar} />
+      <ProductRow title="Wear it with" items={outfit} />
     </main>
   )
 }

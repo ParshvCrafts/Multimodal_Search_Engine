@@ -1,30 +1,21 @@
+import { API_DOCS_URL, AUTHOR_URL, BENCHMARK_URL, REPO_URL, WRITEUP_URL } from '@/lib/links'
+import s from './Layout.module.css'
+
 export default function Footer() {
   return (
-    <footer className="page-gutter site-footer" style={{
-      padding: '44px 56px',
-      background: 'var(--bg-secondary)',
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      borderTop: '1px solid var(--border-hard)',
-    }}>
-      <span style={{
-        fontFamily: "'Georgia', serif",
-        fontSize: '14px',
-        letterSpacing: '0.4em',
-        textTransform: 'uppercase',
-        color: 'var(--text-primary)',
-        fontWeight: 300,
-      }}>
-        Interlace
-      </span>
-      <span style={{
-        fontSize: '13px',
-        letterSpacing: '0.1em',
-        color: 'var(--text-primary)',
-      }}>
-        FashionCLIP · FAISS · BM25 · Built at UC Berkeley
-      </span>
+    <footer className={s.footer}>
+      <div className={`wrap ${s.footerInner}`}>
+        <p className={s.credit}>
+          Built at UC Berkeley by <a href={AUTHOR_URL}>Parshv Patel</a>. A student project, not affiliated with ASOS.
+          Product names and photos belong to ASOS and its brands.
+        </p>
+        <ul className={s.footerLinks}>
+          <li><a href={REPO_URL}>Source code</a></li>
+          <li><a href={WRITEUP_URL}>Write-up</a></li>
+          <li><a href={BENCHMARK_URL}>Benchmark</a></li>
+          <li><a href={API_DOCS_URL}>API docs</a></li>
+        </ul>
+      </div>
     </footer>
   )
 }
