@@ -16,7 +16,7 @@ the engine read. Concepts not chosen: a runway show of single garments; a photo 
 | On screen | Source |
 |---|---|
 | 29,971 products | rows in the search catalog (README, docs/FEATURES.md) |
-| All searches and all results | real API responses captured 2026-12-25, `film/data/demos.json`; the first six results, in rank order |
+| All searches and all results | real API responses captured 2026-12-25, `film/data/demos.json`; the first six results, in rank order (the carousel shows them in a ring) |
 | "Read as pink blazer"; red, dresses; knitwear from your photo | same responses: the text and filters the engine read |
 | "Same dresses." | `robe rouge`, `vestido rojo` and `kleid rot` return the same six products (demos.json) |
 | Photo + "in green / blue / pink" | uploaded photo: SKU 115694624, a cream jumper |
@@ -39,7 +39,7 @@ number, any link with ASOS. The bag and heart buttons do nothing on the site, so
 | 66-80 | Colors | results are dealt from the photo, then turn over for each color | `in blue` `in pink` |
 | 80-88 | Hush | six results close ranks, the wall packs in around them | Now step back. |
 | 88-101 | **Second drop.** Pull back | 5,041 photos become one picture | 5,041 products. One picture. |
-| 101-128 | End | the picture bursts, 640 photos land as the logo; text still for 10 s | Interlace, Find clothes with words, a photo, or both. Try it live, URL |
+| 101-128 | End | the picture bursts, 640 photos land as the logo; text still for 10 s; the name also sits under every set of results | Interlace, Find clothes with words, a photo, or both. Try it live, URL |
 
 ## Sound
 `cat-walk.mp3` (Mixkit). Bass entry on b16; the track's own breakdown starts at b80, where the single

@@ -4,10 +4,10 @@
     {"id": "wall", "b": [0, 8], "reads": [["29,971 products.", 1.3, 4.4], ["You want one.", 5.1, 8.1]]},
     {"id": "gown", "b": [8, 24], "reads": [["Say it.", 8.8, 15.8], ["crimson evening gown", 13.4, 24]]},
     {"id": "blazer", "b": [24, 38], "reads": [["Misspell it.", 25.6, 29.8], ["pinc blazr", 28.2, 38], ["Read as pink blazer", 31, 38]]},
-    {"id": "french", "b": [38, 56], "reads": [["Say it in French.", 40, 45.8], ["robe rouge", 43.4, 49.6], ["vestido rojo", 50.6, 53], ["kleid rot", 53.6, 55.6], ["Same dresses.", 53.4, 55.6]]},
+    {"id": "french", "b": [38, 56], "reads": [["Say it in French.", 40, 45.8], ["robe rouge", 43.4, 48.4], ["vestido rojo", 49.2, 51], ["kleid rot", 51.7, 55.2], ["Same dresses.", 53.2, 55.1]]},
     {"id": "photo", "b": [56, 66], "reads": [["Show it.", 58.6, 61.4], ["Change it.", 62.2, 65.8], ["in green", 64.8, 70]]},
     {"id": "colors", "b": [66, 80], "reads": [["in blue", 70.8, 75], ["in pink", 75.8, 80]]},
-    {"id": "back", "b": [80, 101], "reads": [["Now step back.", 82.6, 87], ["5,041 products. One picture.", 95.8, 101]]},
+    {"id": "back", "b": [80, 101], "reads": [["Now step back.", 82.6, 87], ["5,041 products. One picture.", 95.9, 101]]},
     {"id": "end", "b": [101, 128], "reads": [["Interlace", 104.6, 128], ["Find clothes with words, a photo, or both.", 105.6, 128], ["Try it live interlace-fashion.vercel.app", 106.6, 128]]}
   ]
 }

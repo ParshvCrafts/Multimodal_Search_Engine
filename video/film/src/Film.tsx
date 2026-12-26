@@ -39,8 +39,8 @@ const TYPED: { from: number; per: number; text: string; press: number; dye: stri
   { from: 10.2, per: 0.155, text: "crimson evening gown", press: 15.75, dye: C.red },
   { from: 26.7, per: 0.15, text: "pinc blazr", press: 29.75, dye: C.pink },
   { from: 41.6, per: 0.17, text: "robe rouge", press: 45.75, dye: C.red },
-  { from: 49.55, per: 0.07, text: "vestido rojo", press: 50.45, dye: C.red },
-  { from: 52.6, per: 0.08, text: "kleid rot", press: 53.4, dye: C.red },
+  { from: 48.4, per: 0.06, text: "vestido rojo", press: 49.2, dye: C.red },
+  { from: 51.0, per: 0.07, text: "kleid rot", press: 51.75, dye: C.red },
   { from: 63.4, per: 0.17, text: "in green", press: 65.6, dye: C.green },
   { from: 70.1, per: 0.14, text: "in blue", press: 70.85, dye: C.blue, keep: 3 },
   { from: 75.1, per: 0.14, text: "in pink", press: 75.85, dye: C.pink, keep: 3 },
@@ -94,7 +94,7 @@ export const Film: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   useLayoutEffect(() => { store?.draw(b, 1 / fps / BEAT); }, [store, b, fps]);
   const g = gap(b, F), band: React.CSSProperties = { position: "absolute", left: 0, width: W, top: H / 2 - g + 6, height: Math.max(0, 2 * g - 12), overflow: "hidden" };
   const inBand = (y: number) => y - (H / 2 - g + 6), head = V ? 182 : 170;
-  const back = b > 81 && b < 88, bg = (V ? 250 : 240) * Math.min(prog(b, 80, 81.6, soft), 1 - prog(b, 86.9, 87.6, soft)), backY = V ? 400 - 7 : 402;
+  const back = b > 81 && b < 88, bg = (V ? 250 : 240) * Math.min(prog(b, 80, 81.6, soft), 1 - prog(b, 86.9, 87.6, soft)), backY = V ? 364 : 402;
   const click = Math.max(0, 1 - Math.abs(b - 113) / 0.25), cta = V ? { y: 1034, w: 470, h: 128 } : { y: 774, w: 440, h: 118 }, cur = prog(b, 111, 112.7, inOut);
   const big = V ? 284 : 280;
   return (
@@ -108,26 +108,27 @@ export const Film: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
         </div>
       )}
       {store && b >= 25.15 && b < 30.6 && <div style={band}><div style={at(W / 2, inBand(l.headMid) )}><Rise b={b} from={25.25} to={29.6} text="Misspell it." size={V ? 176 : 190} /></div></div>}
-      {store && b >= 39.55 && b < 46.6 && <div style={band}><div style={at(W / 2, inBand(l.headMid) )}><Rise b={b} from={39.65} to={45.6} text="Say it in French." size={V ? 124 : 180} /></div></div>}
+      {store && b >= 39.55 && b < 46.6 && <div style={band}><div style={at(W / 2, inBand(l.headMid) )}><Rise b={b} from={39.65} to={45.6} text="Say it in French." size={V ? 116 : 180} /></div></div>}
       {b >= 58.3 && b < 61.6 && (V ? <div style={at(W / 2 - 60, 990)}><Rise b={b} from={58.4} to={61} text="Show it." size={204} /></div>
         : <><div style={at(236, H / 2)}><Rise b={b} from={58.4} to={61} text="Show" size={140} /></div><div style={at(W - 236, H / 2)}><Rise b={b} from={58.6} to={61} text="it." size={140} /></div></>)}
       {b >= 61.5 && b < 66.2 && <div style={at(W / 2, l.photoHead )}><Rise b={b} from={61.7} to={65.45} text="Change it." size={V ? 176 : 170} /></div>}
       <Reading b={b} F={F} from={18.6} to={24.1}>{[<><Dot c={C.red} />red</>, "dresses"]}</Reading>
       <Reading b={b} F={F} from={30.9} to={38.1}>{[<span>Read as <b style={{ fontWeight: 760 }}>pink blazer</b></span>]}</Reading>
-      <Reading b={b} F={F} from={47.4} to={52.8}>{[<><Dot c={C.red} />red</>, "dresses"]}</Reading>
-      <Reading b={b} F={F} from={53.3} to={55.2}>{["Same dresses."]}</Reading>
+      <Reading b={b} F={F} from={47.4} to={51.9}>{[<><Dot c={C.red} />red</>, "dresses"]}</Reading>
+      {b > 52.5 && b < 56 && <div style={at(W / 2, V ? 330 : 292)}><Rise b={b} from={52.7} to={55.1} text="Same dresses." size={V ? 120 : 112} color="#fff" /></div>}
+      {[[17.4, 23.9], [31.4, 37.9], [47.6, 55], [67.4, 79.7]].map(([x, y]) => b > x && b < y + 0.8 && <div key={x} style={at(W / 2, V ? 1300 : 1022)}><Rise b={b} from={x} to={y} text="Interlace" size={60} color="#fff" /></div>)}
       <Reading b={b} F={F} from={67} to={80}>{[<><Dot c={b < 70.95 ? C.green : b < 75.95 ? C.blue : C.pink} />{b < 70.95 ? "green" : b < 75.95 ? "blue" : "pink"}</>, <span>knitwear <span style={{ fontWeight: 450, color: C.ink2 }}>from your photo</span></span>]}</Reading>
       {store && <Field b={b} F={F} />}
-      {back && <div style={{ position: "absolute", left: 0, width: W, top: backY - bg, height: bg, overflow: "hidden", background: C.pink }}><div style={at(W / 2, bg - (V ? 125 : 120))}><Rise b={b} from={81.9} text="Now step back." size={V ? 126 : 172} color="#fff" /></div></div>}
-      {V && b > 94 && b < 101.8 && (() => { const p = spring(b, 94.6, 9, 0.9), x = prog(b, 101, 101.6, (v) => v * v); return <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 330, background: C.pink, transform: `translateY(${(1 - p + x) * 103}%)`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14 }}><Rise b={b} from={95} text="5,041 products." size={118} color="#fff" /><Rise b={b} from={95.3} text="One picture." size={118} color="#fff" /></div>; })()}
+      {back && <div style={{ position: "absolute", left: 0, width: W, top: backY - bg, height: bg, overflow: "hidden", background: C.pink }}><div style={at(W / 2, bg - (V ? 125 : 120))}><Rise b={b} from={81.9} text="Now step back." size={V ? 118 : 172} color="#fff" /></div></div>}
+      {V && b > 92 && b < 101.8 && (() => { const p = spring(b, 92.6, 9, 0.9), x = prog(b, 101, 101.6, (v) => v * v); return <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 330, background: C.pink, transform: `translateY(${(1 - p + x) * 103}%)`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14 }}><Rise b={b} from={93} text="5,041 products." size={118} color="#fff" /><Rise b={b} from={93.3} text="One picture." size={118} color="#fff" /></div>; })()}
       {!V && b > 95 && b < 101.7 && <><div style={at(268, H / 2, { textAlign: "center" })}><Rise b={b} from={95.2} to={101} text="5,041" size={158} /><div style={{ height: 12 }} /><Rise b={b} from={95.35} to={101} text="products." size={102} /></div><div style={at(W - 268, H / 2)}><Rise b={b} from={95.6} to={101} text="One" size={158} /><div style={{ height: 12 }} /><Rise b={b} from={95.75} to={101} text="picture." size={112} /></div></>}
       {b > 104 && (
         <>
           <div style={at(W / 2, V ? 690 : 505)}><Rise b={b} from={104.2} text="Interlace" size={V ? 206 : 178} color={C.raised} extra={{ letterSpacing: "-0.05em" }} /></div>
           <div style={at(W / 2, V ? 868 : 638, { display: "flex", flexDirection: "column", gap: 8 })}>{(V ? ["Find clothes with words,", "a photo, or both."] : ["Find clothes with words, a photo, or both."]).map((t, i) => <Rise key={t} b={b} from={105 + i * 0.35} step={0.06} text={t} size={62} color="#c9cecc" extra={{ fontWeight: 520, fontStretch: "104%", letterSpacing: "-0.025em", lineHeight: 1.12 }} />)}</div>
           <div style={at(W / 2, cta.y, { width: cta.w, height: cta.h, borderRadius: 99, background: C.logo, transform: `translate(-50%, -50%) scale(${spring(b, 106, 13, 0.7) * (1 - click * 0.07)})`, display: "flex", alignItems: "center", justifyContent: "center" })}><span style={type(64, "#fff", { fontWeight: 660, fontStretch: "106%", letterSpacing: "-0.03em" })}>Try it live</span></div>
-          <div style={at(W / 2, V ? 1168 : 886)}><Rise b={b} from={106.4} text="interlace-fashion.vercel.app" size={V ? 62 : 58} color={C.raised} extra={{ fontWeight: 600, fontStretch: "104%", letterSpacing: "-0.025em" }} /></div>
-          <div style={at(W / 2, V ? 1278 : 1004, { opacity: prog(b, 107, 108.5) })}><span style={type(34, "#8d9496", { fontWeight: 480, fontStretch: "100%", letterSpacing: "-0.01em" })}>Student project. Not affiliated with ASOS.</span></div>
+          <div style={at(W / 2, V ? 1168 : 886)}><Rise b={b} from={106.4} text="interlace-fashion.vercel.app" size={V ? 74 : 68} color={C.raised} extra={{ fontWeight: 600, fontStretch: "104%", letterSpacing: "-0.025em" }} /></div>
+          <div style={at(W / 2, V ? 1278 : 1004, { opacity: prog(b, 107, 108.5) })}><span style={type(42, "#aab0b3", { fontWeight: 480, fontStretch: "100%", letterSpacing: "-0.01em" })}>Student project. Not affiliated with ASOS.</span></div>
           {b > 111 && b < 118 && <div style={{ opacity: 1 - prog(b, 116.6, 117.6) }}><Cursor x={lerp(W * 0.86, W / 2 + cta.w * 0.27, cur)} y={lerp(H * 1.02, cta.y + 12, cur)} press={click} /></div>}
         </>
       )}

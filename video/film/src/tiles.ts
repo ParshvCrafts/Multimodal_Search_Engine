@@ -3,6 +3,7 @@
 import { BEAT, C, FIELDS, Fmt, L, clamp, fieldAt, gap, inOut, keys, lerp, out, prog, rand, soft, spring } from "./kit";
 import { Easing } from "remotion";
 import demos from "../data/demos.json";
+import wallList from "../wall.json";
 
 type Sheet = { cols: number; w: number; h: number; W: number; H: number };
 export type Scene = { G: number; count: number; focus: [number, number]; place: number[]; near: number[]; heroes: string[]; picture: number[][]; logo: number[][]; atlas: Record<"wall" | "near" | "hero", Sheet> };
@@ -51,6 +52,13 @@ export class Store {
     const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
     S.near.forEach((i, k) => this.nearOf.set(i, k)); S.heroes.forEach((s, k) => this.heroOf.set(s, k));
     this.pic = S.picture.map(([i, x, y, s, c, r]) => ({ i, crop: [x, y, s], c, r }));
+    // The six results sit in the picture as themselves. If one of them is also a wall photo elsewhere in it, the
+    // photo it displaced takes that cell, so all 5,041 cells show different products.
+    const six = searches.pink.results.map((r) => r.sku), [c0, c1, r0, r1] = this.block(), isSix = (p: { i: number }) => six.includes(wallList[p.i].sku);
+    const inBlock = (p: { c: number; r: number }) => p.c >= c0 && p.c <= c1 && p.r >= r0 && p.r <= r1, free = this.pic.filter((p) => inBlock(p) && !isSix(p));
+    this.pic.filter((p) => !inBlock(p) && isSix(p)).forEach((p, k) => { const q = free[k]; [p.i, q.i, p.crop, q.crop] = [q.i, p.i, q.crop, p.crop]; });
+    const shown = new Set([...six, ...this.pic.filter((p) => !inBlock(p)).map((p) => wallList[p.i].sku)]);
+    if (shown.size !== S.count) throw new Error(`the picture shows ${shown.size} different products, not ${S.count}`);
     S.logo.forEach((l) => this.logoAt.set(l[0], l));
     const make = (vs: string, fs: string) => {
       const p = gl.createProgram()!;
@@ -79,6 +87,9 @@ export class Store {
     const idx = new Uint32Array(max * 6); for (let i = 0; i < max; i++) idx.set([0, 1, 2, 2, 1, 3].map((k) => i * 4 + k), i * 6);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
   }
+
+  /** First and last column and row of the six results inside the picture. */
+  private block() { const [c, r] = this.S.focus; return this.F.V ? [c - 1, c + 1, r, r + 1] : [c - 3, c + 2, r, r]; }
 
   // ───────── projection ─────────
   private flat() { this.cam = { x: this.F.W / 2, y: this.F.H / 2, s: 1, yaw: 0, pitch: 0, ox: 0, oy: 0 }; }
@@ -167,12 +178,12 @@ export class Store {
       if (b >= at) this.hero(sku("blazer", i), { x: s.x + row * (1 - a) * 1900, y: s.y, w, h, rz: swing, pivot: h / 2 + 30 });
     }
     if (b >= 46.2 && b < 56.8) {                                                          // a carousel: every language spins it, the same dresses come back
-      const cw = F.V ? 590 : 470, R = F.V ? 700 : 900, list: { i: number; a: number }[] = [], up = spring(b, 46.2, 7, 0.8);
-      const turn = (1 - up) * -4 + (b - 46) * 0.035 + prog(b, 50.2, 52.9, soft) * Math.PI * 2 + prog(b, 53.2, 55.9, soft) * Math.PI * 2;
+      const cw = F.V ? 590 : 420, R = F.V ? 700 : 900, list: { i: number; a: number }[] = [], up = spring(b, 46.2, 7, 0.8);
+      const turn = (1 - up) * -4 + (Math.min(b, 53.6) - 46) * 0.02 - 0.08 + prog(b, 49.3, 51.2, soft) * Math.PI * 2 + prog(b, 51.85, 53.6, soft) * Math.PI * 2;
       for (let i = 0; i < 6; i++) list.push({ i, a: (i * Math.PI) / 3 + turn });
       list.sort((m, n) => Math.cos(m.a) - Math.cos(n.a));
       this.cam.pitch = 0.1;
-      for (const { i, a } of list) this.hero(sku("robe", i), { x: F.W / 2 + Math.sin(a) * R, y: (F.V ? 822 : 680) + (1 - up) * 1500, z: (Math.cos(a) - 1) * R, w: cw, h: cw * 1.2766, ry: a }, 0.3);
+      for (const { i, a } of list) this.hero(sku("robe", i), { x: F.W / 2 + Math.sin(a) * R, y: (F.V ? 822 : 668) + (1 - up) * 1500, z: (Math.cos(a) - 1) * R, w: cw, h: cw * 1.2766, ry: a }, 0.3);
       this.cam.pitch = 0;
     }
     const th = { x: F.W / 2 + l.thumb.dx, y: l.field.top };
@@ -197,7 +208,7 @@ export class Store {
 
   // ───────── the picture and the logo ─────────
   private picCam(b: number) {
-    const { F, S } = this, l = L(F), [fc, fr] = S.focus, s0 = l.card.dx / TW, mid = (S.G - 1) / 2, H = S.G * TH;
+    const { F, S } = this, l = L(F), [fc, fr] = S.focus, s0 = F.V ? 1.8 : l.card.dx / TW, mid = (S.G - 1) / 2, H = S.G * TH;
     const s1 = F.V ? 0.0806 : 0.136, pull = prog(b, 87.55, 91.9, pullEase);
     const face = F.V ? 0 : -H * 0.17;
     let s = Math.exp(lerp(Math.log(s0), Math.log(s1), pull)), oyK = 1 - pull;
@@ -211,8 +222,8 @@ export class Store {
   private picture(b: number) {
     if (b < 80 || b > 101) return;
     const { S, F } = this, l = L(F), [fc, fr] = S.focus, mid = (S.G - 1) / 2, cam = (this.cam = this.picCam(b));
-    const cols = F.V ? [fc - 1, fc + 1] : [fc - 3, fc + 2], rows = F.V ? [fr, fr + 1] : [fr, fr];
-    const g = keys(b, [[80, 0], [81.6, F.V ? 250 : 240], [86.9, F.V ? 250 : 240], [87.6, 0]], soft) / (l.card.dx / TW), z = clamp((Math.log(0.55) - Math.log(cam.s)) / (Math.log(0.55) - Math.log(0.16)));
+    const [ca, cz, ra, rz] = this.block(), cols = [ca, cz], rows = [ra, rz];
+    const g = keys(b, [[80, 0], [81.6, F.V ? 250 : 240], [86.9, F.V ? 250 : 240], [87.6, 0]], soft) / (F.V ? 1.8 : l.card.dx / TW), z = clamp((Math.log(0.55) - Math.log(cam.s)) / (Math.log(0.55) - Math.log(0.16)));
     for (const { i, crop, c, r } of this.pic) {
       if (c >= cols[0] && c <= cols[1] && r >= rows[0] && r <= rows[1]) continue;
       const q = { x: (c - mid) * TW, y: (r - mid) * TH - (r < fr ? g : 0), z: 0, w: TW + 0.5 / cam.s, h: TH + 0.5 / cam.s, r: 0, rx: 0, ry: 0, crop: [crop[0] * z, crop[1] * z, lerp(1, crop[2], z)] };
@@ -239,7 +250,7 @@ export class Store {
         list.push({ i, tex: 0, x: x0 + Math.cos(a) * p * 1100, y: y0 + Math.sin(a) * p * 1100, z: p * 1250, w: w0, h: h0, rx: p * 4 * (j - 0.5), ry: p * 5 * (rand(i + 3) - 0.5), crop, r: 0 });
       } else {
         const [, x, y, s, lc, lr] = to, p = prog(b, 101.4 + j * 1.5, 103.4 + j * 1.5, inOut), a = Math.sin(p * Math.PI);
-        const flip = prog(b, 113.6 + (lc + lr) * 0.03, 114.8 + (lc + lr) * 0.03, inOut) + prog(b, 120 + (lc + lr) * 0.03, 121.2 + (lc + lr) * 0.03, inOut);
+        const flip = prog(b, 113.6 + (lc + lr) * 0.03, 114.8 + (lc + lr) * 0.03, inOut);
         const m = clamp(p * 2), cr = [lerp(crop[0], x, m), lerp(crop[1], y, m), lerp(crop[2], s, m)];
         list.push({ i, tex: 0, x: lerp(x0, l.x + (lc - 13.5) * l.c, p) + a * (j - 0.5) * 500, y: lerp(y0, l.y + (lr - 15.5) * l.c * 1.25, p) - a * 160, z: a * (500 + 500 * j) + 1, w: lerp(w0, l.c + 0.3, p), h: lerp(h0, l.c * 1.25 + 0.3, p), ry: p * Math.PI * 2 + flip * Math.PI * 2, crop: cr, r: 0 });
       }
@@ -250,7 +261,7 @@ export class Store {
 
   // ───────── frame ─────────
   draw(b: number, frameBeats: number) {
-    const { gl, F } = this, { W, H } = F, still = b > 105.5 && !(b > 113.5 && b < 117) && !(b > 119.9 && b < 123.5), fast = [[0, 1.5], [15.9, 18], [24, 25.4], [30, 32.2], [38, 39.6], [50.2, 56.6], [57, 59.4], [87.5, 92.2], [101, 105.5]].some(([x, y]) => b >= x && b < y), N = still ? 8 : fast ? 32 : 12;
+    const { gl, F } = this, { W, H } = F, still = b > 105.5 && !(b > 113.5 && b < 117), fast = [[0, 1.5], [15.9, 18], [24, 25.4], [30, 32.2], [38, 39.6], [49.3, 56.6], [57, 59.4], [87.5, 92.2], [101, 105.5]].some(([x, y]) => b >= x && b < y), N = still ? 8 : fast ? 32 : 12;
     gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.accF); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const halton = (i: number, p: number) => { let f = 1, r = 0; while (i > 0) { f /= p; r += f * (i % p); i = Math.floor(i / p); } return r; };
