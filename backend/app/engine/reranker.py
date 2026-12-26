@@ -248,7 +248,7 @@ def hybrid_rerank(candidates: pd.DataFrame, parsed: ParsedQuery,
 
     # BM25
     if bm25 is not None and '_orig_idx' in scored.columns:
-        bm25_raw = bm25.score_candidates(parsed.raw_query, scored['_orig_idx'].tolist())
+        bm25_raw = bm25.score_candidates(parsed.wanted_text or parsed.raw_query, scored['_orig_idx'].tolist())
         bm25_max = bm25_raw.max()
         scored['bm25_norm'] = bm25_raw / bm25_max if bm25_max > 0 else 0.0
     else:

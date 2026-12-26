@@ -31,6 +31,8 @@ class ParsedQuery:
     material_filter: Optional[str] = None
     exclusions: List[str] = field(default_factory=list)
     in_stock_only: bool = True
+    # The query without its exclusions: "skirt, not black" -> "skirt,"
+    wanted_text: str = ""
 
     style_tags: List[str] = field(default_factory=list)
 
@@ -210,16 +212,27 @@ class QueryParser:
         'xxl': 'XXL',
     }
 
-    EXCLUSION_PATTERNS = [
-        r'\bnot\s+(\w+(?:\s+\w+)?)',
-        r'\bwithout\s+(\w+(?:\s+\w+)?)',
-        r'\bno\s+(\w+)',
-        r'\bexcluding\s+(\w+(?:\s+\w+)?)',
-    ]
+    # One term, or two joined by "or": "not black", "without any lace or frills".
+    # The next word is left alone, so "not black dress" still wants a dress.
+    _EXCLUDED_TERM = r'((?:faux|fake|polka|animal|leopard|tie)\s+\w+|\w+)'
+    EXCLUSION_PATTERN = (
+        r'\b(?:not|without|no|excluding|except)\s+'
+        r'(?:(?:too|very|so|any|a|an|in)\s+)*'
+        + _EXCLUDED_TERM + r'(?:\s+or\s+' + _EXCLUDED_TERM + r')?'
+    )
 
     def parse(self, query: str) -> ParsedQuery:
         raw = query.strip()
         q = raw.lower()
+
+        # Exclusions come out first ("not floral", "without black"), so that an
+        # excluded color, garment or fabric is never also read as a wanted one.
+        exclusions: List[str] = []
+        for m in re.finditer(self.EXCLUSION_PATTERN, q):
+            for term in m.groups():
+                if term and term not in exclusions:
+                    exclusions.append(term)
+        q = re.sub(r'\s+', ' ', re.sub(self.EXCLUSION_PATTERN, ' ', q)).strip()
         vibe = q
 
         # Price
@@ -237,7 +250,7 @@ class QueryParser:
                     price_max = 30.0
                 elif ptype == 'luxury':
                     price_min = 100.0
-                vibe = vibe[:m.start()] + vibe[m.end():]
+                vibe = vibe.replace(m.group(0), ' ', 1)
                 break
 
         # Category
@@ -287,26 +300,8 @@ class QueryParser:
                     size = raw_size  # keep as string "10", "12", etc.
                 elif stype == 'eu':
                     size = f"EU {raw_size}"
-                vibe = vibe[:m.start()] + vibe[m.end():]
+                vibe = vibe.replace(m.group(0), ' ', 1)
                 break
-
-        # Exclusions ("not floral", "without black", "no heels")
-        exclusions = []
-        spans_to_remove = []
-        for exc_pattern in self.EXCLUSION_PATTERNS:
-            for m in re.finditer(exc_pattern, q):
-                excluded_term = m.group(1).strip()
-                if excluded_term and excluded_term not in exclusions:
-                    exclusions.append(excluded_term)
-                    spans_to_remove.append((m.start(), m.end()))
-        # Remove exclusion spans from vibe in reverse order to preserve positions
-        for start, end in sorted(spans_to_remove, reverse=True):
-            vibe = vibe[:start] + vibe[end:]
-
-        # Resolve material+exclusion conflict: if user says "no cotton",
-        # cotton is excluded, not desired as a material filter
-        if material and material.lower() in [e.lower() for e in exclusions]:
-            material = None
 
         # Clean vibe text
         vibe = re.sub(r'[£$€]\s*\d+', '', vibe)
@@ -320,5 +315,5 @@ class QueryParser:
             category_filter=category, color_filter=color,
             gender_filter=gender, price_min=price_min, price_max=price_max,
             style_tags=tags, material_filter=material,
-            size_filter=size, exclusions=exclusions,
+            size_filter=size, exclusions=exclusions, wanted_text=q,
         )

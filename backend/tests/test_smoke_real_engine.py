@@ -110,3 +110,13 @@ def test_results_never_repeat_a_product(client, query):
     items = client.post("/api/v1/search", json={"query": query, "top_n": 50}).json()["results"]
     keys = [(i["name"], i["color"]) for i in items]
     assert len(keys) == len(set(keys))
+
+
+def test_excluded_color_is_kept_out(client):
+    """Used to return nothing but black skirts."""
+    r = client.post("/api/v1/search", json={"query": "satin midi skirt under £30, not black", "top_n": 10})
+    items = r.json()["results"]
+    assert len(items) == 10
+    assert {i["category"] for i in items} == {"Skirts"}
+    assert "black" not in {i["color_family"] for i in items}
+    assert max(i["price"] for i in items) <= 30

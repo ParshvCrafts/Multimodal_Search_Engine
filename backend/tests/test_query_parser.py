@@ -164,6 +164,31 @@ class TestExclusions:
         assert result.material_filter is None
         assert "cotton" in result.exclusions
 
+    @pytest.mark.parametrize("query, excluded, color, category", [
+        ("satin midi skirt under £30, not black", ["black"], None, "Skirts"),
+        ("red dress not black", ["black"], "red", "Dresses"),
+        ("not a black dress", ["black"], None, "Dresses"),
+        ("coat not black or grey", ["black", "grey"], None, "Coats & Jackets"),
+        ("dress, not black, not floral", ["black", "floral"], None, "Dresses"),
+        ("jacket without faux leather", ["faux leather"], None, "Coats & Jackets"),
+    ])
+    def test_excluded_words_are_not_also_wanted(self, parser, query, excluded, color, category):
+        # "not black" used to set color=black and return only black products.
+        result = parser.parse(query)
+        assert result.exclusions == excluded
+        assert result.color_filter == color
+        assert result.category_filter == category
+        assert not any(term in result.wanted_text for term in excluded)
+        assert not any(term in result.vibe_text for term in excluded)
+
+    def test_not_too_casual_excludes_the_style(self, parser):
+        result = parser.parse("summer dress not too casual")
+        assert result.exclusions == ["casual"]
+        assert "casual" not in result.style_tags
+
+    def test_removed_price_and_size_leave_the_other_words_whole(self, parser):
+        assert parser.parse("under £50 satin dress size 10 with lace trim").vibe_text == "satin dress with lace trim"
+
     def test_no_exclusions(self, parser):
         result = parser.parse("black dress")
         assert result.exclusions == []
